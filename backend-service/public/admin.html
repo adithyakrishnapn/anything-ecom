@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BaaS Platform — Admin Dashboard</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --accent: #10b981; --danger: #ef4444; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+    h1 { margin: 0; font-size: 1.4rem; }
+    .token-bar { display: flex; gap: 8px; }
+    input, button { padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+    button { background: var(--accent); color: #022c22; font-weight: 600; cursor: pointer; border: none; }
+    button.danger { background: var(--danger); color: white; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .metric-label { color: var(--muted); font-size: 0.85rem; }
+    .metric-value { font-size: 1.6rem; font-weight: 700; margin-top: 6px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    th { color: var(--muted); font-weight: 600; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    pre { background: #020617; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Self-Hosted BaaS Control Plane</h1>
+    <div class="token-bar">
+      <input id="adminToken" type="password" placeholder="Admin API Token" />
+      <button onclick="loadDashboard()">Connect & Refresh</button>
+    </div>
+  </header>
+
+  <div class="grid" id="statsGrid">
+    <div class="card"><div class="metric-label">Total Customers</div><div class="metric-value" id="mCustomers">-</div></div>
+    <div class="card"><div class="metric-label">Active Projects</div><div class="metric-value" id="mProjects">-</div></div>
+    <div class="card"><div class="metric-label">Host RAM Used</div><div class="metric-value" id="mRam">-</div></div>
+    <div class="card"><div class="metric-label">Storage Used</div><div class="metric-value" id="mStorage">-</div></div>
+    <div class="card"><div class="metric-label">Active DB Connections</div><div class="metric-value" id="mConns">-</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom: 24px;">
+    <h2 style="margin-top:0;font-size:1.1rem;">Provision New Project</h2>
+    <div class="row">
+      <input id="custName" placeholder="Customer Name" />
+      <input id="custEmail" placeholder="Customer Email" />
+      <input id="projName" placeholder="Project Name" />
+      <button onclick="provision()">Create Customer & Project</button>
+    </div>
+    <pre id="provisionOut" style="display:none;"></pre>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;font-size:1.1rem;">Projects & Resource Consumption</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Ref</th>
+          <th>Name</th>
+          <th>Database</th>
+          <th>DB Size</th>
+          <th>Storage Used</th>
+          <th>Limits (Conns / Timeout / RPS)</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="projectsBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const fmtBytes = (b) => {
+      const n = Number(b || 0);
+      if (n < 1024) return n + ' B';
+      if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+      if (n < 1073741824) return (n / 1048576).toFixed(1) + ' MB';
+      return (n / 1073741824).toFixed(2) + ' GB';
+    };
+
+    async function api(path, opts = {}) {
+      const token = document.getElementById('adminToken').value;
+      const res = await fetch(path, {
+        ...opts,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token,
+          ...(opts.headers || {}),
+        },
+      });
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    }
+
+    async function loadDashboard() {
+      try {
+        const [stats, projData] = await Promise.all([
+          api('/api/control/stats'),
+          api('/api/control/projects'),
+        ]);
+        document.getElementById('mCustomers').textContent = stats.customers;
+        document.getElementById('mProjects').textContent = stats.projects;
+        document.getElementById('mRam').textContent = stats.system.usedMemoryPct + '%';
+        document.getElementById('mStorage').textContent = fmtBytes(stats.storage.totalBytes);
+        const totalConns = stats.connections.reduce((a, c) => a + c.active_connections, 0);
+        document.getElementById('mConns').textContent = totalConns;
+
+        const tbody = document.getElementById('projectsBody');
+        tbody.innerHTML = projData.projects.map(p => `
+          <tr>
+            <td><code>${p.ref}</code></td>
+            <td>${p.name}</td>
+            <td><code>${p.db_name}</code></td>
+            <td>${fmtBytes(p.db_size_bytes)}</td>
+            <td>${fmtBytes(p.used_storage_bytes)}</td>
+            <td>${p.max_db_connections} / ${p.statement_timeout_ms}ms / ${p.rate_limit_rps}rps</td>
+            <td>${p.status}</td>
+          </tr>
+        `).join('');
+      } catch (e) {
+        alert('Error loading dashboard: ' + e.message);
+      }
+    }
+
+    async function provision() {
+      try {
+        const cust = await api('/api/control/customers', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: document.getElementById('custName').value,
+            email: document.getElementById('custEmail').value,
+          }),
+        });
+        const proj = await api('/api/control/projects', {
+          method: 'POST',
+          body: JSON.stringify({
+            customerId: cust.id,
+            name: document.getElementById('projName').value,
+          }),
+        });
+        const out = document.getElementById('provisionOut');
+        out.style.display = 'block';
+        out.textContent = JSON.stringify(proj, null, 2);
+        await loadDashboard();
+      } catch (e) {
+        alert('Provisioning failed: ' + e.message);
+      }
+    }
+  </script>
+</body>
+</html>

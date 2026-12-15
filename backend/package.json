@@ -1,0 +1,26 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": ".output/server.mjs",
+  "scripts": {
+    "dev": "arri dev",
+    "build": "arri build",
+    "start": "node .output/server.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@arrirpc/schema": "^0.86.1",
+    "@arrirpc/server": "^0.86.1",
+    "arri": "^0.86.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

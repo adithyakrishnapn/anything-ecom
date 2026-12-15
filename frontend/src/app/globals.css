@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --studio-bg: #000000;
+    --studio-surface: #0a0a0a;
+    --studio-surface-subtle: #141414;
+    --studio-border: #222222;
+    --studio-border-subtle: #1a1a1a;
+    --studio-text: #ffffff;
+    --studio-text-muted: #a1a1aa;
+    --studio-accent: #ffffff;
+    --studio-accent-hover: #e5e5e5;
+  }
+
+  body {
+    background-color: var(--studio-bg);
+    color: var(--studio-text);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  /* Subtle dark studio scrollbars */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #2e2e2e;
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #454545;
+  }
+}

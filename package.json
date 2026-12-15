@@ -1,0 +1,19 @@
+{
+  "name": "ecom-baas-workspace",
+  "private": true,
+  "scripts": {
+    "backend": "npm --prefix backend start",
+    "backend:dev": "npm --prefix backend run dev",
+    "backend:build": "npm --prefix backend run build",
+    "backend:typecheck": "npm --prefix backend run typecheck",
+    "backend-service": "pnpm --dir backend-service start",
+    "backend-service:dev": "pnpm --dir backend-service dev",
+    "backend-service:test": "pnpm --dir backend-service test",
+    "backend-service:typecheck": "pnpm --dir backend-service typecheck",
+    "platform-api:dev": "pnpm --dir platform-api dev",
+    "platform-api:typecheck": "pnpm --dir platform-api typecheck",
+    "web:dev": "pnpm --dir web dev",
+    "web:build": "pnpm --dir web build",
+    "web:typecheck": "pnpm --dir web typecheck"
+  }
+}

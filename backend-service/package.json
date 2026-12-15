@@ -1,0 +1,31 @@
+{
+  "name": "backend-service",
+  "version": "1.0.0",
+  "description": "High-performance, self-hosted multi-tenant Supabase-compatible BaaS platform",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/index.ts",
+    "dev": "node --env-file-if-exists=.env --watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.750.0",
+    "fastify": "^5.2.1",
+    "ioredis": "^5.5.0",
+    "jose": "^6.0.8",
+    "pg": "^8.14.1",
+    "prom-client": "^15.1.3"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "@types/node": "^22.13.10",
+    "@types/pg": "^8.11.11",
+    "typescript": "^5.8.2"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

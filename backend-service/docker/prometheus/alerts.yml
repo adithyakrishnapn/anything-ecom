@@ -1,0 +1,58 @@
+groups:
+  - name: baas-platform-alerts
+    rules:
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Host memory utilization above 85%"
+
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Host CPU utilization above 85%"
+
+      - alert: DiskCapacityWarning
+        expr: (1 - (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"})) * 100 > 75
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Root disk usage above 75%"
+
+      - alert: DiskCapacityCritical
+        expr: (1 - (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"})) * 100 > 85
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Root disk usage above 85%"
+
+      - alert: PostgresConnectionExhaustion
+        expr: sum(pg_stat_activity_count) / pg_settings_max_connections > 0.85
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL active connections > 85% of max_connections"
+
+      - alert: PostgresDown
+        expr: pg_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL instance is down"
+
+      - alert: HighAPIErrorRate
+        expr: sum(rate(baas_http_requests_total{status=~"5.."}[5m])) / sum(rate(baas_http_requests_total[5m])) > 0.05
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "API 5xx error rate exceeded 5%"
