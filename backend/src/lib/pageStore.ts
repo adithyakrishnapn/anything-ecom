@@ -1,5 +1,11 @@
-import fs from "node:fs/promises";
-import path from "node:path";
+import {
+  ensureStoreContext,
+  listStoresFromBackendService,
+  restDelete,
+  restInsert,
+  restSelect,
+  restUpsert,
+} from "./backendService.js";
 
 export interface StoredPage {
   id: string;
@@ -21,99 +27,129 @@ export interface PageSnapshot {
   createdAt: string;
 }
 
-const MAX_SNAPSHOTS = 20;
-const DATA_DIR = path.resolve(process.cwd(), "data", "pages");
-
-function pageFilePath(storeSlug: string, pageSlug: string): string {
-  const safeStore = storeSlug.replace(/[^a-z0-9_-]/gi, "_");
-  const safePage = pageSlug.replace(/[^a-z0-9_-]/gi, "_");
-  return path.join(DATA_DIR, safeStore, `${safePage}.json`);
+interface PageRow {
+  id: string;
+  page_slug: string;
+  title: string;
+  tree_json: unknown;
+  updated_at: string;
 }
 
-function historyFilePath(storeSlug: string, pageSlug: string): string {
-  const safeStore = storeSlug.replace(/[^a-z0-9_-]/gi, "_");
-  const safePage = pageSlug.replace(/[^a-z0-9_-]/gi, "_");
-  return path.join(DATA_DIR, safeStore, `${safePage}.history.json`);
+interface SnapshotRow {
+  id: string;
+  page_slug: string;
+  session_id: string;
+  source: string;
+  summary: string;
+  tree_json: unknown;
+  created_at: string;
+}
+
+const MAX_SNAPSHOTS = 20;
+
+function mapPageRow(storeSlug: string, row: PageRow): StoredPage {
+  return {
+    id: row.id,
+    storeSlug,
+    pageSlug: row.page_slug,
+    title: row.title,
+    treeJson:
+      typeof row.tree_json === "string"
+        ? row.tree_json
+        : JSON.stringify(row.tree_json),
+    updatedAt: row.updated_at,
+  };
+}
+
+function mapSnapshotRow(storeSlug: string, row: SnapshotRow): PageSnapshot {
+  return {
+    id: row.id,
+    storeSlug,
+    pageSlug: row.page_slug,
+    sessionId: row.session_id,
+    source: row.source,
+    summary: row.summary,
+    treeJson:
+      typeof row.tree_json === "string"
+        ? row.tree_json
+        : JSON.stringify(row.tree_json),
+    createdAt: row.created_at,
+  };
 }
 
 export async function getStoredPage(
   storeSlug: string,
   pageSlug: string
 ): Promise<StoredPage | null> {
-  try {
-    const raw = await fs.readFile(pageFilePath(storeSlug, pageSlug), "utf8");
-    return JSON.parse(raw) as StoredPage;
-  } catch {
-    return null;
-  }
+  const ctx = await ensureStoreContext(storeSlug);
+  const rows = await restSelect<PageRow>(
+    ctx,
+    "pages",
+    `page_slug=eq.${encodeURIComponent(pageSlug)}&limit=1`
+  );
+  return rows[0] ? mapPageRow(ctx.storeSlug, rows[0]) : null;
 }
 
 export async function saveStoredPage(
   input: Omit<StoredPage, "id" | "updatedAt">
 ): Promise<StoredPage> {
-  const filePath = pageFilePath(input.storeSlug, input.pageSlug);
-  await fs.mkdir(path.dirname(filePath), { recursive: true });
-  const record: StoredPage = {
-    id: `page_${input.storeSlug}_${input.pageSlug}`,
-    storeSlug: input.storeSlug,
-    pageSlug: input.pageSlug,
-    title: input.title,
-    treeJson: input.treeJson,
-    updatedAt: new Date().toISOString(),
-  };
-  await fs.writeFile(filePath, JSON.stringify(record, null, 2), "utf8");
-  return record;
+  const ctx = await ensureStoreContext(input.storeSlug);
+  const parsedTree = JSON.parse(input.treeJson);
+  const now = new Date().toISOString();
+  const rows = await restUpsert<PageRow>(
+    ctx,
+    "pages",
+    {
+      id: `page_${ctx.storeSlug}_${input.pageSlug}`,
+      page_slug: input.pageSlug,
+      title: input.title,
+      tree_json: JSON.stringify(parsedTree),
+      updated_at: now,
+    },
+    "page_slug"
+  );
+  return mapPageRow(ctx.storeSlug, rows[0]);
 }
 
 export async function listStoredPages(storeSlug: string): Promise<StoredPage[]> {
-  const safeStore = storeSlug.replace(/[^a-z0-9_-]/gi, "_");
-  const dir = path.join(DATA_DIR, safeStore);
-  try {
-    const files = await fs.readdir(dir);
-    const pages: StoredPage[] = [];
-    for (const file of files) {
-      if (!file.endsWith(".json")) continue;
-      const raw = await fs.readFile(path.join(dir, file), "utf8");
-      pages.push(JSON.parse(raw) as StoredPage);
-    }
-    return pages;
-  } catch {
-    return [];
-  }
+  const ctx = await ensureStoreContext(storeSlug);
+  const rows = await restSelect<PageRow>(
+    ctx,
+    "pages",
+    "order=updated_at.desc"
+  );
+  return rows.map((row) => mapPageRow(ctx.storeSlug, row));
 }
 
 export async function deleteStoredPage(
   storeSlug: string,
   pageSlug: string
 ): Promise<boolean> {
-  try {
-    await fs.unlink(pageFilePath(storeSlug, pageSlug));
-    return true;
-  } catch {
-    return false;
-  }
+  const ctx = await ensureStoreContext(storeSlug);
+  const deleted = await restDelete<PageRow>(
+    ctx,
+    "pages",
+    `page_slug=eq.${encodeURIComponent(pageSlug)}`
+  );
+  return deleted.length > 0;
 }
 
 export async function listStoredStores(): Promise<string[]> {
-  try {
-    const entries = await fs.readdir(DATA_DIR, { withFileTypes: true });
-    return entries.filter((e) => e.isDirectory()).map((e) => e.name);
-  } catch {
-    return [];
-  }
+  const stores = await listStoresFromBackendService();
+  return stores.map((s) => s.storeSlug);
 }
 
 export async function listPageSnapshots(
   storeSlug: string,
   pageSlug: string
 ): Promise<PageSnapshot[]> {
-  try {
-    const raw = await fs.readFile(historyFilePath(storeSlug, pageSlug), "utf8");
-    const parsed = JSON.parse(raw) as PageSnapshot[];
-    return Array.isArray(parsed) ? parsed.slice(0, MAX_SNAPSHOTS) : [];
-  } catch {
-    return [];
-  }
+  const ctx = await ensureStoreContext(storeSlug);
+  const rows = await restSelect<SnapshotRow>(
+    ctx,
+    "page_snapshots",
+    `page_slug=eq.${encodeURIComponent(pageSlug)}&order=created_at.desc&limit=${MAX_SNAPSHOTS}`
+  );
+  return rows.map((row) => mapSnapshotRow(ctx.storeSlug, row));
 }
 
 export async function recordPageSnapshot(input: {
@@ -124,39 +160,50 @@ export async function recordPageSnapshot(input: {
   summary: string;
   treeJson: string;
 }): Promise<PageSnapshot> {
-  const filePath = historyFilePath(input.storeSlug, input.pageSlug);
-  await fs.mkdir(path.dirname(filePath), { recursive: true });
-  const existing = await listPageSnapshots(input.storeSlug, input.pageSlug);
+  const ctx = await ensureStoreContext(input.storeSlug);
+  const sessionId = input.sessionId || "default";
 
-  // For manual/session saves, keep only the latest save per sessionId.
-  const filtered =
-    input.source === "save" && input.sessionId
-      ? existing.filter(
-          (s) => !(s.source === "save" && s.sessionId === input.sessionId)
-        )
-      : existing;
+  if (input.source === "save" && sessionId) {
+    await restDelete<SnapshotRow>(
+      ctx,
+      "page_snapshots",
+      `page_slug=eq.${encodeURIComponent(input.pageSlug)}&source=eq.save&session_id=eq.${encodeURIComponent(sessionId)}`
+    );
+  }
 
-  const snapshot: PageSnapshot = {
+  const parsedTree = JSON.parse(input.treeJson);
+  const rows = await restInsert<SnapshotRow>(ctx, "page_snapshots", {
     id: `snap_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-    storeSlug: input.storeSlug,
-    pageSlug: input.pageSlug,
-    sessionId: input.sessionId || "default",
+    page_slug: input.pageSlug,
+    session_id: sessionId,
     source: input.source,
     summary: input.summary,
-    treeJson: input.treeJson,
-    createdAt: new Date().toISOString(),
-  };
+    tree_json: JSON.stringify(parsedTree),
+    created_at: new Date().toISOString(),
+  });
 
-  const next = [snapshot, ...filtered].slice(0, MAX_SNAPSHOTS);
-  await fs.writeFile(filePath, JSON.stringify(next, null, 2), "utf8");
-  return snapshot;
+  // Trim older snapshots beyond MAX_SNAPSHOTS
+  const all = await restSelect<SnapshotRow>(
+    ctx,
+    "page_snapshots",
+    `page_slug=eq.${encodeURIComponent(input.pageSlug)}&order=created_at.desc&offset=${MAX_SNAPSHOTS}`
+  );
+  for (const old of all) {
+    await restDelete(ctx, "page_snapshots", `id=eq.${encodeURIComponent(old.id)}`);
+  }
+
+  return mapSnapshotRow(ctx.storeSlug, rows[0]);
 }
 
 export async function restorePageSnapshot(
   storeSlug: string,
   pageSlug: string,
   snapshotId: string
-): Promise<{ restored: boolean; page: StoredPage | null; snapshot: PageSnapshot | null }> {
+): Promise<{
+  restored: boolean;
+  page: StoredPage | null;
+  snapshot: PageSnapshot | null;
+}> {
   const snapshots = await listPageSnapshots(storeSlug, pageSlug);
   const target = snapshots.find((s) => s.id === snapshotId) ?? null;
   if (!target) {

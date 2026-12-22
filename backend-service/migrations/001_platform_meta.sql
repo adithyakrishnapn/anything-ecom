@@ -37,6 +37,22 @@ CREATE TABLE IF NOT EXISTS projects (
 CREATE INDEX IF NOT EXISTS idx_projects_customer ON projects(customer_id);
 CREATE INDEX IF NOT EXISTS idx_projects_ref ON projects(ref);
 
+CREATE TABLE IF NOT EXISTS stores (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    store_slug TEXT NOT NULL UNIQUE,
+    customer_id UUID NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+    project_id UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    project_ref TEXT NOT NULL UNIQUE,
+    custom_domain TEXT UNIQUE,
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'paused', 'deleted')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_stores_slug ON stores(store_slug);
+CREATE INDEX IF NOT EXISTS idx_stores_domain ON stores(custom_domain);
+CREATE INDEX IF NOT EXISTS idx_stores_customer ON stores(customer_id);
+
 CREATE TABLE IF NOT EXISTS project_api_keys (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     project_id UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,

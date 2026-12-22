@@ -59,6 +59,7 @@ import type {
   CatalogProduct,
   StoreCatalog,
 } from '@/lib/catalogPersistence';
+import { MarketingWorkspace } from './marketing/MarketingWorkspace';
 
 type Viewport = 'desktop' | 'tablet' | 'mobile';
 
@@ -1477,90 +1478,22 @@ export function StudioEditor({ initialDoc }: { initialDoc?: PageDocument }) {
                 </div>
               </div>
             ) : (
-              <div className="mx-auto max-w-3xl space-y-5">
-                <div>
-                  <h2 className="text-lg font-semibold text-white">Marketing</h2>
-                  <p className="text-xs text-neutral-500">
-                    Manage discount codes and free shipping promotions.
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-neutral-800 bg-[#0F0F0F] p-4 text-xs">
-                  <label className="mb-1.5 block text-[11px] font-medium text-neutral-400">
-                    Free Shipping Threshold ({catalog.payments.currency})
-                  </label>
-                  <input
-                    type="number"
-                    value={catalog.marketing.freeShippingThreshold}
-                    onChange={(e) =>
-                      handleUpdateMarketing({
-                        freeShippingThreshold: Number.parseFloat(e.target.value) || 0,
-                      })
-                    }
-                    className="w-48 rounded-lg border border-neutral-800 bg-[#141414] px-3 py-2 text-xs text-white focus:border-white/40 focus:outline-none"
-                  />
-                </div>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    value={newDiscountCode}
-                    onChange={(e) => setNewDiscountCode(e.target.value)}
-                    placeholder="Promo code (e.g. SAVE15)"
-                    className="min-w-0 flex-1 rounded-xl border border-neutral-800 bg-[#121212] px-3.5 py-2 text-xs uppercase text-white placeholder:text-neutral-600 focus:border-white/40 focus:outline-none"
-                  />
-                  <input
-                    type="number"
-                    value={newDiscountPercent}
-                    onChange={(e) => setNewDiscountPercent(e.target.value)}
-                    placeholder="% off"
-                    className="w-24 rounded-xl border border-neutral-800 bg-[#121212] px-3 py-2 text-xs text-white focus:border-white/40 focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleAddDiscount}
-                    disabled={!newDiscountCode.trim()}
-                    className="flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-black transition hover:bg-neutral-200 disabled:opacity-40"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    Add Code
-                  </button>
-                </div>
-                <div className="space-y-2">
-                  {catalog.marketing.discounts.map((disc) => (
-                    <div
-                      key={disc.id}
-                      className="flex items-center justify-between rounded-2xl border border-neutral-800 bg-[#0F0F0F] px-4 py-3 text-xs"
-                    >
-                      <div>
-                        <div className="font-semibold text-white">{disc.code}</div>
-                        <div className="text-[11px] text-neutral-500">
-                          {disc.percentOff}% off entire order
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleToggleDiscount(disc.id)}
-                          className={`rounded-md px-2.5 py-1 text-[10px] font-semibold ${
-                            disc.active
-                              ? 'bg-emerald-500/15 text-emerald-300'
-                              : 'bg-neutral-800 text-neutral-400'
-                          }`}
-                        >
-                          {disc.active ? 'Active' : 'Paused'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteDiscount(disc.id)}
-                          title="Delete code"
-                          className="rounded-md p-1.5 text-neutral-500 transition hover:bg-red-950/60 hover:text-red-300"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <MarketingWorkspace
+                storeSlug={doc.storeSlug}
+                catalog={catalog}
+                availablePages={displayedPages.map((p) => ({
+                  pageSlug: p.pageSlug,
+                  title: p.title,
+                }))}
+                newDiscountCode={newDiscountCode}
+                newDiscountPercent={newDiscountPercent}
+                onNewDiscountCodeChange={setNewDiscountCode}
+                onNewDiscountPercentChange={setNewDiscountPercent}
+                onUpdateMarketing={handleUpdateMarketing}
+                onAddDiscount={handleAddDiscount}
+                onToggleDiscount={handleToggleDiscount}
+                onDeleteDiscount={handleDeleteDiscount}
+              />
             )}
           </main>
         ) : (

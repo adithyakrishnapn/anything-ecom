@@ -14,6 +14,7 @@ import {
 } from '../lib/crypto.ts';
 import type { DbPoolManager } from '../lib/db-pool.ts';
 import { log } from '../lib/logger.ts';
+import { applyStorefrontSchema, ensurePlatformStoresTable } from './storefront-schema.ts';
 
 const SAFE_IDENT = /^[a-z0-9_]+$/;
 
@@ -30,13 +31,139 @@ function requireAdminAuth(config: AppConfig) {
   };
 }
 
-export function registerControlRoutes(
+export async function registerControlRoutes(
   app: FastifyInstance,
   db: DbPoolManager,
   config: AppConfig,
   authResolver: ProjectAuthResolver
-): void {
+): Promise<void> {
   const adminGuard = { preHandler: requireAdminAuth(config) };
+  await ensurePlatformStoresTable(db.getMetaPool()).catch((err: Error) => {
+    log('warn', 'Could not ensure stores table on startup', { error: err.message });
+  });
+
+  async function provisionIsolatedProject(input: {
+    customerId: string;
+    name: string;
+    maxDbConnections?: number;
+    statementTimeoutMs?: number;
+    rateLimitRps?: number;
+  }) {
+    const ref = generateProjectRef();
+    const dbName = `proj_${ref}`;
+    if (!SAFE_IDENT.test(dbName)) {
+      throw Object.assign(new Error('Invalid generated identifier'), { statusCode: 500 });
+    }
+
+    const jwtSecret = generateRandomSecret(32);
+    const jwtSecretEnc = encryptSecret(jwtSecret, config.platformMasterKey);
+    const maxConns = input.maxDbConnections ?? config.defaultMaxDbConnections;
+    const stmtTimeout = input.statementTimeoutMs ?? config.defaultStatementTimeoutMs;
+    const rps = input.rateLimitRps ?? config.defaultRateLimitRps;
+
+    const meta = db.getMetaPool();
+    const projRes = await meta.query(
+      `INSERT INTO projects (
+         customer_id, ref, name, db_name, db_host, db_port,
+         jwt_secret_enc, max_db_connections, statement_timeout_ms, rate_limit_rps
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+       RETURNING id, ref, name, db_name, status, created_at`,
+      [
+        input.customerId,
+        ref,
+        input.name.trim(),
+        dbName,
+        config.pgbouncerHost,
+        config.pgbouncerPort,
+        jwtSecretEnc,
+        maxConns,
+        stmtTimeout,
+        rps,
+      ]
+    );
+    const project = projRes.rows[0];
+
+    try {
+      await meta.query(`CREATE DATABASE ${dbName}`);
+      await meta.query(`REVOKE ALL ON DATABASE ${dbName} FROM PUBLIC`);
+      await meta.query(`ALTER DATABASE ${dbName} CONNECTION LIMIT ${Number(maxConns)}`);
+      await meta.query(`ALTER DATABASE ${dbName} SET statement_timeout = '${Number(stmtTimeout)}ms'`);
+      await meta.query(`ALTER DATABASE ${dbName} SET lock_timeout = '3000ms'`);
+      await meta.query(`ALTER DATABASE ${dbName} SET idle_in_transaction_session_timeout = '15000ms'`);
+
+      await meta.query(`
+        DO $$
+        BEGIN
+          IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+            CREATE ROLE anon NOLOGIN NOINHERIT;
+          END IF;
+          IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+            CREATE ROLE authenticated NOLOGIN NOINHERIT;
+          END IF;
+          IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
+            CREATE ROLE service_role NOLOGIN NOINHERIT BYPASSRLS;
+          END IF;
+        END $$;
+      `);
+      await meta.query(
+        `GRANT CONNECT, TEMP ON DATABASE ${dbName} TO anon, authenticated, service_role`
+      );
+
+      const directTarget = {
+        id: project.id,
+        ref,
+        dbName,
+        dbHost: config.pgHost,
+        dbPort: config.pgPort,
+        maxDbConnections: 2,
+        statementTimeoutMs: 10_000,
+      };
+      const tempPool = db.getProjectPool(directTarget);
+      await tempPool.query(`
+        CREATE EXTENSION IF NOT EXISTS pgcrypto;
+        GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+        ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO service_role;
+        ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO authenticated;
+        ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO anon;
+        ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO anon, authenticated, service_role;
+      `);
+
+      const [anonJwt, serviceJwt] = await Promise.all([
+        signSupabaseJwt({ iss: 'supabase', ref, role: 'anon' }, jwtSecret),
+        signSupabaseJwt({ iss: 'supabase', ref, role: 'service_role' }, jwtSecret),
+      ]);
+
+      await meta.query(
+        `INSERT INTO project_api_keys (project_id, key_role, key_hash, key_prefix, jwt_token)
+         VALUES ($1, 'anon', $2, $3, $4), ($1, 'service_role', $5, $6, $7)`,
+        [
+          project.id,
+          hashApiKey(anonJwt),
+          anonJwt.slice(0, 12),
+          anonJwt,
+          hashApiKey(serviceJwt),
+          serviceJwt.slice(0, 12),
+          serviceJwt,
+        ]
+      );
+
+      await meta.query(`UPDATE projects SET status = 'active' WHERE id = $1`, [project.id]);
+      await meta.query(
+        `INSERT INTO audit_logs (project_id, actor, action, resource) VALUES ($1, 'admin', 'project.provision', $2)`,
+        [project.id, dbName]
+      );
+      await db.evictProject(project.id);
+
+      return {
+        project: { ...project, status: 'active' },
+        directTarget,
+        keys: { anon: anonJwt, service_role: serviceJwt },
+      };
+    } catch (err) {
+      await meta.query(`UPDATE projects SET status = 'deleted' WHERE id = $1`, [project.id]).catch(() => {});
+      throw err;
+    }
+  }
 
   // Serve Admin Dashboard HTML
   app.get('/admin', async (_req, reply) => {
@@ -151,125 +278,247 @@ export function registerControlRoutes(
       return reply.code(400).send({ error: 'customerId and name are required' });
     }
 
-    const ref = generateProjectRef();
-    const dbName = `proj_${ref}`;
-    if (!SAFE_IDENT.test(dbName)) {
-      return reply.code(500).send({ error: 'Invalid generated identifier' });
-    }
-
-    const jwtSecret = generateRandomSecret(32);
-    const jwtSecretEnc = encryptSecret(jwtSecret, config.platformMasterKey);
-    const maxConns = maxDbConnections ?? config.defaultMaxDbConnections;
-    const stmtTimeout = statementTimeoutMs ?? config.defaultStatementTimeoutMs;
-    const rps = rateLimitRps ?? config.defaultRateLimitRps;
-
-    const meta = db.getMetaPool();
-    const projRes = await meta.query(
-      `INSERT INTO projects (
-         customer_id, ref, name, db_name, db_host, db_port,
-         jwt_secret_enc, max_db_connections, statement_timeout_ms, rate_limit_rps
-       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-       RETURNING id, ref, name, db_name, status, created_at`,
-      [
-        customerId,
-        ref,
-        name.trim(),
-        dbName,
-        config.pgbouncerHost,
-        config.pgbouncerPort,
-        jwtSecretEnc,
-        maxConns,
-        stmtTimeout,
-        rps,
-      ]
-    );
-    const project = projRes.rows[0];
-
     try {
-      // Create isolated PostgreSQL database and apply resource limits
-      await meta.query(`CREATE DATABASE ${dbName}`);
-      await meta.query(`REVOKE ALL ON DATABASE ${dbName} FROM PUBLIC`);
-      await meta.query(`ALTER DATABASE ${dbName} CONNECTION LIMIT ${Number(maxConns)}`);
-      await meta.query(`ALTER DATABASE ${dbName} SET statement_timeout = '${Number(stmtTimeout)}ms'`);
-      await meta.query(`ALTER DATABASE ${dbName} SET lock_timeout = '3000ms'`);
-      await meta.query(`ALTER DATABASE ${dbName} SET idle_in_transaction_session_timeout = '15000ms'`);
+      const result = await provisionIsolatedProject({
+        customerId,
+        name,
+        maxDbConnections,
+        statementTimeoutMs,
+        rateLimitRps,
+      });
+      log('info', 'Provisioned new project', {
+        projectId: result.project.id,
+        ref: result.project.ref,
+        dbName: result.project.db_name,
+      });
+      return reply.code(201).send({
+        project: result.project,
+        apiUrl: config.publicUrl,
+        keys: result.keys,
+      });
+    } catch (err) {
+      log('error', 'Failed to provision project', { error: (err as Error).message });
+      return reply.code(500).send({ error: 'Project provisioning failed', detail: (err as Error).message });
+    }
+  });
 
-      // Ensure standard Supabase roles exist on the cluster
-      await meta.query(`
-        DO $$
-        BEGIN
-          IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
-            CREATE ROLE anon NOLOGIN NOINHERIT;
-          END IF;
-          IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
-            CREATE ROLE authenticated NOLOGIN NOINHERIT;
-          END IF;
-          IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
-            CREATE ROLE service_role NOLOGIN NOINHERIT BYPASSRLS;
-          END IF;
-        END $$;
-      `);
+  // ===========================================================================
+  // Storefront Tenant Registry (store_slug <-> customer_id <-> project_ref)
+  // ===========================================================================
 
-      // Initialize extensions & role grants inside the new project database
-      const tempPool = db.getProjectPool({
-        id: project.id,
-        ref,
-        dbName,
+  app.get('/api/control/stores', adminGuard, async () => {
+    const res = await db.getMetaPool().query(
+      `SELECT s.id, s.store_slug, s.customer_id, s.project_id, s.project_ref, s.custom_domain, s.status, s.created_at, s.updated_at
+       FROM stores s
+       WHERE s.status != 'deleted'
+       ORDER BY s.created_at DESC`
+    );
+    return { stores: res.rows };
+  });
+
+  app.get<{ Params: { domain: string } }>(
+    '/api/control/stores/by-domain/:domain',
+    adminGuard,
+    async (req, reply) => {
+      const cleanDomain = req.params.domain.trim().toLowerCase().replace(/^www\./, '');
+      const res = await db.getMetaPool().query(
+        `SELECT s.store_slug, s.project_ref, s.custom_domain, s.customer_id
+         FROM stores s
+         WHERE s.status = 'active'
+           AND (lower(s.custom_domain) = $1 OR lower(s.custom_domain) = $2)
+         LIMIT 1`,
+        [cleanDomain, `www.${cleanDomain}`]
+      );
+      if (res.rowCount === 0) {
+        return reply.code(404).send({ error: 'Store not found for domain' });
+      }
+      return res.rows[0];
+    }
+  );
+
+  app.get<{ Params: { storeSlug: string } }>(
+    '/api/control/stores/:storeSlug',
+    adminGuard,
+    async (req, reply) => {
+      const meta = db.getMetaPool();
+      const res = await meta.query(
+        `SELECT s.id, s.store_slug, s.customer_id, s.project_id, s.project_ref, s.custom_domain, s.status,
+                p.db_name, p.db_host, p.db_port, p.max_db_connections, p.statement_timeout_ms
+         FROM stores s
+         JOIN projects p ON p.id = s.project_id
+         WHERE s.store_slug = $1 AND s.status != 'deleted' AND p.status = 'active'
+         LIMIT 1`,
+        [req.params.storeSlug.trim()]
+      );
+      if (res.rowCount === 0) {
+        return reply.code(404).send({ error: 'Store not found' });
+      }
+      const row = res.rows[0];
+
+      // Ensure storefront tables exist on this tenant DB
+      await applyStorefrontSchema(db, {
+        id: row.project_id,
+        ref: row.project_ref,
+        dbName: row.db_name,
         dbHost: config.pgHost,
         dbPort: config.pgPort,
         maxDbConnections: 2,
         statementTimeoutMs: 10_000,
       });
-      await tempPool.query(`
-        CREATE EXTENSION IF NOT EXISTS pgcrypto;
-        GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
-        ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO service_role;
-        ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO authenticated;
-        ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO anon;
-        ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO anon, authenticated, service_role;
-      `);
 
-      // Generate Supabase-compatible anon & service_role JWTs
-      const [anonJwt, serviceJwt] = await Promise.all([
-        signSupabaseJwt({ iss: 'supabase', ref, role: 'anon' }, jwtSecret),
-        signSupabaseJwt({ iss: 'supabase', ref, role: 'service_role' }, jwtSecret),
-      ]);
-
-      await meta.query(
-        `INSERT INTO project_api_keys (project_id, key_role, key_hash, key_prefix, jwt_token)
-         VALUES ($1, 'anon', $2, $3, $4), ($1, 'service_role', $5, $6, $7)`,
-        [
-          project.id,
-          hashApiKey(anonJwt),
-          anonJwt.slice(0, 12),
-          anonJwt,
-          hashApiKey(serviceJwt),
-          serviceJwt.slice(0, 12),
-          serviceJwt,
-        ]
+      const keysRes = await meta.query(
+        `SELECT key_role, jwt_token FROM project_api_keys
+         WHERE project_id = $1 AND revoked = FALSE`,
+        [row.project_id]
       );
+      const keys: Record<string, string> = {};
+      for (const k of keysRes.rows) {
+        keys[k.key_role] = k.jwt_token;
+      }
 
-      await meta.query(`UPDATE projects SET status = 'active' WHERE id = $1`, [project.id]);
-      await meta.query(
-        `INSERT INTO audit_logs (project_id, actor, action, resource) VALUES ($1, 'admin', 'project.provision', $2)`,
-        [project.id, dbName]
-      );
-
-      log('info', 'Provisioned new project', { projectId: project.id, ref, dbName });
-
-      return reply.code(201).send({
-        project: { ...project, status: 'active' },
-        apiUrl: config.publicUrl,
-        keys: {
-          anon: anonJwt,
-          service_role: serviceJwt,
+      return {
+        store: {
+          id: row.id,
+          storeSlug: row.store_slug,
+          customerId: row.customer_id,
+          projectId: row.project_id,
+          projectRef: row.project_ref,
+          customDomain: row.custom_domain ?? '',
+          status: row.status,
         },
-      });
-    } catch (err) {
-      await meta.query(`UPDATE projects SET status = 'deleted' WHERE id = $1`, [project.id]).catch(() => {});
-      log('error', 'Failed to provision project', { ref, error: (err as Error).message });
-      return reply.code(500).send({ error: 'Project provisioning failed', detail: (err as Error).message });
+        keys: {
+          anon: keys.anon ?? '',
+          service_role: keys.service_role ?? '',
+        },
+      };
     }
+  );
+
+  // Idempotent store creation / lookup (auto-creates customer, project, DB, and storefront tables)
+  app.post<{
+    Body: {
+      storeSlug: string;
+      storeName?: string;
+      customerId?: string;
+      customerEmail?: string;
+      customerName?: string;
+      customDomain?: string;
+    };
+  }>('/api/control/stores', adminGuard, async (req, reply) => {
+    const rawSlug = req.body?.storeSlug?.trim();
+    if (!rawSlug) {
+      return reply.code(400).send({ error: 'storeSlug is required' });
+    }
+    const storeSlug = rawSlug.toLowerCase().replace(/[^a-z0-9_-]/g, '-');
+    const meta = db.getMetaPool();
+
+    const existing = await meta.query(
+      `SELECT s.id, s.store_slug, s.customer_id, s.project_id, s.project_ref, s.custom_domain, s.status
+       FROM stores s WHERE s.store_slug = $1 AND s.status != 'deleted' LIMIT 1`,
+      [storeSlug]
+    );
+    if ((existing.rowCount ?? 0) > 0) {
+      const row = existing.rows[0];
+      const keysRes = await meta.query(
+        `SELECT key_role, jwt_token FROM project_api_keys WHERE project_id = $1 AND revoked = FALSE`,
+        [row.project_id]
+      );
+      const keys: Record<string, string> = {};
+      for (const k of keysRes.rows) keys[k.key_role] = k.jwt_token;
+      return reply.code(200).send({
+        store: {
+          id: row.id,
+          storeSlug: row.store_slug,
+          customerId: row.customer_id,
+          projectId: row.project_id,
+          projectRef: row.project_ref,
+          customDomain: row.custom_domain ?? '',
+          status: row.status,
+        },
+        keys: { anon: keys.anon ?? '', service_role: keys.service_role ?? '' },
+      });
+    }
+
+    let customerId = req.body?.customerId?.trim();
+    if (!customerId) {
+      const email = (req.body?.customerEmail || `${storeSlug}@stores.anythingecom.local`).toLowerCase().trim();
+      const name = (req.body?.customerName || req.body?.storeName || storeSlug).trim();
+      const custRes = await meta.query(
+        `INSERT INTO customers (name, email) VALUES ($1, $2)
+         ON CONFLICT (email) DO UPDATE SET updated_at = now()
+         RETURNING id`,
+        [name, email]
+      );
+      customerId = custRes.rows[0].id as string;
+    }
+
+    const provisioned = await provisionIsolatedProject({
+      customerId,
+      name: (req.body?.storeName || storeSlug).trim(),
+    });
+    await applyStorefrontSchema(db, provisioned.directTarget);
+
+    const customDomain = req.body?.customDomain?.trim().toLowerCase() || null;
+    const storeRes = await meta.query(
+      `INSERT INTO stores (store_slug, customer_id, project_id, project_ref, custom_domain)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING id, store_slug, customer_id, project_id, project_ref, custom_domain, status`,
+      [storeSlug, customerId, provisioned.project.id, provisioned.project.ref, customDomain]
+    );
+    const created = storeRes.rows[0];
+    return reply.code(201).send({
+      store: {
+        id: created.id,
+        storeSlug: created.store_slug,
+        customerId: created.customer_id,
+        projectId: created.project_id,
+        projectRef: created.project_ref,
+        customDomain: created.custom_domain ?? '',
+        status: created.status,
+      },
+      keys: provisioned.keys,
+    });
+  });
+
+  app.patch<{
+    Params: { storeSlug: string };
+    Body: { customDomain?: string; customerId?: string; status?: string };
+  }>('/api/control/stores/:storeSlug', adminGuard, async (req, reply) => {
+    const cleanDomain =
+      req.body?.customDomain !== undefined
+        ? req.body.customDomain.trim().toLowerCase() || null
+        : undefined;
+    const res = await db.getMetaPool().query(
+      `UPDATE stores
+       SET custom_domain = CASE WHEN $2::boolean THEN $3 ELSE custom_domain END,
+           customer_id = COALESCE($4, customer_id),
+           status = COALESCE($5, status),
+           updated_at = now()
+       WHERE store_slug = $1 AND status != 'deleted'
+       RETURNING id, store_slug, customer_id, project_id, project_ref, custom_domain, status`,
+      [
+        req.params.storeSlug.trim(),
+        cleanDomain !== undefined,
+        cleanDomain ?? null,
+        req.body?.customerId ?? null,
+        req.body?.status ?? null,
+      ]
+    );
+    if (res.rowCount === 0) {
+      return reply.code(404).send({ error: 'Store not found' });
+    }
+    const row = res.rows[0];
+    return {
+      store: {
+        id: row.id,
+        storeSlug: row.store_slug,
+        customerId: row.customer_id,
+        projectId: row.project_id,
+        projectRef: row.project_ref,
+        customDomain: row.custom_domain ?? '',
+        status: row.status,
+      },
+    };
   });
 
   // Update project resource limits

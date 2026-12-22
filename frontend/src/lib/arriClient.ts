@@ -61,8 +61,13 @@ export class ArriPlatformClient {
   private readonly _headers: HeaderMap | (() => HeaderMap | Promise<HeaderMap>);
   private readonly _onError?: (err: unknown) => void;
   private readonly _options?: ArriRequestOptions;
+  blog: ArriPlatformClientBlogService;
+  catalog: ArriPlatformClientCatalogService;
   pages: ArriPlatformClientPagesService;
+  redirects: ArriPlatformClientRedirectsService;
+  seo: ArriPlatformClientSeoService;
   stores: ArriPlatformClientStoresService;
+  users: ArriPlatformClientUsersService;
   constructor(
     config: {
       baseUrl?: string;
@@ -79,8 +84,13 @@ export class ArriPlatformClient {
     this._headers = config.headers ?? {};
     this._onError = config.onError;
     this._options = config.options;
+    this.blog = new ArriPlatformClientBlogService(config);
+    this.catalog = new ArriPlatformClientCatalogService(config);
     this.pages = new ArriPlatformClientPagesService(config);
+    this.redirects = new ArriPlatformClientRedirectsService(config);
+    this.seo = new ArriPlatformClientSeoService(config);
     this.stores = new ArriPlatformClientStoresService(config);
+    this.users = new ArriPlatformClientUsersService(config);
   }
   /**
    * Returns a Hello World greeting
@@ -99,6 +109,205 @@ export class ArriPlatformClient {
       responseFromJson: HelloworldResponseFromJson,
       responseFromString: HelloworldResponseFromJsonString,
       serializer: HelloworldParamsToUrlSearchParamsString,
+      clientVersion: "1.0.0",
+      options: options ?? this._options,
+    });
+  }
+}
+
+export class ArriPlatformClientBlogService {
+  private readonly _baseUrl: string;
+  private readonly _fetch?: $Fetch;
+  private readonly _headers: HeaderMap | (() => HeaderMap | Promise<HeaderMap>);
+  private readonly _onError?: (err: unknown) => void;
+  private readonly _options?: ArriRequestOptions;
+
+  constructor(
+    config: {
+      baseUrl?: string;
+      fetch?: Fetch;
+      headers?: HeaderMap | (() => HeaderMap | Promise<HeaderMap>);
+      onError?: (err: unknown) => void;
+      options?: ArriRequestOptions;
+    } = {},
+  ) {
+    this._baseUrl = config.baseUrl ?? "";
+    if (config.fetch) {
+      this._fetch = createFetch({ fetch: config.fetch });
+    }
+    this._headers = config.headers ?? {};
+    this._onError = config.onError;
+    this._options = config.options;
+  }
+  /**
+   * Delete a blog post by ID or slug
+   */
+  async delete(
+    params: BlogDeleteParams,
+    options?: ArriRequestOptions,
+  ): Promise<BlogDeleteResponse> {
+    return arriRequest<BlogDeleteResponse, BlogDeleteParams>({
+      url: `${this._baseUrl}/blog/delete`,
+      method: "post",
+      ofetch: this._fetch,
+      headers: this._headers,
+      onError: this._onError,
+      params: params,
+      responseFromJson: BlogDeleteResponseFromJson,
+      responseFromString: BlogDeleteResponseFromJsonString,
+      serializer: BlogDeleteParamsToJsonString,
+      clientVersion: "1.0.0",
+      options: options ?? this._options,
+    });
+  }
+  /**
+   * Get a blog post by slug or ID
+   */
+  async get(
+    params: BlogGetParams,
+    options?: ArriRequestOptions,
+  ): Promise<BlogGetResponse> {
+    return arriRequest<BlogGetResponse, BlogGetParams>({
+      url: `${this._baseUrl}/blog/get`,
+      method: "post",
+      ofetch: this._fetch,
+      headers: this._headers,
+      onError: this._onError,
+      params: params,
+      responseFromJson: BlogGetResponseFromJson,
+      responseFromString: BlogGetResponseFromJsonString,
+      serializer: BlogGetParamsToJsonString,
+      clientVersion: "1.0.0",
+      options: options ?? this._options,
+    });
+  }
+  /**
+   * List blog posts for a store with optional filters
+   */
+  async list(
+    params: BlogListParams,
+    options?: ArriRequestOptions,
+  ): Promise<BlogListResponse> {
+    return arriRequest<BlogListResponse, BlogListParams>({
+      url: `${this._baseUrl}/blog/list`,
+      method: "post",
+      ofetch: this._fetch,
+      headers: this._headers,
+      onError: this._onError,
+      params: params,
+      responseFromJson: BlogListResponseFromJson,
+      responseFromString: BlogListResponseFromJsonString,
+      serializer: BlogListParamsToJsonString,
+      clientVersion: "1.0.0",
+      options: options ?? this._options,
+    });
+  }
+  /**
+   * Publish scheduled blog posts whose publishedAt timestamp has arrived
+   */
+  async publishDue(
+    params: BlogPublishDueParams,
+    options?: ArriRequestOptions,
+  ): Promise<BlogPublishDueResponse> {
+    return arriRequest<BlogPublishDueResponse, BlogPublishDueParams>({
+      url: `${this._baseUrl}/blog/publishDue`,
+      method: "post",
+      ofetch: this._fetch,
+      headers: this._headers,
+      onError: this._onError,
+      params: params,
+      responseFromJson: BlogPublishDueResponseFromJson,
+      responseFromString: BlogPublishDueResponseFromJsonString,
+      serializer: BlogPublishDueParamsToJsonString,
+      clientVersion: "1.0.0",
+      options: options ?? this._options,
+    });
+  }
+  /**
+   * Create or update a blog post with slug validation and automatic 301 redirect
+   */
+  async save(
+    params: BlogSaveParams,
+    options?: ArriRequestOptions,
+  ): Promise<BlogSaveResponse> {
+    return arriRequest<BlogSaveResponse, BlogSaveParams>({
+      url: `${this._baseUrl}/blog/save`,
+      method: "post",
+      ofetch: this._fetch,
+      headers: this._headers,
+      onError: this._onError,
+      params: params,
+      responseFromJson: BlogSaveResponseFromJson,
+      responseFromString: BlogSaveResponseFromJsonString,
+      serializer: BlogSaveParamsToJsonString,
+      clientVersion: "1.0.0",
+      options: options ?? this._options,
+    });
+  }
+}
+
+export class ArriPlatformClientCatalogService {
+  private readonly _baseUrl: string;
+  private readonly _fetch?: $Fetch;
+  private readonly _headers: HeaderMap | (() => HeaderMap | Promise<HeaderMap>);
+  private readonly _onError?: (err: unknown) => void;
+  private readonly _options?: ArriRequestOptions;
+
+  constructor(
+    config: {
+      baseUrl?: string;
+      fetch?: Fetch;
+      headers?: HeaderMap | (() => HeaderMap | Promise<HeaderMap>);
+      onError?: (err: unknown) => void;
+      options?: ArriRequestOptions;
+    } = {},
+  ) {
+    this._baseUrl = config.baseUrl ?? "";
+    if (config.fetch) {
+      this._fetch = createFetch({ fetch: config.fetch });
+    }
+    this._headers = config.headers ?? {};
+    this._onError = config.onError;
+    this._options = config.options;
+  }
+  /**
+   * Get native store catalog, orders, payments, marketing, and settings
+   */
+  async get(
+    params: CatalogGetParams,
+    options?: ArriRequestOptions,
+  ): Promise<CatalogGetResponse> {
+    return arriRequest<CatalogGetResponse, CatalogGetParams>({
+      url: `${this._baseUrl}/catalog/get`,
+      method: "post",
+      ofetch: this._fetch,
+      headers: this._headers,
+      onError: this._onError,
+      params: params,
+      responseFromJson: CatalogGetResponseFromJson,
+      responseFromString: CatalogGetResponseFromJsonString,
+      serializer: CatalogGetParamsToJsonString,
+      clientVersion: "1.0.0",
+      options: options ?? this._options,
+    });
+  }
+  /**
+   * Persist native store catalog, orders, payments, marketing, and settings
+   */
+  async save(
+    params: CatalogSaveParams,
+    options?: ArriRequestOptions,
+  ): Promise<CatalogSaveResponse> {
+    return arriRequest<CatalogSaveResponse, CatalogSaveParams>({
+      url: `${this._baseUrl}/catalog/save`,
+      method: "post",
+      ofetch: this._fetch,
+      headers: this._headers,
+      onError: this._onError,
+      params: params,
+      responseFromJson: CatalogSaveResponseFromJson,
+      responseFromString: CatalogSaveResponseFromJsonString,
+      serializer: CatalogSaveParamsToJsonString,
       clientVersion: "1.0.0",
       options: options ?? this._options,
     });
@@ -278,6 +487,184 @@ export class ArriPlatformClientPagesService {
   }
 }
 
+export class ArriPlatformClientRedirectsService {
+  private readonly _baseUrl: string;
+  private readonly _fetch?: $Fetch;
+  private readonly _headers: HeaderMap | (() => HeaderMap | Promise<HeaderMap>);
+  private readonly _onError?: (err: unknown) => void;
+  private readonly _options?: ArriRequestOptions;
+
+  constructor(
+    config: {
+      baseUrl?: string;
+      fetch?: Fetch;
+      headers?: HeaderMap | (() => HeaderMap | Promise<HeaderMap>);
+      onError?: (err: unknown) => void;
+      options?: ArriRequestOptions;
+    } = {},
+  ) {
+    this._baseUrl = config.baseUrl ?? "";
+    if (config.fetch) {
+      this._fetch = createFetch({ fetch: config.fetch });
+    }
+    this._headers = config.headers ?? {};
+    this._onError = config.onError;
+    this._options = config.options;
+  }
+  /**
+   * Delete a URL redirect by ID
+   */
+  async delete(
+    params: RedirectsDeleteParams,
+    options?: ArriRequestOptions,
+  ): Promise<RedirectsDeleteResponse> {
+    return arriRequest<RedirectsDeleteResponse, RedirectsDeleteParams>({
+      url: `${this._baseUrl}/redirects/delete`,
+      method: "post",
+      ofetch: this._fetch,
+      headers: this._headers,
+      onError: this._onError,
+      params: params,
+      responseFromJson: RedirectsDeleteResponseFromJson,
+      responseFromString: RedirectsDeleteResponseFromJsonString,
+      serializer: RedirectsDeleteParamsToJsonString,
+      clientVersion: "1.0.0",
+      options: options ?? this._options,
+    });
+  }
+  /**
+   * List URL redirects for a store
+   */
+  async list(
+    params: RedirectsListParams,
+    options?: ArriRequestOptions,
+  ): Promise<RedirectsListResponse> {
+    return arriRequest<RedirectsListResponse, RedirectsListParams>({
+      url: `${this._baseUrl}/redirects/list`,
+      method: "post",
+      ofetch: this._fetch,
+      headers: this._headers,
+      onError: this._onError,
+      params: params,
+      responseFromJson: RedirectsListResponseFromJson,
+      responseFromString: RedirectsListResponseFromJsonString,
+      serializer: RedirectsListParamsToJsonString,
+      clientVersion: "1.0.0",
+      options: options ?? this._options,
+    });
+  }
+  /**
+   * Create or update a 301/302 redirect with loop detection
+   */
+  async save(
+    params: RedirectsSaveParams,
+    options?: ArriRequestOptions,
+  ): Promise<RedirectsSaveResponse> {
+    return arriRequest<RedirectsSaveResponse, RedirectsSaveParams>({
+      url: `${this._baseUrl}/redirects/save`,
+      method: "post",
+      ofetch: this._fetch,
+      headers: this._headers,
+      onError: this._onError,
+      params: params,
+      responseFromJson: RedirectsSaveResponseFromJson,
+      responseFromString: RedirectsSaveResponseFromJsonString,
+      serializer: RedirectsSaveParamsToJsonString,
+      clientVersion: "1.0.0",
+      options: options ?? this._options,
+    });
+  }
+}
+
+export class ArriPlatformClientSeoService {
+  private readonly _baseUrl: string;
+  private readonly _fetch?: $Fetch;
+  private readonly _headers: HeaderMap | (() => HeaderMap | Promise<HeaderMap>);
+  private readonly _onError?: (err: unknown) => void;
+  private readonly _options?: ArriRequestOptions;
+
+  constructor(
+    config: {
+      baseUrl?: string;
+      fetch?: Fetch;
+      headers?: HeaderMap | (() => HeaderMap | Promise<HeaderMap>);
+      onError?: (err: unknown) => void;
+      options?: ArriRequestOptions;
+    } = {},
+  ) {
+    this._baseUrl = config.baseUrl ?? "";
+    if (config.fetch) {
+      this._fetch = createFetch({ fetch: config.fetch });
+    }
+    this._headers = config.headers ?? {};
+    this._onError = config.onError;
+    this._options = config.options;
+  }
+  /**
+   * Fetch global SEO settings and per-page SEO overrides for a store
+   */
+  async get(
+    params: SeoGetParams,
+    options?: ArriRequestOptions,
+  ): Promise<SeoGetResponse> {
+    return arriRequest<SeoGetResponse, SeoGetParams>({
+      url: `${this._baseUrl}/seo/get`,
+      method: "post",
+      ofetch: this._fetch,
+      headers: this._headers,
+      onError: this._onError,
+      params: params,
+      responseFromJson: SeoGetResponseFromJson,
+      responseFromString: SeoGetResponseFromJsonString,
+      serializer: SeoGetParamsToJsonString,
+      clientVersion: "1.0.0",
+      options: options ?? this._options,
+    });
+  }
+  /**
+   * Save global SEO settings for a store
+   */
+  async saveGlobal(
+    params: SeoSaveGlobalParams,
+    options?: ArriRequestOptions,
+  ): Promise<SeoSaveGlobalResponse> {
+    return arriRequest<SeoSaveGlobalResponse, SeoSaveGlobalParams>({
+      url: `${this._baseUrl}/seo/saveGlobal`,
+      method: "post",
+      ofetch: this._fetch,
+      headers: this._headers,
+      onError: this._onError,
+      params: params,
+      responseFromJson: SeoSaveGlobalResponseFromJson,
+      responseFromString: SeoSaveGlobalResponseFromJsonString,
+      serializer: SeoSaveGlobalParamsToJsonString,
+      clientVersion: "1.0.0",
+      options: options ?? this._options,
+    });
+  }
+  /**
+   * Create or update a per-page SEO override for a store
+   */
+  async savePage(
+    params: SeoSavePageParams,
+    options?: ArriRequestOptions,
+  ): Promise<SeoSavePageResponse> {
+    return arriRequest<SeoSavePageResponse, SeoSavePageParams>({
+      url: `${this._baseUrl}/seo/savePage`,
+      method: "post",
+      ofetch: this._fetch,
+      headers: this._headers,
+      onError: this._onError,
+      params: params,
+      responseFromJson: SeoSavePageResponseFromJson,
+      responseFromString: SeoSavePageResponseFromJsonString,
+      serializer: SeoSavePageParamsToJsonString,
+      clientVersion: "1.0.0",
+      options: options ?? this._options,
+    });
+  }
+}
+
 export class ArriPlatformClientStoresService {
   private readonly _baseUrl: string;
   private readonly _fetch?: $Fetch;
@@ -324,7 +711,7 @@ export class ArriPlatformClientStoresService {
     });
   }
   /**
-   * Provisions an isolated multi-tenant project for a merchant store via backend-service
+   * Provisions or fetches an isolated multi-tenant store + Postgres DB in backend-service
    */
   async provision(
     params: StoresProvisionParams,
@@ -344,7 +731,4940 @@ export class ArriPlatformClientStoresService {
       options: options ?? this._options,
     });
   }
+  /**
+   * Resolve a custom domain hostname to a storeSlug via backend-service
+   */
+  async resolveDomain(
+    params: StoresResolveDomainParams,
+    options?: ArriRequestOptions,
+  ): Promise<StoresResolveDomainResponse> {
+    return arriRequest<StoresResolveDomainResponse, StoresResolveDomainParams>({
+      url: `${this._baseUrl}/stores/resolveDomain`,
+      method: "post",
+      ofetch: this._fetch,
+      headers: this._headers,
+      onError: this._onError,
+      params: params,
+      responseFromJson: StoresResolveDomainResponseFromJson,
+      responseFromString: StoresResolveDomainResponseFromJsonString,
+      serializer: StoresResolveDomainParamsToJsonString,
+      clientVersion: "1.0.0",
+      options: options ?? this._options,
+    });
+  }
+  /**
+   * Upload a store asset to backend-service SeaweedFS S3 storage
+   */
+  async uploadAsset(
+    params: StoresUploadAssetParams,
+    options?: ArriRequestOptions,
+  ): Promise<StoresUploadAssetResponse> {
+    return arriRequest<StoresUploadAssetResponse, StoresUploadAssetParams>({
+      url: `${this._baseUrl}/stores/uploadAsset`,
+      method: "post",
+      ofetch: this._fetch,
+      headers: this._headers,
+      onError: this._onError,
+      params: params,
+      responseFromJson: StoresUploadAssetResponseFromJson,
+      responseFromString: StoresUploadAssetResponseFromJsonString,
+      serializer: StoresUploadAssetParamsToJsonString,
+      clientVersion: "1.0.0",
+      options: options ?? this._options,
+    });
+  }
 }
+
+export class ArriPlatformClientUsersService {
+  private readonly _baseUrl: string;
+  private readonly _fetch?: $Fetch;
+  private readonly _headers: HeaderMap | (() => HeaderMap | Promise<HeaderMap>);
+  private readonly _onError?: (err: unknown) => void;
+  private readonly _options?: ArriRequestOptions;
+
+  constructor(
+    config: {
+      baseUrl?: string;
+      fetch?: Fetch;
+      headers?: HeaderMap | (() => HeaderMap | Promise<HeaderMap>);
+      onError?: (err: unknown) => void;
+      options?: ArriRequestOptions;
+    } = {},
+  ) {
+    this._baseUrl = config.baseUrl ?? "";
+    if (config.fetch) {
+      this._fetch = createFetch({ fetch: config.fetch });
+    }
+    this._headers = config.headers ?? {};
+    this._onError = config.onError;
+    this._options = config.options;
+  }
+  /**
+   * Create a company merchant/user record in backend-service and return userId
+   */
+  async create(
+    params: UsersCreateParams,
+    options?: ArriRequestOptions,
+  ): Promise<UsersCreateResponse> {
+    return arriRequest<UsersCreateResponse, UsersCreateParams>({
+      url: `${this._baseUrl}/users/create`,
+      method: "post",
+      ofetch: this._fetch,
+      headers: this._headers,
+      onError: this._onError,
+      params: params,
+      responseFromJson: UsersCreateResponseFromJson,
+      responseFromString: UsersCreateResponseFromJsonString,
+      serializer: UsersCreateParamsToJsonString,
+      clientVersion: "1.0.0",
+      options: options ?? this._options,
+    });
+  }
+}
+
+export interface BlogDeleteParams {
+  storeSlug: string;
+  idOrSlug: string;
+}
+export function BlogDeleteParamsNew(): BlogDeleteParams {
+  return {
+    storeSlug: "",
+    idOrSlug: "",
+  };
+}
+export function BlogDeleteParamsFromJson(
+  input: Record<string, unknown>,
+): BlogDeleteParams {
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _idOrSlug: string;
+  _idOrSlug = parseString(input.idOrSlug);
+  return {
+    storeSlug: _storeSlug,
+    idOrSlug: _idOrSlug,
+  };
+}
+export function BlogDeleteParamsFromJsonString(
+  input: string,
+): BlogDeleteParams {
+  return BlogDeleteParamsFromJson(JSON.parse(input));
+}
+export function BlogDeleteParamsToJsonString(input: BlogDeleteParams): string {
+  let json = "{";
+  json += '"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += ',"idOrSlug":';
+  json += serializeString(input.idOrSlug);
+  json += "}";
+  return json;
+}
+export function BlogDeleteParamsToUrlSearchParams(
+  input: BlogDeleteParams,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("storeSlug", input.storeSlug);
+  params.set("idOrSlug", input.idOrSlug);
+  return params;
+}
+export function BlogDeleteParamsToUrlSearchParamsString(
+  input: BlogDeleteParams,
+): string {
+  return BlogDeleteParamsToUrlSearchParams(input).toString();
+}
+export const $$BlogDeleteParams: ArriPlatformClientValidator<BlogDeleteParams> =
+  {
+    new: BlogDeleteParamsNew,
+
+    fromJson: BlogDeleteParamsFromJson,
+    fromJsonString: BlogDeleteParamsFromJsonString,
+    toJsonString: BlogDeleteParamsToJsonString,
+    toUrlSearchParams: BlogDeleteParamsToUrlSearchParams,
+    toUrlSearchParamsString: BlogDeleteParamsToUrlSearchParamsString,
+  };
+
+export interface BlogDeleteResponse {
+  deleted: boolean;
+}
+export function BlogDeleteResponseNew(): BlogDeleteResponse {
+  return {
+    deleted: false,
+  };
+}
+export function BlogDeleteResponseFromJson(
+  input: Record<string, unknown>,
+): BlogDeleteResponse {
+  let _deleted: boolean;
+  _deleted = parseBoolean(input.deleted);
+  return {
+    deleted: _deleted,
+  };
+}
+export function BlogDeleteResponseFromJsonString(
+  input: string,
+): BlogDeleteResponse {
+  return BlogDeleteResponseFromJson(JSON.parse(input));
+}
+export function BlogDeleteResponseToJsonString(
+  input: BlogDeleteResponse,
+): string {
+  let json = "{";
+  json += '"deleted":';
+  json += `${input.deleted}`;
+  json += "}";
+  return json;
+}
+export function BlogDeleteResponseToUrlSearchParams(
+  input: BlogDeleteResponse,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("deleted", `${input.deleted}`);
+  return params;
+}
+export function BlogDeleteResponseToUrlSearchParamsString(
+  input: BlogDeleteResponse,
+): string {
+  return BlogDeleteResponseToUrlSearchParams(input).toString();
+}
+export const $$BlogDeleteResponse: ArriPlatformClientValidator<BlogDeleteResponse> =
+  {
+    new: BlogDeleteResponseNew,
+
+    fromJson: BlogDeleteResponseFromJson,
+    fromJsonString: BlogDeleteResponseFromJsonString,
+    toJsonString: BlogDeleteResponseToJsonString,
+    toUrlSearchParams: BlogDeleteResponseToUrlSearchParams,
+    toUrlSearchParamsString: BlogDeleteResponseToUrlSearchParamsString,
+  };
+
+export interface BlogGetParams {
+  storeSlug: string;
+  slugOrId: string;
+}
+export function BlogGetParamsNew(): BlogGetParams {
+  return {
+    storeSlug: "",
+    slugOrId: "",
+  };
+}
+export function BlogGetParamsFromJson(
+  input: Record<string, unknown>,
+): BlogGetParams {
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _slugOrId: string;
+  _slugOrId = parseString(input.slugOrId);
+  return {
+    storeSlug: _storeSlug,
+    slugOrId: _slugOrId,
+  };
+}
+export function BlogGetParamsFromJsonString(input: string): BlogGetParams {
+  return BlogGetParamsFromJson(JSON.parse(input));
+}
+export function BlogGetParamsToJsonString(input: BlogGetParams): string {
+  let json = "{";
+  json += '"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += ',"slugOrId":';
+  json += serializeString(input.slugOrId);
+  json += "}";
+  return json;
+}
+export function BlogGetParamsToUrlSearchParams(
+  input: BlogGetParams,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("storeSlug", input.storeSlug);
+  params.set("slugOrId", input.slugOrId);
+  return params;
+}
+export function BlogGetParamsToUrlSearchParamsString(
+  input: BlogGetParams,
+): string {
+  return BlogGetParamsToUrlSearchParams(input).toString();
+}
+export const $$BlogGetParams: ArriPlatformClientValidator<BlogGetParams> = {
+  new: BlogGetParamsNew,
+
+  fromJson: BlogGetParamsFromJson,
+  fromJsonString: BlogGetParamsFromJsonString,
+  toJsonString: BlogGetParamsToJsonString,
+  toUrlSearchParams: BlogGetParamsToUrlSearchParams,
+  toUrlSearchParamsString: BlogGetParamsToUrlSearchParamsString,
+};
+
+export interface BlogGetResponse {
+  found: boolean;
+  post: BlogGetResponsePost | null;
+}
+export function BlogGetResponseNew(): BlogGetResponse {
+  return {
+    found: false,
+    post: null,
+  };
+}
+export function BlogGetResponseFromJson(
+  input: Record<string, unknown>,
+): BlogGetResponse {
+  let _found: boolean;
+  _found = parseBoolean(input.found);
+  let _post: BlogGetResponsePost | null;
+  if (isObject(input.post)) {
+    _post = BlogGetResponsePostFromJson(input.post);
+  } else {
+    _post = null;
+  }
+  return {
+    found: _found,
+    post: _post,
+  };
+}
+export function BlogGetResponseFromJsonString(input: string): BlogGetResponse {
+  return BlogGetResponseFromJson(JSON.parse(input));
+}
+export function BlogGetResponseToJsonString(input: BlogGetResponse): string {
+  let json = "{";
+  json += '"found":';
+  json += `${input.found}`;
+  json += ',"post":';
+  if (input.post !== null) {
+    json += BlogGetResponsePostToJsonString(input.post);
+  } else {
+    json += "null";
+  }
+  json += "}";
+  return json;
+}
+export function BlogGetResponseToUrlSearchParams(
+  input: BlogGetResponse,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("found", `${input.found}`);
+  console.warn(
+    "[WARNING] Cannot serialize nested objects to query string. Skipping property at /BlogGetResponse/post.",
+  );
+  return params;
+}
+export function BlogGetResponseToUrlSearchParamsString(
+  input: BlogGetResponse,
+): string {
+  return BlogGetResponseToUrlSearchParams(input).toString();
+}
+export const $$BlogGetResponse: ArriPlatformClientValidator<BlogGetResponse> = {
+  new: BlogGetResponseNew,
+
+  fromJson: BlogGetResponseFromJson,
+  fromJsonString: BlogGetResponseFromJsonString,
+  toJsonString: BlogGetResponseToJsonString,
+  toUrlSearchParams: BlogGetResponseToUrlSearchParams,
+  toUrlSearchParamsString: BlogGetResponseToUrlSearchParamsString,
+};
+export interface BlogGetResponsePost {
+  id: string;
+  storeSlug: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  contentHtml: string;
+  coverImage: string;
+  coverAlt: string;
+  status: string;
+  publishedAt: string;
+  updatedAt: string;
+  createdAt: string;
+  author: string;
+  category: string;
+  tags: string[];
+  seoTitle: string;
+  seoDescription: string;
+  canonicalOverride: string;
+  noindex: boolean;
+  nofollow: boolean;
+  ogImage: string;
+  faqs: BlogGetResponsePostFaqsElement[];
+  relatedProductHandles: string[];
+  readingTimeMinutes: number;
+}
+export function BlogGetResponsePostNew(): BlogGetResponsePost {
+  return {
+    id: "",
+    storeSlug: "",
+    slug: "",
+    title: "",
+    excerpt: "",
+    contentHtml: "",
+    coverImage: "",
+    coverAlt: "",
+    status: "",
+    publishedAt: "",
+    updatedAt: "",
+    createdAt: "",
+    author: "",
+    category: "",
+    tags: [],
+    seoTitle: "",
+    seoDescription: "",
+    canonicalOverride: "",
+    noindex: false,
+    nofollow: false,
+    ogImage: "",
+    faqs: [],
+    relatedProductHandles: [],
+    readingTimeMinutes: 0,
+  };
+}
+export function BlogGetResponsePostFromJson(
+  input: Record<string, unknown>,
+): BlogGetResponsePost {
+  let _id: string;
+  _id = parseString(input.id);
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _slug: string;
+  _slug = parseString(input.slug);
+  let _title: string;
+  _title = parseString(input.title);
+  let _excerpt: string;
+  _excerpt = parseString(input.excerpt);
+  let _contentHtml: string;
+  _contentHtml = parseString(input.contentHtml);
+  let _coverImage: string;
+  _coverImage = parseString(input.coverImage);
+  let _coverAlt: string;
+  _coverAlt = parseString(input.coverAlt);
+  let _status: string;
+  _status = parseString(input.status);
+  let _publishedAt: string;
+  _publishedAt = parseString(input.publishedAt);
+  let _updatedAt: string;
+  _updatedAt = parseString(input.updatedAt);
+  let _createdAt: string;
+  _createdAt = parseString(input.createdAt);
+  let _author: string;
+  _author = parseString(input.author);
+  let _category: string;
+  _category = parseString(input.category);
+  let _tags: string[];
+  if (Array.isArray(input.tags)) {
+    _tags = [];
+    for (const _tagsEl of input.tags) {
+      let _tagsElValue: string;
+      _tagsElValue = parseString(_tagsEl);
+      _tags.push(_tagsElValue);
+    }
+  } else {
+    _tags = [];
+  }
+  let _seoTitle: string;
+  _seoTitle = parseString(input.seoTitle);
+  let _seoDescription: string;
+  _seoDescription = parseString(input.seoDescription);
+  let _canonicalOverride: string;
+  _canonicalOverride = parseString(input.canonicalOverride);
+  let _noindex: boolean;
+  _noindex = parseBoolean(input.noindex);
+  let _nofollow: boolean;
+  _nofollow = parseBoolean(input.nofollow);
+  let _ogImage: string;
+  _ogImage = parseString(input.ogImage);
+  let _faqs: BlogGetResponsePostFaqsElement[];
+  if (Array.isArray(input.faqs)) {
+    _faqs = [];
+    for (const _faqsEl of input.faqs) {
+      let _faqsElValue: BlogGetResponsePostFaqsElement;
+      if (isObject(_faqsEl)) {
+        _faqsElValue = BlogGetResponsePostFaqsElementFromJson(_faqsEl);
+      } else {
+        _faqsElValue = BlogGetResponsePostFaqsElementNew();
+      }
+      _faqs.push(_faqsElValue);
+    }
+  } else {
+    _faqs = [];
+  }
+  let _relatedProductHandles: string[];
+  if (Array.isArray(input.relatedProductHandles)) {
+    _relatedProductHandles = [];
+    for (const _relatedProductHandlesEl of input.relatedProductHandles) {
+      let _relatedProductHandlesElValue: string;
+      _relatedProductHandlesElValue = parseString(_relatedProductHandlesEl);
+      _relatedProductHandles.push(_relatedProductHandlesElValue);
+    }
+  } else {
+    _relatedProductHandles = [];
+  }
+  let _readingTimeMinutes: number;
+  _readingTimeMinutes = parseNumberInt(
+    input.readingTimeMinutes,
+    INT32_MIN,
+    INT32_MAX,
+  );
+  return {
+    id: _id,
+    storeSlug: _storeSlug,
+    slug: _slug,
+    title: _title,
+    excerpt: _excerpt,
+    contentHtml: _contentHtml,
+    coverImage: _coverImage,
+    coverAlt: _coverAlt,
+    status: _status,
+    publishedAt: _publishedAt,
+    updatedAt: _updatedAt,
+    createdAt: _createdAt,
+    author: _author,
+    category: _category,
+    tags: _tags,
+    seoTitle: _seoTitle,
+    seoDescription: _seoDescription,
+    canonicalOverride: _canonicalOverride,
+    noindex: _noindex,
+    nofollow: _nofollow,
+    ogImage: _ogImage,
+    faqs: _faqs,
+    relatedProductHandles: _relatedProductHandles,
+    readingTimeMinutes: _readingTimeMinutes,
+  };
+}
+export function BlogGetResponsePostFromJsonString(
+  input: string,
+): BlogGetResponsePost {
+  return BlogGetResponsePostFromJson(JSON.parse(input));
+}
+export function BlogGetResponsePostToJsonString(
+  input: BlogGetResponsePost,
+): string {
+  let json = "{";
+  json += '"id":';
+  json += serializeString(input.id);
+  json += ',"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += ',"slug":';
+  json += serializeString(input.slug);
+  json += ',"title":';
+  json += serializeString(input.title);
+  json += ',"excerpt":';
+  json += serializeString(input.excerpt);
+  json += ',"contentHtml":';
+  json += serializeString(input.contentHtml);
+  json += ',"coverImage":';
+  json += serializeString(input.coverImage);
+  json += ',"coverAlt":';
+  json += serializeString(input.coverAlt);
+  json += ',"status":';
+  json += serializeString(input.status);
+  json += ',"publishedAt":';
+  json += serializeString(input.publishedAt);
+  json += ',"updatedAt":';
+  json += serializeString(input.updatedAt);
+  json += ',"createdAt":';
+  json += serializeString(input.createdAt);
+  json += ',"author":';
+  json += serializeString(input.author);
+  json += ',"category":';
+  json += serializeString(input.category);
+  json += ',"tags":';
+  json += "[";
+  for (let i = 0; i < input.tags.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputTagsEl = input.tags[i]!;
+    json += serializeString(_inputTagsEl);
+  }
+  json += "]";
+  json += ',"seoTitle":';
+  json += serializeString(input.seoTitle);
+  json += ',"seoDescription":';
+  json += serializeString(input.seoDescription);
+  json += ',"canonicalOverride":';
+  json += serializeString(input.canonicalOverride);
+  json += ',"noindex":';
+  json += `${input.noindex}`;
+  json += ',"nofollow":';
+  json += `${input.nofollow}`;
+  json += ',"ogImage":';
+  json += serializeString(input.ogImage);
+  json += ',"faqs":';
+  json += "[";
+  for (let i = 0; i < input.faqs.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputFaqsEl = input.faqs[i]!;
+    json += BlogGetResponsePostFaqsElementToJsonString(_inputFaqsEl);
+  }
+  json += "]";
+  json += ',"relatedProductHandles":';
+  json += "[";
+  for (let i = 0; i < input.relatedProductHandles.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputRelatedProductHandlesEl = input.relatedProductHandles[i]!;
+    json += serializeString(_inputRelatedProductHandlesEl);
+  }
+  json += "]";
+  json += ',"readingTimeMinutes":';
+  json += `${input.readingTimeMinutes}`;
+  json += "}";
+  return json;
+}
+export function BlogGetResponsePostToUrlSearchParams(
+  input: BlogGetResponsePost,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("id", input.id);
+  params.set("storeSlug", input.storeSlug);
+  params.set("slug", input.slug);
+  params.set("title", input.title);
+  params.set("excerpt", input.excerpt);
+  params.set("contentHtml", input.contentHtml);
+  params.set("coverImage", input.coverImage);
+  params.set("coverAlt", input.coverAlt);
+  params.set("status", input.status);
+  params.set("publishedAt", input.publishedAt);
+  params.set("updatedAt", input.updatedAt);
+  params.set("createdAt", input.createdAt);
+  params.set("author", input.author);
+  params.set("category", input.category);
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /BlogGetResponsePost/tags.",
+  );
+  params.set("seoTitle", input.seoTitle);
+  params.set("seoDescription", input.seoDescription);
+  params.set("canonicalOverride", input.canonicalOverride);
+  params.set("noindex", `${input.noindex}`);
+  params.set("nofollow", `${input.nofollow}`);
+  params.set("ogImage", input.ogImage);
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /BlogGetResponsePost/faqs.",
+  );
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /BlogGetResponsePost/relatedProductHandles.",
+  );
+  params.set("readingTimeMinutes", `${input.readingTimeMinutes}`);
+  return params;
+}
+export function BlogGetResponsePostToUrlSearchParamsString(
+  input: BlogGetResponsePost,
+): string {
+  return BlogGetResponsePostToUrlSearchParams(input).toString();
+}
+export const $$BlogGetResponsePost: ArriPlatformClientValidator<BlogGetResponsePost> =
+  {
+    new: BlogGetResponsePostNew,
+
+    fromJson: BlogGetResponsePostFromJson,
+    fromJsonString: BlogGetResponsePostFromJsonString,
+    toJsonString: BlogGetResponsePostToJsonString,
+    toUrlSearchParams: BlogGetResponsePostToUrlSearchParams,
+    toUrlSearchParamsString: BlogGetResponsePostToUrlSearchParamsString,
+  };
+export interface BlogGetResponsePostFaqsElement {
+  question: string;
+  answer: string;
+}
+export function BlogGetResponsePostFaqsElementNew(): BlogGetResponsePostFaqsElement {
+  return {
+    question: "",
+    answer: "",
+  };
+}
+export function BlogGetResponsePostFaqsElementFromJson(
+  input: Record<string, unknown>,
+): BlogGetResponsePostFaqsElement {
+  let _question: string;
+  _question = parseString(input.question);
+  let _answer: string;
+  _answer = parseString(input.answer);
+  return {
+    question: _question,
+    answer: _answer,
+  };
+}
+export function BlogGetResponsePostFaqsElementFromJsonString(
+  input: string,
+): BlogGetResponsePostFaqsElement {
+  return BlogGetResponsePostFaqsElementFromJson(JSON.parse(input));
+}
+export function BlogGetResponsePostFaqsElementToJsonString(
+  input: BlogGetResponsePostFaqsElement,
+): string {
+  let json = "{";
+  json += '"question":';
+  json += serializeString(input.question);
+  json += ',"answer":';
+  json += serializeString(input.answer);
+  json += "}";
+  return json;
+}
+export function BlogGetResponsePostFaqsElementToUrlSearchParams(
+  input: BlogGetResponsePostFaqsElement,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("question", input.question);
+  params.set("answer", input.answer);
+  return params;
+}
+export function BlogGetResponsePostFaqsElementToUrlSearchParamsString(
+  input: BlogGetResponsePostFaqsElement,
+): string {
+  return BlogGetResponsePostFaqsElementToUrlSearchParams(input).toString();
+}
+export const $$BlogGetResponsePostFaqsElement: ArriPlatformClientValidator<BlogGetResponsePostFaqsElement> =
+  {
+    new: BlogGetResponsePostFaqsElementNew,
+
+    fromJson: BlogGetResponsePostFaqsElementFromJson,
+    fromJsonString: BlogGetResponsePostFaqsElementFromJsonString,
+    toJsonString: BlogGetResponsePostFaqsElementToJsonString,
+    toUrlSearchParams: BlogGetResponsePostFaqsElementToUrlSearchParams,
+    toUrlSearchParamsString:
+      BlogGetResponsePostFaqsElementToUrlSearchParamsString,
+  };
+
+export interface BlogListParams {
+  storeSlug: string;
+  status?: string;
+  category?: string;
+  tag?: string;
+  author?: string;
+}
+export function BlogListParamsNew(): BlogListParams {
+  return {
+    storeSlug: "",
+  };
+}
+export function BlogListParamsFromJson(
+  input: Record<string, unknown>,
+): BlogListParams {
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _status: string | undefined;
+  if (typeof input.status !== "undefined") {
+    _status = parseString(input.status);
+  }
+  let _category: string | undefined;
+  if (typeof input.category !== "undefined") {
+    _category = parseString(input.category);
+  }
+  let _tag: string | undefined;
+  if (typeof input.tag !== "undefined") {
+    _tag = parseString(input.tag);
+  }
+  let _author: string | undefined;
+  if (typeof input.author !== "undefined") {
+    _author = parseString(input.author);
+  }
+  return {
+    storeSlug: _storeSlug,
+    status: _status,
+    category: _category,
+    tag: _tag,
+    author: _author,
+  };
+}
+export function BlogListParamsFromJsonString(input: string): BlogListParams {
+  return BlogListParamsFromJson(JSON.parse(input));
+}
+export function BlogListParamsToJsonString(input: BlogListParams): string {
+  let json = "{";
+  json += '"storeSlug":';
+  json += serializeString(input.storeSlug);
+  if (typeof input.status !== "undefined") {
+    json += `,"status":`;
+    json += serializeString(input.status);
+  }
+  if (typeof input.category !== "undefined") {
+    json += `,"category":`;
+    json += serializeString(input.category);
+  }
+  if (typeof input.tag !== "undefined") {
+    json += `,"tag":`;
+    json += serializeString(input.tag);
+  }
+  if (typeof input.author !== "undefined") {
+    json += `,"author":`;
+    json += serializeString(input.author);
+  }
+  json += "}";
+  return json;
+}
+export function BlogListParamsToUrlSearchParams(
+  input: BlogListParams,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("storeSlug", input.storeSlug);
+  if (typeof input.status !== "undefined") {
+    params.set("status", input.status);
+  }
+  if (typeof input.category !== "undefined") {
+    params.set("category", input.category);
+  }
+  if (typeof input.tag !== "undefined") {
+    params.set("tag", input.tag);
+  }
+  if (typeof input.author !== "undefined") {
+    params.set("author", input.author);
+  }
+  return params;
+}
+export function BlogListParamsToUrlSearchParamsString(
+  input: BlogListParams,
+): string {
+  return BlogListParamsToUrlSearchParams(input).toString();
+}
+export const $$BlogListParams: ArriPlatformClientValidator<BlogListParams> = {
+  new: BlogListParamsNew,
+
+  fromJson: BlogListParamsFromJson,
+  fromJsonString: BlogListParamsFromJsonString,
+  toJsonString: BlogListParamsToJsonString,
+  toUrlSearchParams: BlogListParamsToUrlSearchParams,
+  toUrlSearchParamsString: BlogListParamsToUrlSearchParamsString,
+};
+
+export interface BlogListResponse {
+  posts: BlogListResponsePostsElement[];
+}
+export function BlogListResponseNew(): BlogListResponse {
+  return {
+    posts: [],
+  };
+}
+export function BlogListResponseFromJson(
+  input: Record<string, unknown>,
+): BlogListResponse {
+  let _posts: BlogListResponsePostsElement[];
+  if (Array.isArray(input.posts)) {
+    _posts = [];
+    for (const _postsEl of input.posts) {
+      let _postsElValue: BlogListResponsePostsElement;
+      if (isObject(_postsEl)) {
+        _postsElValue = BlogListResponsePostsElementFromJson(_postsEl);
+      } else {
+        _postsElValue = BlogListResponsePostsElementNew();
+      }
+      _posts.push(_postsElValue);
+    }
+  } else {
+    _posts = [];
+  }
+  return {
+    posts: _posts,
+  };
+}
+export function BlogListResponseFromJsonString(
+  input: string,
+): BlogListResponse {
+  return BlogListResponseFromJson(JSON.parse(input));
+}
+export function BlogListResponseToJsonString(input: BlogListResponse): string {
+  let json = "{";
+  json += '"posts":';
+  json += "[";
+  for (let i = 0; i < input.posts.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputPostsEl = input.posts[i]!;
+    json += BlogListResponsePostsElementToJsonString(_inputPostsEl);
+  }
+  json += "]";
+  json += "}";
+  return json;
+}
+export function BlogListResponseToUrlSearchParams(
+  input: BlogListResponse,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /BlogListResponse/posts.",
+  );
+  return params;
+}
+export function BlogListResponseToUrlSearchParamsString(
+  input: BlogListResponse,
+): string {
+  return BlogListResponseToUrlSearchParams(input).toString();
+}
+export const $$BlogListResponse: ArriPlatformClientValidator<BlogListResponse> =
+  {
+    new: BlogListResponseNew,
+
+    fromJson: BlogListResponseFromJson,
+    fromJsonString: BlogListResponseFromJsonString,
+    toJsonString: BlogListResponseToJsonString,
+    toUrlSearchParams: BlogListResponseToUrlSearchParams,
+    toUrlSearchParamsString: BlogListResponseToUrlSearchParamsString,
+  };
+export interface BlogListResponsePostsElement {
+  id: string;
+  storeSlug: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  contentHtml: string;
+  coverImage: string;
+  coverAlt: string;
+  status: string;
+  publishedAt: string;
+  updatedAt: string;
+  createdAt: string;
+  author: string;
+  category: string;
+  tags: string[];
+  seoTitle: string;
+  seoDescription: string;
+  canonicalOverride: string;
+  noindex: boolean;
+  nofollow: boolean;
+  ogImage: string;
+  faqs: BlogListResponsePostsElementFaqsElement[];
+  relatedProductHandles: string[];
+  readingTimeMinutes: number;
+}
+export function BlogListResponsePostsElementNew(): BlogListResponsePostsElement {
+  return {
+    id: "",
+    storeSlug: "",
+    slug: "",
+    title: "",
+    excerpt: "",
+    contentHtml: "",
+    coverImage: "",
+    coverAlt: "",
+    status: "",
+    publishedAt: "",
+    updatedAt: "",
+    createdAt: "",
+    author: "",
+    category: "",
+    tags: [],
+    seoTitle: "",
+    seoDescription: "",
+    canonicalOverride: "",
+    noindex: false,
+    nofollow: false,
+    ogImage: "",
+    faqs: [],
+    relatedProductHandles: [],
+    readingTimeMinutes: 0,
+  };
+}
+export function BlogListResponsePostsElementFromJson(
+  input: Record<string, unknown>,
+): BlogListResponsePostsElement {
+  let _id: string;
+  _id = parseString(input.id);
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _slug: string;
+  _slug = parseString(input.slug);
+  let _title: string;
+  _title = parseString(input.title);
+  let _excerpt: string;
+  _excerpt = parseString(input.excerpt);
+  let _contentHtml: string;
+  _contentHtml = parseString(input.contentHtml);
+  let _coverImage: string;
+  _coverImage = parseString(input.coverImage);
+  let _coverAlt: string;
+  _coverAlt = parseString(input.coverAlt);
+  let _status: string;
+  _status = parseString(input.status);
+  let _publishedAt: string;
+  _publishedAt = parseString(input.publishedAt);
+  let _updatedAt: string;
+  _updatedAt = parseString(input.updatedAt);
+  let _createdAt: string;
+  _createdAt = parseString(input.createdAt);
+  let _author: string;
+  _author = parseString(input.author);
+  let _category: string;
+  _category = parseString(input.category);
+  let _tags: string[];
+  if (Array.isArray(input.tags)) {
+    _tags = [];
+    for (const _tagsEl of input.tags) {
+      let _tagsElValue: string;
+      _tagsElValue = parseString(_tagsEl);
+      _tags.push(_tagsElValue);
+    }
+  } else {
+    _tags = [];
+  }
+  let _seoTitle: string;
+  _seoTitle = parseString(input.seoTitle);
+  let _seoDescription: string;
+  _seoDescription = parseString(input.seoDescription);
+  let _canonicalOverride: string;
+  _canonicalOverride = parseString(input.canonicalOverride);
+  let _noindex: boolean;
+  _noindex = parseBoolean(input.noindex);
+  let _nofollow: boolean;
+  _nofollow = parseBoolean(input.nofollow);
+  let _ogImage: string;
+  _ogImage = parseString(input.ogImage);
+  let _faqs: BlogListResponsePostsElementFaqsElement[];
+  if (Array.isArray(input.faqs)) {
+    _faqs = [];
+    for (const _faqsEl of input.faqs) {
+      let _faqsElValue: BlogListResponsePostsElementFaqsElement;
+      if (isObject(_faqsEl)) {
+        _faqsElValue = BlogListResponsePostsElementFaqsElementFromJson(_faqsEl);
+      } else {
+        _faqsElValue = BlogListResponsePostsElementFaqsElementNew();
+      }
+      _faqs.push(_faqsElValue);
+    }
+  } else {
+    _faqs = [];
+  }
+  let _relatedProductHandles: string[];
+  if (Array.isArray(input.relatedProductHandles)) {
+    _relatedProductHandles = [];
+    for (const _relatedProductHandlesEl of input.relatedProductHandles) {
+      let _relatedProductHandlesElValue: string;
+      _relatedProductHandlesElValue = parseString(_relatedProductHandlesEl);
+      _relatedProductHandles.push(_relatedProductHandlesElValue);
+    }
+  } else {
+    _relatedProductHandles = [];
+  }
+  let _readingTimeMinutes: number;
+  _readingTimeMinutes = parseNumberInt(
+    input.readingTimeMinutes,
+    INT32_MIN,
+    INT32_MAX,
+  );
+  return {
+    id: _id,
+    storeSlug: _storeSlug,
+    slug: _slug,
+    title: _title,
+    excerpt: _excerpt,
+    contentHtml: _contentHtml,
+    coverImage: _coverImage,
+    coverAlt: _coverAlt,
+    status: _status,
+    publishedAt: _publishedAt,
+    updatedAt: _updatedAt,
+    createdAt: _createdAt,
+    author: _author,
+    category: _category,
+    tags: _tags,
+    seoTitle: _seoTitle,
+    seoDescription: _seoDescription,
+    canonicalOverride: _canonicalOverride,
+    noindex: _noindex,
+    nofollow: _nofollow,
+    ogImage: _ogImage,
+    faqs: _faqs,
+    relatedProductHandles: _relatedProductHandles,
+    readingTimeMinutes: _readingTimeMinutes,
+  };
+}
+export function BlogListResponsePostsElementFromJsonString(
+  input: string,
+): BlogListResponsePostsElement {
+  return BlogListResponsePostsElementFromJson(JSON.parse(input));
+}
+export function BlogListResponsePostsElementToJsonString(
+  input: BlogListResponsePostsElement,
+): string {
+  let json = "{";
+  json += '"id":';
+  json += serializeString(input.id);
+  json += ',"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += ',"slug":';
+  json += serializeString(input.slug);
+  json += ',"title":';
+  json += serializeString(input.title);
+  json += ',"excerpt":';
+  json += serializeString(input.excerpt);
+  json += ',"contentHtml":';
+  json += serializeString(input.contentHtml);
+  json += ',"coverImage":';
+  json += serializeString(input.coverImage);
+  json += ',"coverAlt":';
+  json += serializeString(input.coverAlt);
+  json += ',"status":';
+  json += serializeString(input.status);
+  json += ',"publishedAt":';
+  json += serializeString(input.publishedAt);
+  json += ',"updatedAt":';
+  json += serializeString(input.updatedAt);
+  json += ',"createdAt":';
+  json += serializeString(input.createdAt);
+  json += ',"author":';
+  json += serializeString(input.author);
+  json += ',"category":';
+  json += serializeString(input.category);
+  json += ',"tags":';
+  json += "[";
+  for (let i = 0; i < input.tags.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputTagsEl = input.tags[i]!;
+    json += serializeString(_inputTagsEl);
+  }
+  json += "]";
+  json += ',"seoTitle":';
+  json += serializeString(input.seoTitle);
+  json += ',"seoDescription":';
+  json += serializeString(input.seoDescription);
+  json += ',"canonicalOverride":';
+  json += serializeString(input.canonicalOverride);
+  json += ',"noindex":';
+  json += `${input.noindex}`;
+  json += ',"nofollow":';
+  json += `${input.nofollow}`;
+  json += ',"ogImage":';
+  json += serializeString(input.ogImage);
+  json += ',"faqs":';
+  json += "[";
+  for (let i = 0; i < input.faqs.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputFaqsEl = input.faqs[i]!;
+    json += BlogListResponsePostsElementFaqsElementToJsonString(_inputFaqsEl);
+  }
+  json += "]";
+  json += ',"relatedProductHandles":';
+  json += "[";
+  for (let i = 0; i < input.relatedProductHandles.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputRelatedProductHandlesEl = input.relatedProductHandles[i]!;
+    json += serializeString(_inputRelatedProductHandlesEl);
+  }
+  json += "]";
+  json += ',"readingTimeMinutes":';
+  json += `${input.readingTimeMinutes}`;
+  json += "}";
+  return json;
+}
+export function BlogListResponsePostsElementToUrlSearchParams(
+  input: BlogListResponsePostsElement,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("id", input.id);
+  params.set("storeSlug", input.storeSlug);
+  params.set("slug", input.slug);
+  params.set("title", input.title);
+  params.set("excerpt", input.excerpt);
+  params.set("contentHtml", input.contentHtml);
+  params.set("coverImage", input.coverImage);
+  params.set("coverAlt", input.coverAlt);
+  params.set("status", input.status);
+  params.set("publishedAt", input.publishedAt);
+  params.set("updatedAt", input.updatedAt);
+  params.set("createdAt", input.createdAt);
+  params.set("author", input.author);
+  params.set("category", input.category);
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /BlogListResponsePostsElement/tags.",
+  );
+  params.set("seoTitle", input.seoTitle);
+  params.set("seoDescription", input.seoDescription);
+  params.set("canonicalOverride", input.canonicalOverride);
+  params.set("noindex", `${input.noindex}`);
+  params.set("nofollow", `${input.nofollow}`);
+  params.set("ogImage", input.ogImage);
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /BlogListResponsePostsElement/faqs.",
+  );
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /BlogListResponsePostsElement/relatedProductHandles.",
+  );
+  params.set("readingTimeMinutes", `${input.readingTimeMinutes}`);
+  return params;
+}
+export function BlogListResponsePostsElementToUrlSearchParamsString(
+  input: BlogListResponsePostsElement,
+): string {
+  return BlogListResponsePostsElementToUrlSearchParams(input).toString();
+}
+export const $$BlogListResponsePostsElement: ArriPlatformClientValidator<BlogListResponsePostsElement> =
+  {
+    new: BlogListResponsePostsElementNew,
+
+    fromJson: BlogListResponsePostsElementFromJson,
+    fromJsonString: BlogListResponsePostsElementFromJsonString,
+    toJsonString: BlogListResponsePostsElementToJsonString,
+    toUrlSearchParams: BlogListResponsePostsElementToUrlSearchParams,
+    toUrlSearchParamsString:
+      BlogListResponsePostsElementToUrlSearchParamsString,
+  };
+export interface BlogListResponsePostsElementFaqsElement {
+  question: string;
+  answer: string;
+}
+export function BlogListResponsePostsElementFaqsElementNew(): BlogListResponsePostsElementFaqsElement {
+  return {
+    question: "",
+    answer: "",
+  };
+}
+export function BlogListResponsePostsElementFaqsElementFromJson(
+  input: Record<string, unknown>,
+): BlogListResponsePostsElementFaqsElement {
+  let _question: string;
+  _question = parseString(input.question);
+  let _answer: string;
+  _answer = parseString(input.answer);
+  return {
+    question: _question,
+    answer: _answer,
+  };
+}
+export function BlogListResponsePostsElementFaqsElementFromJsonString(
+  input: string,
+): BlogListResponsePostsElementFaqsElement {
+  return BlogListResponsePostsElementFaqsElementFromJson(JSON.parse(input));
+}
+export function BlogListResponsePostsElementFaqsElementToJsonString(
+  input: BlogListResponsePostsElementFaqsElement,
+): string {
+  let json = "{";
+  json += '"question":';
+  json += serializeString(input.question);
+  json += ',"answer":';
+  json += serializeString(input.answer);
+  json += "}";
+  return json;
+}
+export function BlogListResponsePostsElementFaqsElementToUrlSearchParams(
+  input: BlogListResponsePostsElementFaqsElement,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("question", input.question);
+  params.set("answer", input.answer);
+  return params;
+}
+export function BlogListResponsePostsElementFaqsElementToUrlSearchParamsString(
+  input: BlogListResponsePostsElementFaqsElement,
+): string {
+  return BlogListResponsePostsElementFaqsElementToUrlSearchParams(
+    input,
+  ).toString();
+}
+export const $$BlogListResponsePostsElementFaqsElement: ArriPlatformClientValidator<BlogListResponsePostsElementFaqsElement> =
+  {
+    new: BlogListResponsePostsElementFaqsElementNew,
+
+    fromJson: BlogListResponsePostsElementFaqsElementFromJson,
+    fromJsonString: BlogListResponsePostsElementFaqsElementFromJsonString,
+    toJsonString: BlogListResponsePostsElementFaqsElementToJsonString,
+    toUrlSearchParams: BlogListResponsePostsElementFaqsElementToUrlSearchParams,
+    toUrlSearchParamsString:
+      BlogListResponsePostsElementFaqsElementToUrlSearchParamsString,
+  };
+
+export interface BlogPublishDueParams {
+  storeSlug?: string;
+}
+export function BlogPublishDueParamsNew(): BlogPublishDueParams {
+  return {};
+}
+export function BlogPublishDueParamsFromJson(
+  input: Record<string, unknown>,
+): BlogPublishDueParams {
+  let _storeSlug: string | undefined;
+  if (typeof input.storeSlug !== "undefined") {
+    _storeSlug = parseString(input.storeSlug);
+  }
+  return {
+    storeSlug: _storeSlug,
+  };
+}
+export function BlogPublishDueParamsFromJsonString(
+  input: string,
+): BlogPublishDueParams {
+  return BlogPublishDueParamsFromJson(JSON.parse(input));
+}
+export function BlogPublishDueParamsToJsonString(
+  input: BlogPublishDueParams,
+): string {
+  let json = "{";
+  let _hasKey = false;
+  if (typeof input.storeSlug !== "undefined") {
+    if (_hasKey) json += ",";
+    json += '"storeSlug":';
+    json += serializeString(input.storeSlug);
+    _hasKey = true;
+  }
+  json += "}";
+  return json;
+}
+export function BlogPublishDueParamsToUrlSearchParams(
+  input: BlogPublishDueParams,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  if (typeof input.storeSlug !== "undefined") {
+    params.set("storeSlug", input.storeSlug);
+  }
+  return params;
+}
+export function BlogPublishDueParamsToUrlSearchParamsString(
+  input: BlogPublishDueParams,
+): string {
+  return BlogPublishDueParamsToUrlSearchParams(input).toString();
+}
+export const $$BlogPublishDueParams: ArriPlatformClientValidator<BlogPublishDueParams> =
+  {
+    new: BlogPublishDueParamsNew,
+
+    fromJson: BlogPublishDueParamsFromJson,
+    fromJsonString: BlogPublishDueParamsFromJsonString,
+    toJsonString: BlogPublishDueParamsToJsonString,
+    toUrlSearchParams: BlogPublishDueParamsToUrlSearchParams,
+    toUrlSearchParamsString: BlogPublishDueParamsToUrlSearchParamsString,
+  };
+
+export interface BlogPublishDueResponse {
+  published: BlogPublishDueResponsePublishedElement[];
+}
+export function BlogPublishDueResponseNew(): BlogPublishDueResponse {
+  return {
+    published: [],
+  };
+}
+export function BlogPublishDueResponseFromJson(
+  input: Record<string, unknown>,
+): BlogPublishDueResponse {
+  let _published: BlogPublishDueResponsePublishedElement[];
+  if (Array.isArray(input.published)) {
+    _published = [];
+    for (const _publishedEl of input.published) {
+      let _publishedElValue: BlogPublishDueResponsePublishedElement;
+      if (isObject(_publishedEl)) {
+        _publishedElValue =
+          BlogPublishDueResponsePublishedElementFromJson(_publishedEl);
+      } else {
+        _publishedElValue = BlogPublishDueResponsePublishedElementNew();
+      }
+      _published.push(_publishedElValue);
+    }
+  } else {
+    _published = [];
+  }
+  return {
+    published: _published,
+  };
+}
+export function BlogPublishDueResponseFromJsonString(
+  input: string,
+): BlogPublishDueResponse {
+  return BlogPublishDueResponseFromJson(JSON.parse(input));
+}
+export function BlogPublishDueResponseToJsonString(
+  input: BlogPublishDueResponse,
+): string {
+  let json = "{";
+  json += '"published":';
+  json += "[";
+  for (let i = 0; i < input.published.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputPublishedEl = input.published[i]!;
+    json +=
+      BlogPublishDueResponsePublishedElementToJsonString(_inputPublishedEl);
+  }
+  json += "]";
+  json += "}";
+  return json;
+}
+export function BlogPublishDueResponseToUrlSearchParams(
+  input: BlogPublishDueResponse,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /BlogPublishDueResponse/published.",
+  );
+  return params;
+}
+export function BlogPublishDueResponseToUrlSearchParamsString(
+  input: BlogPublishDueResponse,
+): string {
+  return BlogPublishDueResponseToUrlSearchParams(input).toString();
+}
+export const $$BlogPublishDueResponse: ArriPlatformClientValidator<BlogPublishDueResponse> =
+  {
+    new: BlogPublishDueResponseNew,
+
+    fromJson: BlogPublishDueResponseFromJson,
+    fromJsonString: BlogPublishDueResponseFromJsonString,
+    toJsonString: BlogPublishDueResponseToJsonString,
+    toUrlSearchParams: BlogPublishDueResponseToUrlSearchParams,
+    toUrlSearchParamsString: BlogPublishDueResponseToUrlSearchParamsString,
+  };
+export interface BlogPublishDueResponsePublishedElement {
+  storeSlug: string;
+  slug: string;
+  id: string;
+}
+export function BlogPublishDueResponsePublishedElementNew(): BlogPublishDueResponsePublishedElement {
+  return {
+    storeSlug: "",
+    slug: "",
+    id: "",
+  };
+}
+export function BlogPublishDueResponsePublishedElementFromJson(
+  input: Record<string, unknown>,
+): BlogPublishDueResponsePublishedElement {
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _slug: string;
+  _slug = parseString(input.slug);
+  let _id: string;
+  _id = parseString(input.id);
+  return {
+    storeSlug: _storeSlug,
+    slug: _slug,
+    id: _id,
+  };
+}
+export function BlogPublishDueResponsePublishedElementFromJsonString(
+  input: string,
+): BlogPublishDueResponsePublishedElement {
+  return BlogPublishDueResponsePublishedElementFromJson(JSON.parse(input));
+}
+export function BlogPublishDueResponsePublishedElementToJsonString(
+  input: BlogPublishDueResponsePublishedElement,
+): string {
+  let json = "{";
+  json += '"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += ',"slug":';
+  json += serializeString(input.slug);
+  json += ',"id":';
+  json += serializeString(input.id);
+  json += "}";
+  return json;
+}
+export function BlogPublishDueResponsePublishedElementToUrlSearchParams(
+  input: BlogPublishDueResponsePublishedElement,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("storeSlug", input.storeSlug);
+  params.set("slug", input.slug);
+  params.set("id", input.id);
+  return params;
+}
+export function BlogPublishDueResponsePublishedElementToUrlSearchParamsString(
+  input: BlogPublishDueResponsePublishedElement,
+): string {
+  return BlogPublishDueResponsePublishedElementToUrlSearchParams(
+    input,
+  ).toString();
+}
+export const $$BlogPublishDueResponsePublishedElement: ArriPlatformClientValidator<BlogPublishDueResponsePublishedElement> =
+  {
+    new: BlogPublishDueResponsePublishedElementNew,
+
+    fromJson: BlogPublishDueResponsePublishedElementFromJson,
+    fromJsonString: BlogPublishDueResponsePublishedElementFromJsonString,
+    toJsonString: BlogPublishDueResponsePublishedElementToJsonString,
+    toUrlSearchParams: BlogPublishDueResponsePublishedElementToUrlSearchParams,
+    toUrlSearchParamsString:
+      BlogPublishDueResponsePublishedElementToUrlSearchParamsString,
+  };
+
+export interface BlogSaveParams {
+  storeSlug: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  contentHtml: string;
+  coverImage: string;
+  coverAlt: string;
+  status: string;
+  publishedAt: string;
+  author: string;
+  category: string;
+  tags: string[];
+  seoTitle: string;
+  seoDescription: string;
+  canonicalOverride: string;
+  noindex: boolean;
+  nofollow: boolean;
+  ogImage: string;
+  faqs: BlogSaveParamsFaqsElement[];
+  relatedProductHandles: string[];
+  id?: string;
+}
+export function BlogSaveParamsNew(): BlogSaveParams {
+  return {
+    storeSlug: "",
+    slug: "",
+    title: "",
+    excerpt: "",
+    contentHtml: "",
+    coverImage: "",
+    coverAlt: "",
+    status: "",
+    publishedAt: "",
+    author: "",
+    category: "",
+    tags: [],
+    seoTitle: "",
+    seoDescription: "",
+    canonicalOverride: "",
+    noindex: false,
+    nofollow: false,
+    ogImage: "",
+    faqs: [],
+    relatedProductHandles: [],
+  };
+}
+export function BlogSaveParamsFromJson(
+  input: Record<string, unknown>,
+): BlogSaveParams {
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _slug: string;
+  _slug = parseString(input.slug);
+  let _title: string;
+  _title = parseString(input.title);
+  let _excerpt: string;
+  _excerpt = parseString(input.excerpt);
+  let _contentHtml: string;
+  _contentHtml = parseString(input.contentHtml);
+  let _coverImage: string;
+  _coverImage = parseString(input.coverImage);
+  let _coverAlt: string;
+  _coverAlt = parseString(input.coverAlt);
+  let _status: string;
+  _status = parseString(input.status);
+  let _publishedAt: string;
+  _publishedAt = parseString(input.publishedAt);
+  let _author: string;
+  _author = parseString(input.author);
+  let _category: string;
+  _category = parseString(input.category);
+  let _tags: string[];
+  if (Array.isArray(input.tags)) {
+    _tags = [];
+    for (const _tagsEl of input.tags) {
+      let _tagsElValue: string;
+      _tagsElValue = parseString(_tagsEl);
+      _tags.push(_tagsElValue);
+    }
+  } else {
+    _tags = [];
+  }
+  let _seoTitle: string;
+  _seoTitle = parseString(input.seoTitle);
+  let _seoDescription: string;
+  _seoDescription = parseString(input.seoDescription);
+  let _canonicalOverride: string;
+  _canonicalOverride = parseString(input.canonicalOverride);
+  let _noindex: boolean;
+  _noindex = parseBoolean(input.noindex);
+  let _nofollow: boolean;
+  _nofollow = parseBoolean(input.nofollow);
+  let _ogImage: string;
+  _ogImage = parseString(input.ogImage);
+  let _faqs: BlogSaveParamsFaqsElement[];
+  if (Array.isArray(input.faqs)) {
+    _faqs = [];
+    for (const _faqsEl of input.faqs) {
+      let _faqsElValue: BlogSaveParamsFaqsElement;
+      if (isObject(_faqsEl)) {
+        _faqsElValue = BlogSaveParamsFaqsElementFromJson(_faqsEl);
+      } else {
+        _faqsElValue = BlogSaveParamsFaqsElementNew();
+      }
+      _faqs.push(_faqsElValue);
+    }
+  } else {
+    _faqs = [];
+  }
+  let _relatedProductHandles: string[];
+  if (Array.isArray(input.relatedProductHandles)) {
+    _relatedProductHandles = [];
+    for (const _relatedProductHandlesEl of input.relatedProductHandles) {
+      let _relatedProductHandlesElValue: string;
+      _relatedProductHandlesElValue = parseString(_relatedProductHandlesEl);
+      _relatedProductHandles.push(_relatedProductHandlesElValue);
+    }
+  } else {
+    _relatedProductHandles = [];
+  }
+  let _id: string | undefined;
+  if (typeof input.id !== "undefined") {
+    _id = parseString(input.id);
+  }
+  return {
+    storeSlug: _storeSlug,
+    slug: _slug,
+    title: _title,
+    excerpt: _excerpt,
+    contentHtml: _contentHtml,
+    coverImage: _coverImage,
+    coverAlt: _coverAlt,
+    status: _status,
+    publishedAt: _publishedAt,
+    author: _author,
+    category: _category,
+    tags: _tags,
+    seoTitle: _seoTitle,
+    seoDescription: _seoDescription,
+    canonicalOverride: _canonicalOverride,
+    noindex: _noindex,
+    nofollow: _nofollow,
+    ogImage: _ogImage,
+    faqs: _faqs,
+    relatedProductHandles: _relatedProductHandles,
+    id: _id,
+  };
+}
+export function BlogSaveParamsFromJsonString(input: string): BlogSaveParams {
+  return BlogSaveParamsFromJson(JSON.parse(input));
+}
+export function BlogSaveParamsToJsonString(input: BlogSaveParams): string {
+  let json = "{";
+  json += '"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += ',"slug":';
+  json += serializeString(input.slug);
+  json += ',"title":';
+  json += serializeString(input.title);
+  json += ',"excerpt":';
+  json += serializeString(input.excerpt);
+  json += ',"contentHtml":';
+  json += serializeString(input.contentHtml);
+  json += ',"coverImage":';
+  json += serializeString(input.coverImage);
+  json += ',"coverAlt":';
+  json += serializeString(input.coverAlt);
+  json += ',"status":';
+  json += serializeString(input.status);
+  json += ',"publishedAt":';
+  json += serializeString(input.publishedAt);
+  json += ',"author":';
+  json += serializeString(input.author);
+  json += ',"category":';
+  json += serializeString(input.category);
+  json += ',"tags":';
+  json += "[";
+  for (let i = 0; i < input.tags.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputTagsEl = input.tags[i]!;
+    json += serializeString(_inputTagsEl);
+  }
+  json += "]";
+  json += ',"seoTitle":';
+  json += serializeString(input.seoTitle);
+  json += ',"seoDescription":';
+  json += serializeString(input.seoDescription);
+  json += ',"canonicalOverride":';
+  json += serializeString(input.canonicalOverride);
+  json += ',"noindex":';
+  json += `${input.noindex}`;
+  json += ',"nofollow":';
+  json += `${input.nofollow}`;
+  json += ',"ogImage":';
+  json += serializeString(input.ogImage);
+  json += ',"faqs":';
+  json += "[";
+  for (let i = 0; i < input.faqs.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputFaqsEl = input.faqs[i]!;
+    json += BlogSaveParamsFaqsElementToJsonString(_inputFaqsEl);
+  }
+  json += "]";
+  json += ',"relatedProductHandles":';
+  json += "[";
+  for (let i = 0; i < input.relatedProductHandles.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputRelatedProductHandlesEl = input.relatedProductHandles[i]!;
+    json += serializeString(_inputRelatedProductHandlesEl);
+  }
+  json += "]";
+  if (typeof input.id !== "undefined") {
+    json += `,"id":`;
+    json += serializeString(input.id);
+  }
+  json += "}";
+  return json;
+}
+export function BlogSaveParamsToUrlSearchParams(
+  input: BlogSaveParams,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("storeSlug", input.storeSlug);
+  params.set("slug", input.slug);
+  params.set("title", input.title);
+  params.set("excerpt", input.excerpt);
+  params.set("contentHtml", input.contentHtml);
+  params.set("coverImage", input.coverImage);
+  params.set("coverAlt", input.coverAlt);
+  params.set("status", input.status);
+  params.set("publishedAt", input.publishedAt);
+  params.set("author", input.author);
+  params.set("category", input.category);
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /BlogSaveParams/tags.",
+  );
+  params.set("seoTitle", input.seoTitle);
+  params.set("seoDescription", input.seoDescription);
+  params.set("canonicalOverride", input.canonicalOverride);
+  params.set("noindex", `${input.noindex}`);
+  params.set("nofollow", `${input.nofollow}`);
+  params.set("ogImage", input.ogImage);
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /BlogSaveParams/faqs.",
+  );
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /BlogSaveParams/relatedProductHandles.",
+  );
+  if (typeof input.id !== "undefined") {
+    params.set("id", input.id);
+  }
+  return params;
+}
+export function BlogSaveParamsToUrlSearchParamsString(
+  input: BlogSaveParams,
+): string {
+  return BlogSaveParamsToUrlSearchParams(input).toString();
+}
+export const $$BlogSaveParams: ArriPlatformClientValidator<BlogSaveParams> = {
+  new: BlogSaveParamsNew,
+
+  fromJson: BlogSaveParamsFromJson,
+  fromJsonString: BlogSaveParamsFromJsonString,
+  toJsonString: BlogSaveParamsToJsonString,
+  toUrlSearchParams: BlogSaveParamsToUrlSearchParams,
+  toUrlSearchParamsString: BlogSaveParamsToUrlSearchParamsString,
+};
+export interface BlogSaveParamsFaqsElement {
+  question: string;
+  answer: string;
+}
+export function BlogSaveParamsFaqsElementNew(): BlogSaveParamsFaqsElement {
+  return {
+    question: "",
+    answer: "",
+  };
+}
+export function BlogSaveParamsFaqsElementFromJson(
+  input: Record<string, unknown>,
+): BlogSaveParamsFaqsElement {
+  let _question: string;
+  _question = parseString(input.question);
+  let _answer: string;
+  _answer = parseString(input.answer);
+  return {
+    question: _question,
+    answer: _answer,
+  };
+}
+export function BlogSaveParamsFaqsElementFromJsonString(
+  input: string,
+): BlogSaveParamsFaqsElement {
+  return BlogSaveParamsFaqsElementFromJson(JSON.parse(input));
+}
+export function BlogSaveParamsFaqsElementToJsonString(
+  input: BlogSaveParamsFaqsElement,
+): string {
+  let json = "{";
+  json += '"question":';
+  json += serializeString(input.question);
+  json += ',"answer":';
+  json += serializeString(input.answer);
+  json += "}";
+  return json;
+}
+export function BlogSaveParamsFaqsElementToUrlSearchParams(
+  input: BlogSaveParamsFaqsElement,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("question", input.question);
+  params.set("answer", input.answer);
+  return params;
+}
+export function BlogSaveParamsFaqsElementToUrlSearchParamsString(
+  input: BlogSaveParamsFaqsElement,
+): string {
+  return BlogSaveParamsFaqsElementToUrlSearchParams(input).toString();
+}
+export const $$BlogSaveParamsFaqsElement: ArriPlatformClientValidator<BlogSaveParamsFaqsElement> =
+  {
+    new: BlogSaveParamsFaqsElementNew,
+
+    fromJson: BlogSaveParamsFaqsElementFromJson,
+    fromJsonString: BlogSaveParamsFaqsElementFromJsonString,
+    toJsonString: BlogSaveParamsFaqsElementToJsonString,
+    toUrlSearchParams: BlogSaveParamsFaqsElementToUrlSearchParams,
+    toUrlSearchParamsString: BlogSaveParamsFaqsElementToUrlSearchParamsString,
+  };
+
+export interface BlogSaveResponse {
+  ok: boolean;
+  post: BlogSaveResponsePost | null;
+  createdRedirect: BlogSaveResponseCreatedRedirect | null;
+  error?: string;
+}
+export function BlogSaveResponseNew(): BlogSaveResponse {
+  return {
+    ok: false,
+    post: null,
+    createdRedirect: null,
+  };
+}
+export function BlogSaveResponseFromJson(
+  input: Record<string, unknown>,
+): BlogSaveResponse {
+  let _ok: boolean;
+  _ok = parseBoolean(input.ok);
+  let _post: BlogSaveResponsePost | null;
+  if (isObject(input.post)) {
+    _post = BlogSaveResponsePostFromJson(input.post);
+  } else {
+    _post = null;
+  }
+  let _createdRedirect: BlogSaveResponseCreatedRedirect | null;
+  if (isObject(input.createdRedirect)) {
+    _createdRedirect = BlogSaveResponseCreatedRedirectFromJson(
+      input.createdRedirect,
+    );
+  } else {
+    _createdRedirect = null;
+  }
+  let _error: string | undefined;
+  if (typeof input.error !== "undefined") {
+    _error = parseString(input.error);
+  }
+  return {
+    ok: _ok,
+    post: _post,
+    createdRedirect: _createdRedirect,
+    error: _error,
+  };
+}
+export function BlogSaveResponseFromJsonString(
+  input: string,
+): BlogSaveResponse {
+  return BlogSaveResponseFromJson(JSON.parse(input));
+}
+export function BlogSaveResponseToJsonString(input: BlogSaveResponse): string {
+  let json = "{";
+  json += '"ok":';
+  json += `${input.ok}`;
+  json += ',"post":';
+  if (input.post !== null) {
+    json += BlogSaveResponsePostToJsonString(input.post);
+  } else {
+    json += "null";
+  }
+  json += ',"createdRedirect":';
+  if (input.createdRedirect !== null) {
+    json += BlogSaveResponseCreatedRedirectToJsonString(input.createdRedirect);
+  } else {
+    json += "null";
+  }
+  if (typeof input.error !== "undefined") {
+    json += `,"error":`;
+    json += serializeString(input.error);
+  }
+  json += "}";
+  return json;
+}
+export function BlogSaveResponseToUrlSearchParams(
+  input: BlogSaveResponse,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("ok", `${input.ok}`);
+  console.warn(
+    "[WARNING] Cannot serialize nested objects to query string. Skipping property at /BlogSaveResponse/post.",
+  );
+  console.warn(
+    "[WARNING] Cannot serialize nested objects to query string. Skipping property at /BlogSaveResponse/createdRedirect.",
+  );
+  if (typeof input.error !== "undefined") {
+    params.set("error", input.error);
+  }
+  return params;
+}
+export function BlogSaveResponseToUrlSearchParamsString(
+  input: BlogSaveResponse,
+): string {
+  return BlogSaveResponseToUrlSearchParams(input).toString();
+}
+export const $$BlogSaveResponse: ArriPlatformClientValidator<BlogSaveResponse> =
+  {
+    new: BlogSaveResponseNew,
+
+    fromJson: BlogSaveResponseFromJson,
+    fromJsonString: BlogSaveResponseFromJsonString,
+    toJsonString: BlogSaveResponseToJsonString,
+    toUrlSearchParams: BlogSaveResponseToUrlSearchParams,
+    toUrlSearchParamsString: BlogSaveResponseToUrlSearchParamsString,
+  };
+export interface BlogSaveResponsePost {
+  id: string;
+  storeSlug: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  contentHtml: string;
+  coverImage: string;
+  coverAlt: string;
+  status: string;
+  publishedAt: string;
+  updatedAt: string;
+  createdAt: string;
+  author: string;
+  category: string;
+  tags: string[];
+  seoTitle: string;
+  seoDescription: string;
+  canonicalOverride: string;
+  noindex: boolean;
+  nofollow: boolean;
+  ogImage: string;
+  faqs: BlogSaveResponsePostFaqsElement[];
+  relatedProductHandles: string[];
+  readingTimeMinutes: number;
+}
+export function BlogSaveResponsePostNew(): BlogSaveResponsePost {
+  return {
+    id: "",
+    storeSlug: "",
+    slug: "",
+    title: "",
+    excerpt: "",
+    contentHtml: "",
+    coverImage: "",
+    coverAlt: "",
+    status: "",
+    publishedAt: "",
+    updatedAt: "",
+    createdAt: "",
+    author: "",
+    category: "",
+    tags: [],
+    seoTitle: "",
+    seoDescription: "",
+    canonicalOverride: "",
+    noindex: false,
+    nofollow: false,
+    ogImage: "",
+    faqs: [],
+    relatedProductHandles: [],
+    readingTimeMinutes: 0,
+  };
+}
+export function BlogSaveResponsePostFromJson(
+  input: Record<string, unknown>,
+): BlogSaveResponsePost {
+  let _id: string;
+  _id = parseString(input.id);
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _slug: string;
+  _slug = parseString(input.slug);
+  let _title: string;
+  _title = parseString(input.title);
+  let _excerpt: string;
+  _excerpt = parseString(input.excerpt);
+  let _contentHtml: string;
+  _contentHtml = parseString(input.contentHtml);
+  let _coverImage: string;
+  _coverImage = parseString(input.coverImage);
+  let _coverAlt: string;
+  _coverAlt = parseString(input.coverAlt);
+  let _status: string;
+  _status = parseString(input.status);
+  let _publishedAt: string;
+  _publishedAt = parseString(input.publishedAt);
+  let _updatedAt: string;
+  _updatedAt = parseString(input.updatedAt);
+  let _createdAt: string;
+  _createdAt = parseString(input.createdAt);
+  let _author: string;
+  _author = parseString(input.author);
+  let _category: string;
+  _category = parseString(input.category);
+  let _tags: string[];
+  if (Array.isArray(input.tags)) {
+    _tags = [];
+    for (const _tagsEl of input.tags) {
+      let _tagsElValue: string;
+      _tagsElValue = parseString(_tagsEl);
+      _tags.push(_tagsElValue);
+    }
+  } else {
+    _tags = [];
+  }
+  let _seoTitle: string;
+  _seoTitle = parseString(input.seoTitle);
+  let _seoDescription: string;
+  _seoDescription = parseString(input.seoDescription);
+  let _canonicalOverride: string;
+  _canonicalOverride = parseString(input.canonicalOverride);
+  let _noindex: boolean;
+  _noindex = parseBoolean(input.noindex);
+  let _nofollow: boolean;
+  _nofollow = parseBoolean(input.nofollow);
+  let _ogImage: string;
+  _ogImage = parseString(input.ogImage);
+  let _faqs: BlogSaveResponsePostFaqsElement[];
+  if (Array.isArray(input.faqs)) {
+    _faqs = [];
+    for (const _faqsEl of input.faqs) {
+      let _faqsElValue: BlogSaveResponsePostFaqsElement;
+      if (isObject(_faqsEl)) {
+        _faqsElValue = BlogSaveResponsePostFaqsElementFromJson(_faqsEl);
+      } else {
+        _faqsElValue = BlogSaveResponsePostFaqsElementNew();
+      }
+      _faqs.push(_faqsElValue);
+    }
+  } else {
+    _faqs = [];
+  }
+  let _relatedProductHandles: string[];
+  if (Array.isArray(input.relatedProductHandles)) {
+    _relatedProductHandles = [];
+    for (const _relatedProductHandlesEl of input.relatedProductHandles) {
+      let _relatedProductHandlesElValue: string;
+      _relatedProductHandlesElValue = parseString(_relatedProductHandlesEl);
+      _relatedProductHandles.push(_relatedProductHandlesElValue);
+    }
+  } else {
+    _relatedProductHandles = [];
+  }
+  let _readingTimeMinutes: number;
+  _readingTimeMinutes = parseNumberInt(
+    input.readingTimeMinutes,
+    INT32_MIN,
+    INT32_MAX,
+  );
+  return {
+    id: _id,
+    storeSlug: _storeSlug,
+    slug: _slug,
+    title: _title,
+    excerpt: _excerpt,
+    contentHtml: _contentHtml,
+    coverImage: _coverImage,
+    coverAlt: _coverAlt,
+    status: _status,
+    publishedAt: _publishedAt,
+    updatedAt: _updatedAt,
+    createdAt: _createdAt,
+    author: _author,
+    category: _category,
+    tags: _tags,
+    seoTitle: _seoTitle,
+    seoDescription: _seoDescription,
+    canonicalOverride: _canonicalOverride,
+    noindex: _noindex,
+    nofollow: _nofollow,
+    ogImage: _ogImage,
+    faqs: _faqs,
+    relatedProductHandles: _relatedProductHandles,
+    readingTimeMinutes: _readingTimeMinutes,
+  };
+}
+export function BlogSaveResponsePostFromJsonString(
+  input: string,
+): BlogSaveResponsePost {
+  return BlogSaveResponsePostFromJson(JSON.parse(input));
+}
+export function BlogSaveResponsePostToJsonString(
+  input: BlogSaveResponsePost,
+): string {
+  let json = "{";
+  json += '"id":';
+  json += serializeString(input.id);
+  json += ',"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += ',"slug":';
+  json += serializeString(input.slug);
+  json += ',"title":';
+  json += serializeString(input.title);
+  json += ',"excerpt":';
+  json += serializeString(input.excerpt);
+  json += ',"contentHtml":';
+  json += serializeString(input.contentHtml);
+  json += ',"coverImage":';
+  json += serializeString(input.coverImage);
+  json += ',"coverAlt":';
+  json += serializeString(input.coverAlt);
+  json += ',"status":';
+  json += serializeString(input.status);
+  json += ',"publishedAt":';
+  json += serializeString(input.publishedAt);
+  json += ',"updatedAt":';
+  json += serializeString(input.updatedAt);
+  json += ',"createdAt":';
+  json += serializeString(input.createdAt);
+  json += ',"author":';
+  json += serializeString(input.author);
+  json += ',"category":';
+  json += serializeString(input.category);
+  json += ',"tags":';
+  json += "[";
+  for (let i = 0; i < input.tags.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputTagsEl = input.tags[i]!;
+    json += serializeString(_inputTagsEl);
+  }
+  json += "]";
+  json += ',"seoTitle":';
+  json += serializeString(input.seoTitle);
+  json += ',"seoDescription":';
+  json += serializeString(input.seoDescription);
+  json += ',"canonicalOverride":';
+  json += serializeString(input.canonicalOverride);
+  json += ',"noindex":';
+  json += `${input.noindex}`;
+  json += ',"nofollow":';
+  json += `${input.nofollow}`;
+  json += ',"ogImage":';
+  json += serializeString(input.ogImage);
+  json += ',"faqs":';
+  json += "[";
+  for (let i = 0; i < input.faqs.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputFaqsEl = input.faqs[i]!;
+    json += BlogSaveResponsePostFaqsElementToJsonString(_inputFaqsEl);
+  }
+  json += "]";
+  json += ',"relatedProductHandles":';
+  json += "[";
+  for (let i = 0; i < input.relatedProductHandles.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputRelatedProductHandlesEl = input.relatedProductHandles[i]!;
+    json += serializeString(_inputRelatedProductHandlesEl);
+  }
+  json += "]";
+  json += ',"readingTimeMinutes":';
+  json += `${input.readingTimeMinutes}`;
+  json += "}";
+  return json;
+}
+export function BlogSaveResponsePostToUrlSearchParams(
+  input: BlogSaveResponsePost,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("id", input.id);
+  params.set("storeSlug", input.storeSlug);
+  params.set("slug", input.slug);
+  params.set("title", input.title);
+  params.set("excerpt", input.excerpt);
+  params.set("contentHtml", input.contentHtml);
+  params.set("coverImage", input.coverImage);
+  params.set("coverAlt", input.coverAlt);
+  params.set("status", input.status);
+  params.set("publishedAt", input.publishedAt);
+  params.set("updatedAt", input.updatedAt);
+  params.set("createdAt", input.createdAt);
+  params.set("author", input.author);
+  params.set("category", input.category);
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /BlogSaveResponsePost/tags.",
+  );
+  params.set("seoTitle", input.seoTitle);
+  params.set("seoDescription", input.seoDescription);
+  params.set("canonicalOverride", input.canonicalOverride);
+  params.set("noindex", `${input.noindex}`);
+  params.set("nofollow", `${input.nofollow}`);
+  params.set("ogImage", input.ogImage);
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /BlogSaveResponsePost/faqs.",
+  );
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /BlogSaveResponsePost/relatedProductHandles.",
+  );
+  params.set("readingTimeMinutes", `${input.readingTimeMinutes}`);
+  return params;
+}
+export function BlogSaveResponsePostToUrlSearchParamsString(
+  input: BlogSaveResponsePost,
+): string {
+  return BlogSaveResponsePostToUrlSearchParams(input).toString();
+}
+export const $$BlogSaveResponsePost: ArriPlatformClientValidator<BlogSaveResponsePost> =
+  {
+    new: BlogSaveResponsePostNew,
+
+    fromJson: BlogSaveResponsePostFromJson,
+    fromJsonString: BlogSaveResponsePostFromJsonString,
+    toJsonString: BlogSaveResponsePostToJsonString,
+    toUrlSearchParams: BlogSaveResponsePostToUrlSearchParams,
+    toUrlSearchParamsString: BlogSaveResponsePostToUrlSearchParamsString,
+  };
+export interface BlogSaveResponsePostFaqsElement {
+  question: string;
+  answer: string;
+}
+export function BlogSaveResponsePostFaqsElementNew(): BlogSaveResponsePostFaqsElement {
+  return {
+    question: "",
+    answer: "",
+  };
+}
+export function BlogSaveResponsePostFaqsElementFromJson(
+  input: Record<string, unknown>,
+): BlogSaveResponsePostFaqsElement {
+  let _question: string;
+  _question = parseString(input.question);
+  let _answer: string;
+  _answer = parseString(input.answer);
+  return {
+    question: _question,
+    answer: _answer,
+  };
+}
+export function BlogSaveResponsePostFaqsElementFromJsonString(
+  input: string,
+): BlogSaveResponsePostFaqsElement {
+  return BlogSaveResponsePostFaqsElementFromJson(JSON.parse(input));
+}
+export function BlogSaveResponsePostFaqsElementToJsonString(
+  input: BlogSaveResponsePostFaqsElement,
+): string {
+  let json = "{";
+  json += '"question":';
+  json += serializeString(input.question);
+  json += ',"answer":';
+  json += serializeString(input.answer);
+  json += "}";
+  return json;
+}
+export function BlogSaveResponsePostFaqsElementToUrlSearchParams(
+  input: BlogSaveResponsePostFaqsElement,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("question", input.question);
+  params.set("answer", input.answer);
+  return params;
+}
+export function BlogSaveResponsePostFaqsElementToUrlSearchParamsString(
+  input: BlogSaveResponsePostFaqsElement,
+): string {
+  return BlogSaveResponsePostFaqsElementToUrlSearchParams(input).toString();
+}
+export const $$BlogSaveResponsePostFaqsElement: ArriPlatformClientValidator<BlogSaveResponsePostFaqsElement> =
+  {
+    new: BlogSaveResponsePostFaqsElementNew,
+
+    fromJson: BlogSaveResponsePostFaqsElementFromJson,
+    fromJsonString: BlogSaveResponsePostFaqsElementFromJsonString,
+    toJsonString: BlogSaveResponsePostFaqsElementToJsonString,
+    toUrlSearchParams: BlogSaveResponsePostFaqsElementToUrlSearchParams,
+    toUrlSearchParamsString:
+      BlogSaveResponsePostFaqsElementToUrlSearchParamsString,
+  };
+
+export interface BlogSaveResponseCreatedRedirect {
+  id: string;
+  storeSlug: string;
+  fromPath: string;
+  toPath: string;
+  statusCode: number;
+  createdAt: string;
+  updatedAt: string;
+}
+export function BlogSaveResponseCreatedRedirectNew(): BlogSaveResponseCreatedRedirect {
+  return {
+    id: "",
+    storeSlug: "",
+    fromPath: "",
+    toPath: "",
+    statusCode: 0,
+    createdAt: "",
+    updatedAt: "",
+  };
+}
+export function BlogSaveResponseCreatedRedirectFromJson(
+  input: Record<string, unknown>,
+): BlogSaveResponseCreatedRedirect {
+  let _id: string;
+  _id = parseString(input.id);
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _fromPath: string;
+  _fromPath = parseString(input.fromPath);
+  let _toPath: string;
+  _toPath = parseString(input.toPath);
+  let _statusCode: number;
+  _statusCode = parseNumberInt(input.statusCode, INT32_MIN, INT32_MAX);
+  let _createdAt: string;
+  _createdAt = parseString(input.createdAt);
+  let _updatedAt: string;
+  _updatedAt = parseString(input.updatedAt);
+  return {
+    id: _id,
+    storeSlug: _storeSlug,
+    fromPath: _fromPath,
+    toPath: _toPath,
+    statusCode: _statusCode,
+    createdAt: _createdAt,
+    updatedAt: _updatedAt,
+  };
+}
+export function BlogSaveResponseCreatedRedirectFromJsonString(
+  input: string,
+): BlogSaveResponseCreatedRedirect {
+  return BlogSaveResponseCreatedRedirectFromJson(JSON.parse(input));
+}
+export function BlogSaveResponseCreatedRedirectToJsonString(
+  input: BlogSaveResponseCreatedRedirect,
+): string {
+  let json = "{";
+  json += '"id":';
+  json += serializeString(input.id);
+  json += ',"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += ',"fromPath":';
+  json += serializeString(input.fromPath);
+  json += ',"toPath":';
+  json += serializeString(input.toPath);
+  json += ',"statusCode":';
+  json += `${input.statusCode}`;
+  json += ',"createdAt":';
+  json += serializeString(input.createdAt);
+  json += ',"updatedAt":';
+  json += serializeString(input.updatedAt);
+  json += "}";
+  return json;
+}
+export function BlogSaveResponseCreatedRedirectToUrlSearchParams(
+  input: BlogSaveResponseCreatedRedirect,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("id", input.id);
+  params.set("storeSlug", input.storeSlug);
+  params.set("fromPath", input.fromPath);
+  params.set("toPath", input.toPath);
+  params.set("statusCode", `${input.statusCode}`);
+  params.set("createdAt", input.createdAt);
+  params.set("updatedAt", input.updatedAt);
+  return params;
+}
+export function BlogSaveResponseCreatedRedirectToUrlSearchParamsString(
+  input: BlogSaveResponseCreatedRedirect,
+): string {
+  return BlogSaveResponseCreatedRedirectToUrlSearchParams(input).toString();
+}
+export const $$BlogSaveResponseCreatedRedirect: ArriPlatformClientValidator<BlogSaveResponseCreatedRedirect> =
+  {
+    new: BlogSaveResponseCreatedRedirectNew,
+
+    fromJson: BlogSaveResponseCreatedRedirectFromJson,
+    fromJsonString: BlogSaveResponseCreatedRedirectFromJsonString,
+    toJsonString: BlogSaveResponseCreatedRedirectToJsonString,
+    toUrlSearchParams: BlogSaveResponseCreatedRedirectToUrlSearchParams,
+    toUrlSearchParamsString:
+      BlogSaveResponseCreatedRedirectToUrlSearchParamsString,
+  };
+
+export interface CatalogGetParams {
+  storeSlug: string;
+}
+export function CatalogGetParamsNew(): CatalogGetParams {
+  return {
+    storeSlug: "",
+  };
+}
+export function CatalogGetParamsFromJson(
+  input: Record<string, unknown>,
+): CatalogGetParams {
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  return {
+    storeSlug: _storeSlug,
+  };
+}
+export function CatalogGetParamsFromJsonString(
+  input: string,
+): CatalogGetParams {
+  return CatalogGetParamsFromJson(JSON.parse(input));
+}
+export function CatalogGetParamsToJsonString(input: CatalogGetParams): string {
+  let json = "{";
+  json += '"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += "}";
+  return json;
+}
+export function CatalogGetParamsToUrlSearchParams(
+  input: CatalogGetParams,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("storeSlug", input.storeSlug);
+  return params;
+}
+export function CatalogGetParamsToUrlSearchParamsString(
+  input: CatalogGetParams,
+): string {
+  return CatalogGetParamsToUrlSearchParams(input).toString();
+}
+export const $$CatalogGetParams: ArriPlatformClientValidator<CatalogGetParams> =
+  {
+    new: CatalogGetParamsNew,
+
+    fromJson: CatalogGetParamsFromJson,
+    fromJsonString: CatalogGetParamsFromJsonString,
+    toJsonString: CatalogGetParamsToJsonString,
+    toUrlSearchParams: CatalogGetParamsToUrlSearchParams,
+    toUrlSearchParamsString: CatalogGetParamsToUrlSearchParamsString,
+  };
+
+export interface CatalogGetResponse {
+  catalog: CatalogGetResponseCatalog;
+}
+export function CatalogGetResponseNew(): CatalogGetResponse {
+  return {
+    catalog: CatalogGetResponseCatalogNew(),
+  };
+}
+export function CatalogGetResponseFromJson(
+  input: Record<string, unknown>,
+): CatalogGetResponse {
+  let _catalog: CatalogGetResponseCatalog;
+  if (isObject(input.catalog)) {
+    _catalog = CatalogGetResponseCatalogFromJson(input.catalog);
+  } else {
+    _catalog = CatalogGetResponseCatalogNew();
+  }
+  return {
+    catalog: _catalog,
+  };
+}
+export function CatalogGetResponseFromJsonString(
+  input: string,
+): CatalogGetResponse {
+  return CatalogGetResponseFromJson(JSON.parse(input));
+}
+export function CatalogGetResponseToJsonString(
+  input: CatalogGetResponse,
+): string {
+  let json = "{";
+  json += '"catalog":';
+  json += CatalogGetResponseCatalogToJsonString(input.catalog);
+  json += "}";
+  return json;
+}
+export function CatalogGetResponseToUrlSearchParams(
+  input: CatalogGetResponse,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  console.warn(
+    "[WARNING] Cannot serialize nested objects to query string. Skipping property at /CatalogGetResponse/catalog.",
+  );
+  return params;
+}
+export function CatalogGetResponseToUrlSearchParamsString(
+  input: CatalogGetResponse,
+): string {
+  return CatalogGetResponseToUrlSearchParams(input).toString();
+}
+export const $$CatalogGetResponse: ArriPlatformClientValidator<CatalogGetResponse> =
+  {
+    new: CatalogGetResponseNew,
+
+    fromJson: CatalogGetResponseFromJson,
+    fromJsonString: CatalogGetResponseFromJsonString,
+    toJsonString: CatalogGetResponseToJsonString,
+    toUrlSearchParams: CatalogGetResponseToUrlSearchParams,
+    toUrlSearchParamsString: CatalogGetResponseToUrlSearchParamsString,
+  };
+export interface CatalogGetResponseCatalog {
+  storeSlug: string;
+  categories: CatalogGetResponseCatalogCategoriesElement[];
+  products: CatalogGetResponseCatalogProductsElement[];
+  orders: CatalogGetResponseCatalogOrdersElement[];
+  payments: CatalogGetResponseCatalogPayments;
+  marketing: CatalogGetResponseCatalogMarketing;
+  settings: CatalogGetResponseCatalogSettings;
+  updatedAt: string;
+}
+export function CatalogGetResponseCatalogNew(): CatalogGetResponseCatalog {
+  return {
+    storeSlug: "",
+    categories: [],
+    products: [],
+    orders: [],
+    payments: CatalogGetResponseCatalogPaymentsNew(),
+    marketing: CatalogGetResponseCatalogMarketingNew(),
+    settings: CatalogGetResponseCatalogSettingsNew(),
+    updatedAt: "",
+  };
+}
+export function CatalogGetResponseCatalogFromJson(
+  input: Record<string, unknown>,
+): CatalogGetResponseCatalog {
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _categories: CatalogGetResponseCatalogCategoriesElement[];
+  if (Array.isArray(input.categories)) {
+    _categories = [];
+    for (const _categoriesEl of input.categories) {
+      let _categoriesElValue: CatalogGetResponseCatalogCategoriesElement;
+      if (isObject(_categoriesEl)) {
+        _categoriesElValue =
+          CatalogGetResponseCatalogCategoriesElementFromJson(_categoriesEl);
+      } else {
+        _categoriesElValue = CatalogGetResponseCatalogCategoriesElementNew();
+      }
+      _categories.push(_categoriesElValue);
+    }
+  } else {
+    _categories = [];
+  }
+  let _products: CatalogGetResponseCatalogProductsElement[];
+  if (Array.isArray(input.products)) {
+    _products = [];
+    for (const _productsEl of input.products) {
+      let _productsElValue: CatalogGetResponseCatalogProductsElement;
+      if (isObject(_productsEl)) {
+        _productsElValue =
+          CatalogGetResponseCatalogProductsElementFromJson(_productsEl);
+      } else {
+        _productsElValue = CatalogGetResponseCatalogProductsElementNew();
+      }
+      _products.push(_productsElValue);
+    }
+  } else {
+    _products = [];
+  }
+  let _orders: CatalogGetResponseCatalogOrdersElement[];
+  if (Array.isArray(input.orders)) {
+    _orders = [];
+    for (const _ordersEl of input.orders) {
+      let _ordersElValue: CatalogGetResponseCatalogOrdersElement;
+      if (isObject(_ordersEl)) {
+        _ordersElValue =
+          CatalogGetResponseCatalogOrdersElementFromJson(_ordersEl);
+      } else {
+        _ordersElValue = CatalogGetResponseCatalogOrdersElementNew();
+      }
+      _orders.push(_ordersElValue);
+    }
+  } else {
+    _orders = [];
+  }
+  let _payments: CatalogGetResponseCatalogPayments;
+  if (isObject(input.payments)) {
+    _payments = CatalogGetResponseCatalogPaymentsFromJson(input.payments);
+  } else {
+    _payments = CatalogGetResponseCatalogPaymentsNew();
+  }
+  let _marketing: CatalogGetResponseCatalogMarketing;
+  if (isObject(input.marketing)) {
+    _marketing = CatalogGetResponseCatalogMarketingFromJson(input.marketing);
+  } else {
+    _marketing = CatalogGetResponseCatalogMarketingNew();
+  }
+  let _settings: CatalogGetResponseCatalogSettings;
+  if (isObject(input.settings)) {
+    _settings = CatalogGetResponseCatalogSettingsFromJson(input.settings);
+  } else {
+    _settings = CatalogGetResponseCatalogSettingsNew();
+  }
+  let _updatedAt: string;
+  _updatedAt = parseString(input.updatedAt);
+  return {
+    storeSlug: _storeSlug,
+    categories: _categories,
+    products: _products,
+    orders: _orders,
+    payments: _payments,
+    marketing: _marketing,
+    settings: _settings,
+    updatedAt: _updatedAt,
+  };
+}
+export function CatalogGetResponseCatalogFromJsonString(
+  input: string,
+): CatalogGetResponseCatalog {
+  return CatalogGetResponseCatalogFromJson(JSON.parse(input));
+}
+export function CatalogGetResponseCatalogToJsonString(
+  input: CatalogGetResponseCatalog,
+): string {
+  let json = "{";
+  json += '"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += ',"categories":';
+  json += "[";
+  for (let i = 0; i < input.categories.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputCategoriesEl = input.categories[i]!;
+    json +=
+      CatalogGetResponseCatalogCategoriesElementToJsonString(
+        _inputCategoriesEl,
+      );
+  }
+  json += "]";
+  json += ',"products":';
+  json += "[";
+  for (let i = 0; i < input.products.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputProductsEl = input.products[i]!;
+    json +=
+      CatalogGetResponseCatalogProductsElementToJsonString(_inputProductsEl);
+  }
+  json += "]";
+  json += ',"orders":';
+  json += "[";
+  for (let i = 0; i < input.orders.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputOrdersEl = input.orders[i]!;
+    json += CatalogGetResponseCatalogOrdersElementToJsonString(_inputOrdersEl);
+  }
+  json += "]";
+  json += ',"payments":';
+  json += CatalogGetResponseCatalogPaymentsToJsonString(input.payments);
+  json += ',"marketing":';
+  json += CatalogGetResponseCatalogMarketingToJsonString(input.marketing);
+  json += ',"settings":';
+  json += CatalogGetResponseCatalogSettingsToJsonString(input.settings);
+  json += ',"updatedAt":';
+  json += serializeString(input.updatedAt);
+  json += "}";
+  return json;
+}
+export function CatalogGetResponseCatalogToUrlSearchParams(
+  input: CatalogGetResponseCatalog,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("storeSlug", input.storeSlug);
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /CatalogGetResponseCatalog/categories.",
+  );
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /CatalogGetResponseCatalog/products.",
+  );
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /CatalogGetResponseCatalog/orders.",
+  );
+  console.warn(
+    "[WARNING] Cannot serialize nested objects to query string. Skipping property at /CatalogGetResponseCatalog/payments.",
+  );
+  console.warn(
+    "[WARNING] Cannot serialize nested objects to query string. Skipping property at /CatalogGetResponseCatalog/marketing.",
+  );
+  console.warn(
+    "[WARNING] Cannot serialize nested objects to query string. Skipping property at /CatalogGetResponseCatalog/settings.",
+  );
+  params.set("updatedAt", input.updatedAt);
+  return params;
+}
+export function CatalogGetResponseCatalogToUrlSearchParamsString(
+  input: CatalogGetResponseCatalog,
+): string {
+  return CatalogGetResponseCatalogToUrlSearchParams(input).toString();
+}
+export const $$CatalogGetResponseCatalog: ArriPlatformClientValidator<CatalogGetResponseCatalog> =
+  {
+    new: CatalogGetResponseCatalogNew,
+
+    fromJson: CatalogGetResponseCatalogFromJson,
+    fromJsonString: CatalogGetResponseCatalogFromJsonString,
+    toJsonString: CatalogGetResponseCatalogToJsonString,
+    toUrlSearchParams: CatalogGetResponseCatalogToUrlSearchParams,
+    toUrlSearchParamsString: CatalogGetResponseCatalogToUrlSearchParamsString,
+  };
+export interface CatalogGetResponseCatalogCategoriesElement {
+  id: string;
+  name: string;
+  slug: string;
+}
+export function CatalogGetResponseCatalogCategoriesElementNew(): CatalogGetResponseCatalogCategoriesElement {
+  return {
+    id: "",
+    name: "",
+    slug: "",
+  };
+}
+export function CatalogGetResponseCatalogCategoriesElementFromJson(
+  input: Record<string, unknown>,
+): CatalogGetResponseCatalogCategoriesElement {
+  let _id: string;
+  _id = parseString(input.id);
+  let _name: string;
+  _name = parseString(input.name);
+  let _slug: string;
+  _slug = parseString(input.slug);
+  return {
+    id: _id,
+    name: _name,
+    slug: _slug,
+  };
+}
+export function CatalogGetResponseCatalogCategoriesElementFromJsonString(
+  input: string,
+): CatalogGetResponseCatalogCategoriesElement {
+  return CatalogGetResponseCatalogCategoriesElementFromJson(JSON.parse(input));
+}
+export function CatalogGetResponseCatalogCategoriesElementToJsonString(
+  input: CatalogGetResponseCatalogCategoriesElement,
+): string {
+  let json = "{";
+  json += '"id":';
+  json += serializeString(input.id);
+  json += ',"name":';
+  json += serializeString(input.name);
+  json += ',"slug":';
+  json += serializeString(input.slug);
+  json += "}";
+  return json;
+}
+export function CatalogGetResponseCatalogCategoriesElementToUrlSearchParams(
+  input: CatalogGetResponseCatalogCategoriesElement,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("id", input.id);
+  params.set("name", input.name);
+  params.set("slug", input.slug);
+  return params;
+}
+export function CatalogGetResponseCatalogCategoriesElementToUrlSearchParamsString(
+  input: CatalogGetResponseCatalogCategoriesElement,
+): string {
+  return CatalogGetResponseCatalogCategoriesElementToUrlSearchParams(
+    input,
+  ).toString();
+}
+export const $$CatalogGetResponseCatalogCategoriesElement: ArriPlatformClientValidator<CatalogGetResponseCatalogCategoriesElement> =
+  {
+    new: CatalogGetResponseCatalogCategoriesElementNew,
+
+    fromJson: CatalogGetResponseCatalogCategoriesElementFromJson,
+    fromJsonString: CatalogGetResponseCatalogCategoriesElementFromJsonString,
+    toJsonString: CatalogGetResponseCatalogCategoriesElementToJsonString,
+    toUrlSearchParams:
+      CatalogGetResponseCatalogCategoriesElementToUrlSearchParams,
+    toUrlSearchParamsString:
+      CatalogGetResponseCatalogCategoriesElementToUrlSearchParamsString,
+  };
+
+export interface CatalogGetResponseCatalogProductsElement {
+  id: string;
+  title: string;
+  price: number;
+  category: string;
+  image: string;
+  stock: number;
+  active: boolean;
+}
+export function CatalogGetResponseCatalogProductsElementNew(): CatalogGetResponseCatalogProductsElement {
+  return {
+    id: "",
+    title: "",
+    price: 0,
+    category: "",
+    image: "",
+    stock: 0,
+    active: false,
+  };
+}
+export function CatalogGetResponseCatalogProductsElementFromJson(
+  input: Record<string, unknown>,
+): CatalogGetResponseCatalogProductsElement {
+  let _id: string;
+  _id = parseString(input.id);
+  let _title: string;
+  _title = parseString(input.title);
+  let _price: number;
+  _price = parseNumberFloat(input.price);
+  let _category: string;
+  _category = parseString(input.category);
+  let _image: string;
+  _image = parseString(input.image);
+  let _stock: number;
+  _stock = parseNumberInt(input.stock, INT32_MIN, INT32_MAX);
+  let _active: boolean;
+  _active = parseBoolean(input.active);
+  return {
+    id: _id,
+    title: _title,
+    price: _price,
+    category: _category,
+    image: _image,
+    stock: _stock,
+    active: _active,
+  };
+}
+export function CatalogGetResponseCatalogProductsElementFromJsonString(
+  input: string,
+): CatalogGetResponseCatalogProductsElement {
+  return CatalogGetResponseCatalogProductsElementFromJson(JSON.parse(input));
+}
+export function CatalogGetResponseCatalogProductsElementToJsonString(
+  input: CatalogGetResponseCatalogProductsElement,
+): string {
+  let json = "{";
+  json += '"id":';
+  json += serializeString(input.id);
+  json += ',"title":';
+  json += serializeString(input.title);
+  json += ',"price":';
+  json += `${input.price}`;
+  json += ',"category":';
+  json += serializeString(input.category);
+  json += ',"image":';
+  json += serializeString(input.image);
+  json += ',"stock":';
+  json += `${input.stock}`;
+  json += ',"active":';
+  json += `${input.active}`;
+  json += "}";
+  return json;
+}
+export function CatalogGetResponseCatalogProductsElementToUrlSearchParams(
+  input: CatalogGetResponseCatalogProductsElement,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("id", input.id);
+  params.set("title", input.title);
+  params.set("price", `${input.price}`);
+  params.set("category", input.category);
+  params.set("image", input.image);
+  params.set("stock", `${input.stock}`);
+  params.set("active", `${input.active}`);
+  return params;
+}
+export function CatalogGetResponseCatalogProductsElementToUrlSearchParamsString(
+  input: CatalogGetResponseCatalogProductsElement,
+): string {
+  return CatalogGetResponseCatalogProductsElementToUrlSearchParams(
+    input,
+  ).toString();
+}
+export const $$CatalogGetResponseCatalogProductsElement: ArriPlatformClientValidator<CatalogGetResponseCatalogProductsElement> =
+  {
+    new: CatalogGetResponseCatalogProductsElementNew,
+
+    fromJson: CatalogGetResponseCatalogProductsElementFromJson,
+    fromJsonString: CatalogGetResponseCatalogProductsElementFromJsonString,
+    toJsonString: CatalogGetResponseCatalogProductsElementToJsonString,
+    toUrlSearchParams:
+      CatalogGetResponseCatalogProductsElementToUrlSearchParams,
+    toUrlSearchParamsString:
+      CatalogGetResponseCatalogProductsElementToUrlSearchParamsString,
+  };
+
+export interface CatalogGetResponseCatalogOrdersElement {
+  id: string;
+  orderNumber: string;
+  customer: string;
+  email: string;
+  itemsCount: number;
+  total: number;
+  status: string;
+  createdAt: string;
+}
+export function CatalogGetResponseCatalogOrdersElementNew(): CatalogGetResponseCatalogOrdersElement {
+  return {
+    id: "",
+    orderNumber: "",
+    customer: "",
+    email: "",
+    itemsCount: 0,
+    total: 0,
+    status: "",
+    createdAt: "",
+  };
+}
+export function CatalogGetResponseCatalogOrdersElementFromJson(
+  input: Record<string, unknown>,
+): CatalogGetResponseCatalogOrdersElement {
+  let _id: string;
+  _id = parseString(input.id);
+  let _orderNumber: string;
+  _orderNumber = parseString(input.orderNumber);
+  let _customer: string;
+  _customer = parseString(input.customer);
+  let _email: string;
+  _email = parseString(input.email);
+  let _itemsCount: number;
+  _itemsCount = parseNumberInt(input.itemsCount, INT32_MIN, INT32_MAX);
+  let _total: number;
+  _total = parseNumberFloat(input.total);
+  let _status: string;
+  _status = parseString(input.status);
+  let _createdAt: string;
+  _createdAt = parseString(input.createdAt);
+  return {
+    id: _id,
+    orderNumber: _orderNumber,
+    customer: _customer,
+    email: _email,
+    itemsCount: _itemsCount,
+    total: _total,
+    status: _status,
+    createdAt: _createdAt,
+  };
+}
+export function CatalogGetResponseCatalogOrdersElementFromJsonString(
+  input: string,
+): CatalogGetResponseCatalogOrdersElement {
+  return CatalogGetResponseCatalogOrdersElementFromJson(JSON.parse(input));
+}
+export function CatalogGetResponseCatalogOrdersElementToJsonString(
+  input: CatalogGetResponseCatalogOrdersElement,
+): string {
+  let json = "{";
+  json += '"id":';
+  json += serializeString(input.id);
+  json += ',"orderNumber":';
+  json += serializeString(input.orderNumber);
+  json += ',"customer":';
+  json += serializeString(input.customer);
+  json += ',"email":';
+  json += serializeString(input.email);
+  json += ',"itemsCount":';
+  json += `${input.itemsCount}`;
+  json += ',"total":';
+  json += `${input.total}`;
+  json += ',"status":';
+  json += serializeString(input.status);
+  json += ',"createdAt":';
+  json += serializeString(input.createdAt);
+  json += "}";
+  return json;
+}
+export function CatalogGetResponseCatalogOrdersElementToUrlSearchParams(
+  input: CatalogGetResponseCatalogOrdersElement,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("id", input.id);
+  params.set("orderNumber", input.orderNumber);
+  params.set("customer", input.customer);
+  params.set("email", input.email);
+  params.set("itemsCount", `${input.itemsCount}`);
+  params.set("total", `${input.total}`);
+  params.set("status", input.status);
+  params.set("createdAt", input.createdAt);
+  return params;
+}
+export function CatalogGetResponseCatalogOrdersElementToUrlSearchParamsString(
+  input: CatalogGetResponseCatalogOrdersElement,
+): string {
+  return CatalogGetResponseCatalogOrdersElementToUrlSearchParams(
+    input,
+  ).toString();
+}
+export const $$CatalogGetResponseCatalogOrdersElement: ArriPlatformClientValidator<CatalogGetResponseCatalogOrdersElement> =
+  {
+    new: CatalogGetResponseCatalogOrdersElementNew,
+
+    fromJson: CatalogGetResponseCatalogOrdersElementFromJson,
+    fromJsonString: CatalogGetResponseCatalogOrdersElementFromJsonString,
+    toJsonString: CatalogGetResponseCatalogOrdersElementToJsonString,
+    toUrlSearchParams: CatalogGetResponseCatalogOrdersElementToUrlSearchParams,
+    toUrlSearchParamsString:
+      CatalogGetResponseCatalogOrdersElementToUrlSearchParamsString,
+  };
+
+export interface CatalogGetResponseCatalogPayments {
+  currency: string;
+  taxRate: number;
+  stripeEnabled: boolean;
+  paypalEnabled: boolean;
+  codEnabled: boolean;
+}
+export function CatalogGetResponseCatalogPaymentsNew(): CatalogGetResponseCatalogPayments {
+  return {
+    currency: "",
+    taxRate: 0,
+    stripeEnabled: false,
+    paypalEnabled: false,
+    codEnabled: false,
+  };
+}
+export function CatalogGetResponseCatalogPaymentsFromJson(
+  input: Record<string, unknown>,
+): CatalogGetResponseCatalogPayments {
+  let _currency: string;
+  _currency = parseString(input.currency);
+  let _taxRate: number;
+  _taxRate = parseNumberFloat(input.taxRate);
+  let _stripeEnabled: boolean;
+  _stripeEnabled = parseBoolean(input.stripeEnabled);
+  let _paypalEnabled: boolean;
+  _paypalEnabled = parseBoolean(input.paypalEnabled);
+  let _codEnabled: boolean;
+  _codEnabled = parseBoolean(input.codEnabled);
+  return {
+    currency: _currency,
+    taxRate: _taxRate,
+    stripeEnabled: _stripeEnabled,
+    paypalEnabled: _paypalEnabled,
+    codEnabled: _codEnabled,
+  };
+}
+export function CatalogGetResponseCatalogPaymentsFromJsonString(
+  input: string,
+): CatalogGetResponseCatalogPayments {
+  return CatalogGetResponseCatalogPaymentsFromJson(JSON.parse(input));
+}
+export function CatalogGetResponseCatalogPaymentsToJsonString(
+  input: CatalogGetResponseCatalogPayments,
+): string {
+  let json = "{";
+  json += '"currency":';
+  json += serializeString(input.currency);
+  json += ',"taxRate":';
+  json += `${input.taxRate}`;
+  json += ',"stripeEnabled":';
+  json += `${input.stripeEnabled}`;
+  json += ',"paypalEnabled":';
+  json += `${input.paypalEnabled}`;
+  json += ',"codEnabled":';
+  json += `${input.codEnabled}`;
+  json += "}";
+  return json;
+}
+export function CatalogGetResponseCatalogPaymentsToUrlSearchParams(
+  input: CatalogGetResponseCatalogPayments,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("currency", input.currency);
+  params.set("taxRate", `${input.taxRate}`);
+  params.set("stripeEnabled", `${input.stripeEnabled}`);
+  params.set("paypalEnabled", `${input.paypalEnabled}`);
+  params.set("codEnabled", `${input.codEnabled}`);
+  return params;
+}
+export function CatalogGetResponseCatalogPaymentsToUrlSearchParamsString(
+  input: CatalogGetResponseCatalogPayments,
+): string {
+  return CatalogGetResponseCatalogPaymentsToUrlSearchParams(input).toString();
+}
+export const $$CatalogGetResponseCatalogPayments: ArriPlatformClientValidator<CatalogGetResponseCatalogPayments> =
+  {
+    new: CatalogGetResponseCatalogPaymentsNew,
+
+    fromJson: CatalogGetResponseCatalogPaymentsFromJson,
+    fromJsonString: CatalogGetResponseCatalogPaymentsFromJsonString,
+    toJsonString: CatalogGetResponseCatalogPaymentsToJsonString,
+    toUrlSearchParams: CatalogGetResponseCatalogPaymentsToUrlSearchParams,
+    toUrlSearchParamsString:
+      CatalogGetResponseCatalogPaymentsToUrlSearchParamsString,
+  };
+
+export interface CatalogGetResponseCatalogMarketing {
+  freeShippingThreshold: number;
+  discounts: CatalogGetResponseCatalogMarketingDiscountsElement[];
+}
+export function CatalogGetResponseCatalogMarketingNew(): CatalogGetResponseCatalogMarketing {
+  return {
+    freeShippingThreshold: 0,
+    discounts: [],
+  };
+}
+export function CatalogGetResponseCatalogMarketingFromJson(
+  input: Record<string, unknown>,
+): CatalogGetResponseCatalogMarketing {
+  let _freeShippingThreshold: number;
+  _freeShippingThreshold = parseNumberFloat(input.freeShippingThreshold);
+  let _discounts: CatalogGetResponseCatalogMarketingDiscountsElement[];
+  if (Array.isArray(input.discounts)) {
+    _discounts = [];
+    for (const _discountsEl of input.discounts) {
+      let _discountsElValue: CatalogGetResponseCatalogMarketingDiscountsElement;
+      if (isObject(_discountsEl)) {
+        _discountsElValue =
+          CatalogGetResponseCatalogMarketingDiscountsElementFromJson(
+            _discountsEl,
+          );
+      } else {
+        _discountsElValue =
+          CatalogGetResponseCatalogMarketingDiscountsElementNew();
+      }
+      _discounts.push(_discountsElValue);
+    }
+  } else {
+    _discounts = [];
+  }
+  return {
+    freeShippingThreshold: _freeShippingThreshold,
+    discounts: _discounts,
+  };
+}
+export function CatalogGetResponseCatalogMarketingFromJsonString(
+  input: string,
+): CatalogGetResponseCatalogMarketing {
+  return CatalogGetResponseCatalogMarketingFromJson(JSON.parse(input));
+}
+export function CatalogGetResponseCatalogMarketingToJsonString(
+  input: CatalogGetResponseCatalogMarketing,
+): string {
+  let json = "{";
+  json += '"freeShippingThreshold":';
+  json += `${input.freeShippingThreshold}`;
+  json += ',"discounts":';
+  json += "[";
+  for (let i = 0; i < input.discounts.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputDiscountsEl = input.discounts[i]!;
+    json +=
+      CatalogGetResponseCatalogMarketingDiscountsElementToJsonString(
+        _inputDiscountsEl,
+      );
+  }
+  json += "]";
+  json += "}";
+  return json;
+}
+export function CatalogGetResponseCatalogMarketingToUrlSearchParams(
+  input: CatalogGetResponseCatalogMarketing,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("freeShippingThreshold", `${input.freeShippingThreshold}`);
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /CatalogGetResponseCatalogMarketing/discounts.",
+  );
+  return params;
+}
+export function CatalogGetResponseCatalogMarketingToUrlSearchParamsString(
+  input: CatalogGetResponseCatalogMarketing,
+): string {
+  return CatalogGetResponseCatalogMarketingToUrlSearchParams(input).toString();
+}
+export const $$CatalogGetResponseCatalogMarketing: ArriPlatformClientValidator<CatalogGetResponseCatalogMarketing> =
+  {
+    new: CatalogGetResponseCatalogMarketingNew,
+
+    fromJson: CatalogGetResponseCatalogMarketingFromJson,
+    fromJsonString: CatalogGetResponseCatalogMarketingFromJsonString,
+    toJsonString: CatalogGetResponseCatalogMarketingToJsonString,
+    toUrlSearchParams: CatalogGetResponseCatalogMarketingToUrlSearchParams,
+    toUrlSearchParamsString:
+      CatalogGetResponseCatalogMarketingToUrlSearchParamsString,
+  };
+export interface CatalogGetResponseCatalogMarketingDiscountsElement {
+  id: string;
+  code: string;
+  percentOff: number;
+  active: boolean;
+}
+export function CatalogGetResponseCatalogMarketingDiscountsElementNew(): CatalogGetResponseCatalogMarketingDiscountsElement {
+  return {
+    id: "",
+    code: "",
+    percentOff: 0,
+    active: false,
+  };
+}
+export function CatalogGetResponseCatalogMarketingDiscountsElementFromJson(
+  input: Record<string, unknown>,
+): CatalogGetResponseCatalogMarketingDiscountsElement {
+  let _id: string;
+  _id = parseString(input.id);
+  let _code: string;
+  _code = parseString(input.code);
+  let _percentOff: number;
+  _percentOff = parseNumberInt(input.percentOff, INT32_MIN, INT32_MAX);
+  let _active: boolean;
+  _active = parseBoolean(input.active);
+  return {
+    id: _id,
+    code: _code,
+    percentOff: _percentOff,
+    active: _active,
+  };
+}
+export function CatalogGetResponseCatalogMarketingDiscountsElementFromJsonString(
+  input: string,
+): CatalogGetResponseCatalogMarketingDiscountsElement {
+  return CatalogGetResponseCatalogMarketingDiscountsElementFromJson(
+    JSON.parse(input),
+  );
+}
+export function CatalogGetResponseCatalogMarketingDiscountsElementToJsonString(
+  input: CatalogGetResponseCatalogMarketingDiscountsElement,
+): string {
+  let json = "{";
+  json += '"id":';
+  json += serializeString(input.id);
+  json += ',"code":';
+  json += serializeString(input.code);
+  json += ',"percentOff":';
+  json += `${input.percentOff}`;
+  json += ',"active":';
+  json += `${input.active}`;
+  json += "}";
+  return json;
+}
+export function CatalogGetResponseCatalogMarketingDiscountsElementToUrlSearchParams(
+  input: CatalogGetResponseCatalogMarketingDiscountsElement,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("id", input.id);
+  params.set("code", input.code);
+  params.set("percentOff", `${input.percentOff}`);
+  params.set("active", `${input.active}`);
+  return params;
+}
+export function CatalogGetResponseCatalogMarketingDiscountsElementToUrlSearchParamsString(
+  input: CatalogGetResponseCatalogMarketingDiscountsElement,
+): string {
+  return CatalogGetResponseCatalogMarketingDiscountsElementToUrlSearchParams(
+    input,
+  ).toString();
+}
+export const $$CatalogGetResponseCatalogMarketingDiscountsElement: ArriPlatformClientValidator<CatalogGetResponseCatalogMarketingDiscountsElement> =
+  {
+    new: CatalogGetResponseCatalogMarketingDiscountsElementNew,
+
+    fromJson: CatalogGetResponseCatalogMarketingDiscountsElementFromJson,
+    fromJsonString:
+      CatalogGetResponseCatalogMarketingDiscountsElementFromJsonString,
+    toJsonString:
+      CatalogGetResponseCatalogMarketingDiscountsElementToJsonString,
+    toUrlSearchParams:
+      CatalogGetResponseCatalogMarketingDiscountsElementToUrlSearchParams,
+    toUrlSearchParamsString:
+      CatalogGetResponseCatalogMarketingDiscountsElementToUrlSearchParamsString,
+  };
+
+export interface CatalogGetResponseCatalogSettings {
+  currency: string;
+  taxRate: number;
+  freeShippingThreshold: number;
+}
+export function CatalogGetResponseCatalogSettingsNew(): CatalogGetResponseCatalogSettings {
+  return {
+    currency: "",
+    taxRate: 0,
+    freeShippingThreshold: 0,
+  };
+}
+export function CatalogGetResponseCatalogSettingsFromJson(
+  input: Record<string, unknown>,
+): CatalogGetResponseCatalogSettings {
+  let _currency: string;
+  _currency = parseString(input.currency);
+  let _taxRate: number;
+  _taxRate = parseNumberFloat(input.taxRate);
+  let _freeShippingThreshold: number;
+  _freeShippingThreshold = parseNumberFloat(input.freeShippingThreshold);
+  return {
+    currency: _currency,
+    taxRate: _taxRate,
+    freeShippingThreshold: _freeShippingThreshold,
+  };
+}
+export function CatalogGetResponseCatalogSettingsFromJsonString(
+  input: string,
+): CatalogGetResponseCatalogSettings {
+  return CatalogGetResponseCatalogSettingsFromJson(JSON.parse(input));
+}
+export function CatalogGetResponseCatalogSettingsToJsonString(
+  input: CatalogGetResponseCatalogSettings,
+): string {
+  let json = "{";
+  json += '"currency":';
+  json += serializeString(input.currency);
+  json += ',"taxRate":';
+  json += `${input.taxRate}`;
+  json += ',"freeShippingThreshold":';
+  json += `${input.freeShippingThreshold}`;
+  json += "}";
+  return json;
+}
+export function CatalogGetResponseCatalogSettingsToUrlSearchParams(
+  input: CatalogGetResponseCatalogSettings,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("currency", input.currency);
+  params.set("taxRate", `${input.taxRate}`);
+  params.set("freeShippingThreshold", `${input.freeShippingThreshold}`);
+  return params;
+}
+export function CatalogGetResponseCatalogSettingsToUrlSearchParamsString(
+  input: CatalogGetResponseCatalogSettings,
+): string {
+  return CatalogGetResponseCatalogSettingsToUrlSearchParams(input).toString();
+}
+export const $$CatalogGetResponseCatalogSettings: ArriPlatformClientValidator<CatalogGetResponseCatalogSettings> =
+  {
+    new: CatalogGetResponseCatalogSettingsNew,
+
+    fromJson: CatalogGetResponseCatalogSettingsFromJson,
+    fromJsonString: CatalogGetResponseCatalogSettingsFromJsonString,
+    toJsonString: CatalogGetResponseCatalogSettingsToJsonString,
+    toUrlSearchParams: CatalogGetResponseCatalogSettingsToUrlSearchParams,
+    toUrlSearchParamsString:
+      CatalogGetResponseCatalogSettingsToUrlSearchParamsString,
+  };
+
+export interface CatalogSaveParams {
+  storeSlug: string;
+  categories: CatalogSaveParamsCategoriesElement[];
+  products: CatalogSaveParamsProductsElement[];
+  orders: CatalogSaveParamsOrdersElement[];
+  payments: CatalogSaveParamsPayments;
+  marketing: CatalogSaveParamsMarketing;
+  settings: CatalogSaveParamsSettings;
+}
+export function CatalogSaveParamsNew(): CatalogSaveParams {
+  return {
+    storeSlug: "",
+    categories: [],
+    products: [],
+    orders: [],
+    payments: CatalogSaveParamsPaymentsNew(),
+    marketing: CatalogSaveParamsMarketingNew(),
+    settings: CatalogSaveParamsSettingsNew(),
+  };
+}
+export function CatalogSaveParamsFromJson(
+  input: Record<string, unknown>,
+): CatalogSaveParams {
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _categories: CatalogSaveParamsCategoriesElement[];
+  if (Array.isArray(input.categories)) {
+    _categories = [];
+    for (const _categoriesEl of input.categories) {
+      let _categoriesElValue: CatalogSaveParamsCategoriesElement;
+      if (isObject(_categoriesEl)) {
+        _categoriesElValue =
+          CatalogSaveParamsCategoriesElementFromJson(_categoriesEl);
+      } else {
+        _categoriesElValue = CatalogSaveParamsCategoriesElementNew();
+      }
+      _categories.push(_categoriesElValue);
+    }
+  } else {
+    _categories = [];
+  }
+  let _products: CatalogSaveParamsProductsElement[];
+  if (Array.isArray(input.products)) {
+    _products = [];
+    for (const _productsEl of input.products) {
+      let _productsElValue: CatalogSaveParamsProductsElement;
+      if (isObject(_productsEl)) {
+        _productsElValue =
+          CatalogSaveParamsProductsElementFromJson(_productsEl);
+      } else {
+        _productsElValue = CatalogSaveParamsProductsElementNew();
+      }
+      _products.push(_productsElValue);
+    }
+  } else {
+    _products = [];
+  }
+  let _orders: CatalogSaveParamsOrdersElement[];
+  if (Array.isArray(input.orders)) {
+    _orders = [];
+    for (const _ordersEl of input.orders) {
+      let _ordersElValue: CatalogSaveParamsOrdersElement;
+      if (isObject(_ordersEl)) {
+        _ordersElValue = CatalogSaveParamsOrdersElementFromJson(_ordersEl);
+      } else {
+        _ordersElValue = CatalogSaveParamsOrdersElementNew();
+      }
+      _orders.push(_ordersElValue);
+    }
+  } else {
+    _orders = [];
+  }
+  let _payments: CatalogSaveParamsPayments;
+  if (isObject(input.payments)) {
+    _payments = CatalogSaveParamsPaymentsFromJson(input.payments);
+  } else {
+    _payments = CatalogSaveParamsPaymentsNew();
+  }
+  let _marketing: CatalogSaveParamsMarketing;
+  if (isObject(input.marketing)) {
+    _marketing = CatalogSaveParamsMarketingFromJson(input.marketing);
+  } else {
+    _marketing = CatalogSaveParamsMarketingNew();
+  }
+  let _settings: CatalogSaveParamsSettings;
+  if (isObject(input.settings)) {
+    _settings = CatalogSaveParamsSettingsFromJson(input.settings);
+  } else {
+    _settings = CatalogSaveParamsSettingsNew();
+  }
+  return {
+    storeSlug: _storeSlug,
+    categories: _categories,
+    products: _products,
+    orders: _orders,
+    payments: _payments,
+    marketing: _marketing,
+    settings: _settings,
+  };
+}
+export function CatalogSaveParamsFromJsonString(
+  input: string,
+): CatalogSaveParams {
+  return CatalogSaveParamsFromJson(JSON.parse(input));
+}
+export function CatalogSaveParamsToJsonString(
+  input: CatalogSaveParams,
+): string {
+  let json = "{";
+  json += '"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += ',"categories":';
+  json += "[";
+  for (let i = 0; i < input.categories.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputCategoriesEl = input.categories[i]!;
+    json += CatalogSaveParamsCategoriesElementToJsonString(_inputCategoriesEl);
+  }
+  json += "]";
+  json += ',"products":';
+  json += "[";
+  for (let i = 0; i < input.products.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputProductsEl = input.products[i]!;
+    json += CatalogSaveParamsProductsElementToJsonString(_inputProductsEl);
+  }
+  json += "]";
+  json += ',"orders":';
+  json += "[";
+  for (let i = 0; i < input.orders.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputOrdersEl = input.orders[i]!;
+    json += CatalogSaveParamsOrdersElementToJsonString(_inputOrdersEl);
+  }
+  json += "]";
+  json += ',"payments":';
+  json += CatalogSaveParamsPaymentsToJsonString(input.payments);
+  json += ',"marketing":';
+  json += CatalogSaveParamsMarketingToJsonString(input.marketing);
+  json += ',"settings":';
+  json += CatalogSaveParamsSettingsToJsonString(input.settings);
+  json += "}";
+  return json;
+}
+export function CatalogSaveParamsToUrlSearchParams(
+  input: CatalogSaveParams,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("storeSlug", input.storeSlug);
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /CatalogSaveParams/categories.",
+  );
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /CatalogSaveParams/products.",
+  );
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /CatalogSaveParams/orders.",
+  );
+  console.warn(
+    "[WARNING] Cannot serialize nested objects to query string. Skipping property at /CatalogSaveParams/payments.",
+  );
+  console.warn(
+    "[WARNING] Cannot serialize nested objects to query string. Skipping property at /CatalogSaveParams/marketing.",
+  );
+  console.warn(
+    "[WARNING] Cannot serialize nested objects to query string. Skipping property at /CatalogSaveParams/settings.",
+  );
+  return params;
+}
+export function CatalogSaveParamsToUrlSearchParamsString(
+  input: CatalogSaveParams,
+): string {
+  return CatalogSaveParamsToUrlSearchParams(input).toString();
+}
+export const $$CatalogSaveParams: ArriPlatformClientValidator<CatalogSaveParams> =
+  {
+    new: CatalogSaveParamsNew,
+
+    fromJson: CatalogSaveParamsFromJson,
+    fromJsonString: CatalogSaveParamsFromJsonString,
+    toJsonString: CatalogSaveParamsToJsonString,
+    toUrlSearchParams: CatalogSaveParamsToUrlSearchParams,
+    toUrlSearchParamsString: CatalogSaveParamsToUrlSearchParamsString,
+  };
+export interface CatalogSaveParamsCategoriesElement {
+  id: string;
+  name: string;
+  slug: string;
+}
+export function CatalogSaveParamsCategoriesElementNew(): CatalogSaveParamsCategoriesElement {
+  return {
+    id: "",
+    name: "",
+    slug: "",
+  };
+}
+export function CatalogSaveParamsCategoriesElementFromJson(
+  input: Record<string, unknown>,
+): CatalogSaveParamsCategoriesElement {
+  let _id: string;
+  _id = parseString(input.id);
+  let _name: string;
+  _name = parseString(input.name);
+  let _slug: string;
+  _slug = parseString(input.slug);
+  return {
+    id: _id,
+    name: _name,
+    slug: _slug,
+  };
+}
+export function CatalogSaveParamsCategoriesElementFromJsonString(
+  input: string,
+): CatalogSaveParamsCategoriesElement {
+  return CatalogSaveParamsCategoriesElementFromJson(JSON.parse(input));
+}
+export function CatalogSaveParamsCategoriesElementToJsonString(
+  input: CatalogSaveParamsCategoriesElement,
+): string {
+  let json = "{";
+  json += '"id":';
+  json += serializeString(input.id);
+  json += ',"name":';
+  json += serializeString(input.name);
+  json += ',"slug":';
+  json += serializeString(input.slug);
+  json += "}";
+  return json;
+}
+export function CatalogSaveParamsCategoriesElementToUrlSearchParams(
+  input: CatalogSaveParamsCategoriesElement,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("id", input.id);
+  params.set("name", input.name);
+  params.set("slug", input.slug);
+  return params;
+}
+export function CatalogSaveParamsCategoriesElementToUrlSearchParamsString(
+  input: CatalogSaveParamsCategoriesElement,
+): string {
+  return CatalogSaveParamsCategoriesElementToUrlSearchParams(input).toString();
+}
+export const $$CatalogSaveParamsCategoriesElement: ArriPlatformClientValidator<CatalogSaveParamsCategoriesElement> =
+  {
+    new: CatalogSaveParamsCategoriesElementNew,
+
+    fromJson: CatalogSaveParamsCategoriesElementFromJson,
+    fromJsonString: CatalogSaveParamsCategoriesElementFromJsonString,
+    toJsonString: CatalogSaveParamsCategoriesElementToJsonString,
+    toUrlSearchParams: CatalogSaveParamsCategoriesElementToUrlSearchParams,
+    toUrlSearchParamsString:
+      CatalogSaveParamsCategoriesElementToUrlSearchParamsString,
+  };
+
+export interface CatalogSaveParamsProductsElement {
+  id: string;
+  title: string;
+  price: number;
+  category: string;
+  image: string;
+  stock: number;
+  active: boolean;
+}
+export function CatalogSaveParamsProductsElementNew(): CatalogSaveParamsProductsElement {
+  return {
+    id: "",
+    title: "",
+    price: 0,
+    category: "",
+    image: "",
+    stock: 0,
+    active: false,
+  };
+}
+export function CatalogSaveParamsProductsElementFromJson(
+  input: Record<string, unknown>,
+): CatalogSaveParamsProductsElement {
+  let _id: string;
+  _id = parseString(input.id);
+  let _title: string;
+  _title = parseString(input.title);
+  let _price: number;
+  _price = parseNumberFloat(input.price);
+  let _category: string;
+  _category = parseString(input.category);
+  let _image: string;
+  _image = parseString(input.image);
+  let _stock: number;
+  _stock = parseNumberInt(input.stock, INT32_MIN, INT32_MAX);
+  let _active: boolean;
+  _active = parseBoolean(input.active);
+  return {
+    id: _id,
+    title: _title,
+    price: _price,
+    category: _category,
+    image: _image,
+    stock: _stock,
+    active: _active,
+  };
+}
+export function CatalogSaveParamsProductsElementFromJsonString(
+  input: string,
+): CatalogSaveParamsProductsElement {
+  return CatalogSaveParamsProductsElementFromJson(JSON.parse(input));
+}
+export function CatalogSaveParamsProductsElementToJsonString(
+  input: CatalogSaveParamsProductsElement,
+): string {
+  let json = "{";
+  json += '"id":';
+  json += serializeString(input.id);
+  json += ',"title":';
+  json += serializeString(input.title);
+  json += ',"price":';
+  json += `${input.price}`;
+  json += ',"category":';
+  json += serializeString(input.category);
+  json += ',"image":';
+  json += serializeString(input.image);
+  json += ',"stock":';
+  json += `${input.stock}`;
+  json += ',"active":';
+  json += `${input.active}`;
+  json += "}";
+  return json;
+}
+export function CatalogSaveParamsProductsElementToUrlSearchParams(
+  input: CatalogSaveParamsProductsElement,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("id", input.id);
+  params.set("title", input.title);
+  params.set("price", `${input.price}`);
+  params.set("category", input.category);
+  params.set("image", input.image);
+  params.set("stock", `${input.stock}`);
+  params.set("active", `${input.active}`);
+  return params;
+}
+export function CatalogSaveParamsProductsElementToUrlSearchParamsString(
+  input: CatalogSaveParamsProductsElement,
+): string {
+  return CatalogSaveParamsProductsElementToUrlSearchParams(input).toString();
+}
+export const $$CatalogSaveParamsProductsElement: ArriPlatformClientValidator<CatalogSaveParamsProductsElement> =
+  {
+    new: CatalogSaveParamsProductsElementNew,
+
+    fromJson: CatalogSaveParamsProductsElementFromJson,
+    fromJsonString: CatalogSaveParamsProductsElementFromJsonString,
+    toJsonString: CatalogSaveParamsProductsElementToJsonString,
+    toUrlSearchParams: CatalogSaveParamsProductsElementToUrlSearchParams,
+    toUrlSearchParamsString:
+      CatalogSaveParamsProductsElementToUrlSearchParamsString,
+  };
+
+export interface CatalogSaveParamsOrdersElement {
+  id: string;
+  orderNumber: string;
+  customer: string;
+  email: string;
+  itemsCount: number;
+  total: number;
+  status: string;
+  createdAt: string;
+}
+export function CatalogSaveParamsOrdersElementNew(): CatalogSaveParamsOrdersElement {
+  return {
+    id: "",
+    orderNumber: "",
+    customer: "",
+    email: "",
+    itemsCount: 0,
+    total: 0,
+    status: "",
+    createdAt: "",
+  };
+}
+export function CatalogSaveParamsOrdersElementFromJson(
+  input: Record<string, unknown>,
+): CatalogSaveParamsOrdersElement {
+  let _id: string;
+  _id = parseString(input.id);
+  let _orderNumber: string;
+  _orderNumber = parseString(input.orderNumber);
+  let _customer: string;
+  _customer = parseString(input.customer);
+  let _email: string;
+  _email = parseString(input.email);
+  let _itemsCount: number;
+  _itemsCount = parseNumberInt(input.itemsCount, INT32_MIN, INT32_MAX);
+  let _total: number;
+  _total = parseNumberFloat(input.total);
+  let _status: string;
+  _status = parseString(input.status);
+  let _createdAt: string;
+  _createdAt = parseString(input.createdAt);
+  return {
+    id: _id,
+    orderNumber: _orderNumber,
+    customer: _customer,
+    email: _email,
+    itemsCount: _itemsCount,
+    total: _total,
+    status: _status,
+    createdAt: _createdAt,
+  };
+}
+export function CatalogSaveParamsOrdersElementFromJsonString(
+  input: string,
+): CatalogSaveParamsOrdersElement {
+  return CatalogSaveParamsOrdersElementFromJson(JSON.parse(input));
+}
+export function CatalogSaveParamsOrdersElementToJsonString(
+  input: CatalogSaveParamsOrdersElement,
+): string {
+  let json = "{";
+  json += '"id":';
+  json += serializeString(input.id);
+  json += ',"orderNumber":';
+  json += serializeString(input.orderNumber);
+  json += ',"customer":';
+  json += serializeString(input.customer);
+  json += ',"email":';
+  json += serializeString(input.email);
+  json += ',"itemsCount":';
+  json += `${input.itemsCount}`;
+  json += ',"total":';
+  json += `${input.total}`;
+  json += ',"status":';
+  json += serializeString(input.status);
+  json += ',"createdAt":';
+  json += serializeString(input.createdAt);
+  json += "}";
+  return json;
+}
+export function CatalogSaveParamsOrdersElementToUrlSearchParams(
+  input: CatalogSaveParamsOrdersElement,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("id", input.id);
+  params.set("orderNumber", input.orderNumber);
+  params.set("customer", input.customer);
+  params.set("email", input.email);
+  params.set("itemsCount", `${input.itemsCount}`);
+  params.set("total", `${input.total}`);
+  params.set("status", input.status);
+  params.set("createdAt", input.createdAt);
+  return params;
+}
+export function CatalogSaveParamsOrdersElementToUrlSearchParamsString(
+  input: CatalogSaveParamsOrdersElement,
+): string {
+  return CatalogSaveParamsOrdersElementToUrlSearchParams(input).toString();
+}
+export const $$CatalogSaveParamsOrdersElement: ArriPlatformClientValidator<CatalogSaveParamsOrdersElement> =
+  {
+    new: CatalogSaveParamsOrdersElementNew,
+
+    fromJson: CatalogSaveParamsOrdersElementFromJson,
+    fromJsonString: CatalogSaveParamsOrdersElementFromJsonString,
+    toJsonString: CatalogSaveParamsOrdersElementToJsonString,
+    toUrlSearchParams: CatalogSaveParamsOrdersElementToUrlSearchParams,
+    toUrlSearchParamsString:
+      CatalogSaveParamsOrdersElementToUrlSearchParamsString,
+  };
+
+export interface CatalogSaveParamsPayments {
+  currency: string;
+  taxRate: number;
+  stripeEnabled: boolean;
+  paypalEnabled: boolean;
+  codEnabled: boolean;
+}
+export function CatalogSaveParamsPaymentsNew(): CatalogSaveParamsPayments {
+  return {
+    currency: "",
+    taxRate: 0,
+    stripeEnabled: false,
+    paypalEnabled: false,
+    codEnabled: false,
+  };
+}
+export function CatalogSaveParamsPaymentsFromJson(
+  input: Record<string, unknown>,
+): CatalogSaveParamsPayments {
+  let _currency: string;
+  _currency = parseString(input.currency);
+  let _taxRate: number;
+  _taxRate = parseNumberFloat(input.taxRate);
+  let _stripeEnabled: boolean;
+  _stripeEnabled = parseBoolean(input.stripeEnabled);
+  let _paypalEnabled: boolean;
+  _paypalEnabled = parseBoolean(input.paypalEnabled);
+  let _codEnabled: boolean;
+  _codEnabled = parseBoolean(input.codEnabled);
+  return {
+    currency: _currency,
+    taxRate: _taxRate,
+    stripeEnabled: _stripeEnabled,
+    paypalEnabled: _paypalEnabled,
+    codEnabled: _codEnabled,
+  };
+}
+export function CatalogSaveParamsPaymentsFromJsonString(
+  input: string,
+): CatalogSaveParamsPayments {
+  return CatalogSaveParamsPaymentsFromJson(JSON.parse(input));
+}
+export function CatalogSaveParamsPaymentsToJsonString(
+  input: CatalogSaveParamsPayments,
+): string {
+  let json = "{";
+  json += '"currency":';
+  json += serializeString(input.currency);
+  json += ',"taxRate":';
+  json += `${input.taxRate}`;
+  json += ',"stripeEnabled":';
+  json += `${input.stripeEnabled}`;
+  json += ',"paypalEnabled":';
+  json += `${input.paypalEnabled}`;
+  json += ',"codEnabled":';
+  json += `${input.codEnabled}`;
+  json += "}";
+  return json;
+}
+export function CatalogSaveParamsPaymentsToUrlSearchParams(
+  input: CatalogSaveParamsPayments,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("currency", input.currency);
+  params.set("taxRate", `${input.taxRate}`);
+  params.set("stripeEnabled", `${input.stripeEnabled}`);
+  params.set("paypalEnabled", `${input.paypalEnabled}`);
+  params.set("codEnabled", `${input.codEnabled}`);
+  return params;
+}
+export function CatalogSaveParamsPaymentsToUrlSearchParamsString(
+  input: CatalogSaveParamsPayments,
+): string {
+  return CatalogSaveParamsPaymentsToUrlSearchParams(input).toString();
+}
+export const $$CatalogSaveParamsPayments: ArriPlatformClientValidator<CatalogSaveParamsPayments> =
+  {
+    new: CatalogSaveParamsPaymentsNew,
+
+    fromJson: CatalogSaveParamsPaymentsFromJson,
+    fromJsonString: CatalogSaveParamsPaymentsFromJsonString,
+    toJsonString: CatalogSaveParamsPaymentsToJsonString,
+    toUrlSearchParams: CatalogSaveParamsPaymentsToUrlSearchParams,
+    toUrlSearchParamsString: CatalogSaveParamsPaymentsToUrlSearchParamsString,
+  };
+
+export interface CatalogSaveParamsMarketing {
+  freeShippingThreshold: number;
+  discounts: CatalogSaveParamsMarketingDiscountsElement[];
+}
+export function CatalogSaveParamsMarketingNew(): CatalogSaveParamsMarketing {
+  return {
+    freeShippingThreshold: 0,
+    discounts: [],
+  };
+}
+export function CatalogSaveParamsMarketingFromJson(
+  input: Record<string, unknown>,
+): CatalogSaveParamsMarketing {
+  let _freeShippingThreshold: number;
+  _freeShippingThreshold = parseNumberFloat(input.freeShippingThreshold);
+  let _discounts: CatalogSaveParamsMarketingDiscountsElement[];
+  if (Array.isArray(input.discounts)) {
+    _discounts = [];
+    for (const _discountsEl of input.discounts) {
+      let _discountsElValue: CatalogSaveParamsMarketingDiscountsElement;
+      if (isObject(_discountsEl)) {
+        _discountsElValue =
+          CatalogSaveParamsMarketingDiscountsElementFromJson(_discountsEl);
+      } else {
+        _discountsElValue = CatalogSaveParamsMarketingDiscountsElementNew();
+      }
+      _discounts.push(_discountsElValue);
+    }
+  } else {
+    _discounts = [];
+  }
+  return {
+    freeShippingThreshold: _freeShippingThreshold,
+    discounts: _discounts,
+  };
+}
+export function CatalogSaveParamsMarketingFromJsonString(
+  input: string,
+): CatalogSaveParamsMarketing {
+  return CatalogSaveParamsMarketingFromJson(JSON.parse(input));
+}
+export function CatalogSaveParamsMarketingToJsonString(
+  input: CatalogSaveParamsMarketing,
+): string {
+  let json = "{";
+  json += '"freeShippingThreshold":';
+  json += `${input.freeShippingThreshold}`;
+  json += ',"discounts":';
+  json += "[";
+  for (let i = 0; i < input.discounts.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputDiscountsEl = input.discounts[i]!;
+    json +=
+      CatalogSaveParamsMarketingDiscountsElementToJsonString(_inputDiscountsEl);
+  }
+  json += "]";
+  json += "}";
+  return json;
+}
+export function CatalogSaveParamsMarketingToUrlSearchParams(
+  input: CatalogSaveParamsMarketing,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("freeShippingThreshold", `${input.freeShippingThreshold}`);
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /CatalogSaveParamsMarketing/discounts.",
+  );
+  return params;
+}
+export function CatalogSaveParamsMarketingToUrlSearchParamsString(
+  input: CatalogSaveParamsMarketing,
+): string {
+  return CatalogSaveParamsMarketingToUrlSearchParams(input).toString();
+}
+export const $$CatalogSaveParamsMarketing: ArriPlatformClientValidator<CatalogSaveParamsMarketing> =
+  {
+    new: CatalogSaveParamsMarketingNew,
+
+    fromJson: CatalogSaveParamsMarketingFromJson,
+    fromJsonString: CatalogSaveParamsMarketingFromJsonString,
+    toJsonString: CatalogSaveParamsMarketingToJsonString,
+    toUrlSearchParams: CatalogSaveParamsMarketingToUrlSearchParams,
+    toUrlSearchParamsString: CatalogSaveParamsMarketingToUrlSearchParamsString,
+  };
+export interface CatalogSaveParamsMarketingDiscountsElement {
+  id: string;
+  code: string;
+  percentOff: number;
+  active: boolean;
+}
+export function CatalogSaveParamsMarketingDiscountsElementNew(): CatalogSaveParamsMarketingDiscountsElement {
+  return {
+    id: "",
+    code: "",
+    percentOff: 0,
+    active: false,
+  };
+}
+export function CatalogSaveParamsMarketingDiscountsElementFromJson(
+  input: Record<string, unknown>,
+): CatalogSaveParamsMarketingDiscountsElement {
+  let _id: string;
+  _id = parseString(input.id);
+  let _code: string;
+  _code = parseString(input.code);
+  let _percentOff: number;
+  _percentOff = parseNumberInt(input.percentOff, INT32_MIN, INT32_MAX);
+  let _active: boolean;
+  _active = parseBoolean(input.active);
+  return {
+    id: _id,
+    code: _code,
+    percentOff: _percentOff,
+    active: _active,
+  };
+}
+export function CatalogSaveParamsMarketingDiscountsElementFromJsonString(
+  input: string,
+): CatalogSaveParamsMarketingDiscountsElement {
+  return CatalogSaveParamsMarketingDiscountsElementFromJson(JSON.parse(input));
+}
+export function CatalogSaveParamsMarketingDiscountsElementToJsonString(
+  input: CatalogSaveParamsMarketingDiscountsElement,
+): string {
+  let json = "{";
+  json += '"id":';
+  json += serializeString(input.id);
+  json += ',"code":';
+  json += serializeString(input.code);
+  json += ',"percentOff":';
+  json += `${input.percentOff}`;
+  json += ',"active":';
+  json += `${input.active}`;
+  json += "}";
+  return json;
+}
+export function CatalogSaveParamsMarketingDiscountsElementToUrlSearchParams(
+  input: CatalogSaveParamsMarketingDiscountsElement,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("id", input.id);
+  params.set("code", input.code);
+  params.set("percentOff", `${input.percentOff}`);
+  params.set("active", `${input.active}`);
+  return params;
+}
+export function CatalogSaveParamsMarketingDiscountsElementToUrlSearchParamsString(
+  input: CatalogSaveParamsMarketingDiscountsElement,
+): string {
+  return CatalogSaveParamsMarketingDiscountsElementToUrlSearchParams(
+    input,
+  ).toString();
+}
+export const $$CatalogSaveParamsMarketingDiscountsElement: ArriPlatformClientValidator<CatalogSaveParamsMarketingDiscountsElement> =
+  {
+    new: CatalogSaveParamsMarketingDiscountsElementNew,
+
+    fromJson: CatalogSaveParamsMarketingDiscountsElementFromJson,
+    fromJsonString: CatalogSaveParamsMarketingDiscountsElementFromJsonString,
+    toJsonString: CatalogSaveParamsMarketingDiscountsElementToJsonString,
+    toUrlSearchParams:
+      CatalogSaveParamsMarketingDiscountsElementToUrlSearchParams,
+    toUrlSearchParamsString:
+      CatalogSaveParamsMarketingDiscountsElementToUrlSearchParamsString,
+  };
+
+export interface CatalogSaveParamsSettings {
+  currency: string;
+  taxRate: number;
+  freeShippingThreshold: number;
+}
+export function CatalogSaveParamsSettingsNew(): CatalogSaveParamsSettings {
+  return {
+    currency: "",
+    taxRate: 0,
+    freeShippingThreshold: 0,
+  };
+}
+export function CatalogSaveParamsSettingsFromJson(
+  input: Record<string, unknown>,
+): CatalogSaveParamsSettings {
+  let _currency: string;
+  _currency = parseString(input.currency);
+  let _taxRate: number;
+  _taxRate = parseNumberFloat(input.taxRate);
+  let _freeShippingThreshold: number;
+  _freeShippingThreshold = parseNumberFloat(input.freeShippingThreshold);
+  return {
+    currency: _currency,
+    taxRate: _taxRate,
+    freeShippingThreshold: _freeShippingThreshold,
+  };
+}
+export function CatalogSaveParamsSettingsFromJsonString(
+  input: string,
+): CatalogSaveParamsSettings {
+  return CatalogSaveParamsSettingsFromJson(JSON.parse(input));
+}
+export function CatalogSaveParamsSettingsToJsonString(
+  input: CatalogSaveParamsSettings,
+): string {
+  let json = "{";
+  json += '"currency":';
+  json += serializeString(input.currency);
+  json += ',"taxRate":';
+  json += `${input.taxRate}`;
+  json += ',"freeShippingThreshold":';
+  json += `${input.freeShippingThreshold}`;
+  json += "}";
+  return json;
+}
+export function CatalogSaveParamsSettingsToUrlSearchParams(
+  input: CatalogSaveParamsSettings,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("currency", input.currency);
+  params.set("taxRate", `${input.taxRate}`);
+  params.set("freeShippingThreshold", `${input.freeShippingThreshold}`);
+  return params;
+}
+export function CatalogSaveParamsSettingsToUrlSearchParamsString(
+  input: CatalogSaveParamsSettings,
+): string {
+  return CatalogSaveParamsSettingsToUrlSearchParams(input).toString();
+}
+export const $$CatalogSaveParamsSettings: ArriPlatformClientValidator<CatalogSaveParamsSettings> =
+  {
+    new: CatalogSaveParamsSettingsNew,
+
+    fromJson: CatalogSaveParamsSettingsFromJson,
+    fromJsonString: CatalogSaveParamsSettingsFromJsonString,
+    toJsonString: CatalogSaveParamsSettingsToJsonString,
+    toUrlSearchParams: CatalogSaveParamsSettingsToUrlSearchParams,
+    toUrlSearchParamsString: CatalogSaveParamsSettingsToUrlSearchParamsString,
+  };
+
+export interface CatalogSaveResponse {
+  catalog: CatalogSaveResponseCatalog;
+}
+export function CatalogSaveResponseNew(): CatalogSaveResponse {
+  return {
+    catalog: CatalogSaveResponseCatalogNew(),
+  };
+}
+export function CatalogSaveResponseFromJson(
+  input: Record<string, unknown>,
+): CatalogSaveResponse {
+  let _catalog: CatalogSaveResponseCatalog;
+  if (isObject(input.catalog)) {
+    _catalog = CatalogSaveResponseCatalogFromJson(input.catalog);
+  } else {
+    _catalog = CatalogSaveResponseCatalogNew();
+  }
+  return {
+    catalog: _catalog,
+  };
+}
+export function CatalogSaveResponseFromJsonString(
+  input: string,
+): CatalogSaveResponse {
+  return CatalogSaveResponseFromJson(JSON.parse(input));
+}
+export function CatalogSaveResponseToJsonString(
+  input: CatalogSaveResponse,
+): string {
+  let json = "{";
+  json += '"catalog":';
+  json += CatalogSaveResponseCatalogToJsonString(input.catalog);
+  json += "}";
+  return json;
+}
+export function CatalogSaveResponseToUrlSearchParams(
+  input: CatalogSaveResponse,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  console.warn(
+    "[WARNING] Cannot serialize nested objects to query string. Skipping property at /CatalogSaveResponse/catalog.",
+  );
+  return params;
+}
+export function CatalogSaveResponseToUrlSearchParamsString(
+  input: CatalogSaveResponse,
+): string {
+  return CatalogSaveResponseToUrlSearchParams(input).toString();
+}
+export const $$CatalogSaveResponse: ArriPlatformClientValidator<CatalogSaveResponse> =
+  {
+    new: CatalogSaveResponseNew,
+
+    fromJson: CatalogSaveResponseFromJson,
+    fromJsonString: CatalogSaveResponseFromJsonString,
+    toJsonString: CatalogSaveResponseToJsonString,
+    toUrlSearchParams: CatalogSaveResponseToUrlSearchParams,
+    toUrlSearchParamsString: CatalogSaveResponseToUrlSearchParamsString,
+  };
+export interface CatalogSaveResponseCatalog {
+  storeSlug: string;
+  categories: CatalogSaveResponseCatalogCategoriesElement[];
+  products: CatalogSaveResponseCatalogProductsElement[];
+  orders: CatalogSaveResponseCatalogOrdersElement[];
+  payments: CatalogSaveResponseCatalogPayments;
+  marketing: CatalogSaveResponseCatalogMarketing;
+  settings: CatalogSaveResponseCatalogSettings;
+  updatedAt: string;
+}
+export function CatalogSaveResponseCatalogNew(): CatalogSaveResponseCatalog {
+  return {
+    storeSlug: "",
+    categories: [],
+    products: [],
+    orders: [],
+    payments: CatalogSaveResponseCatalogPaymentsNew(),
+    marketing: CatalogSaveResponseCatalogMarketingNew(),
+    settings: CatalogSaveResponseCatalogSettingsNew(),
+    updatedAt: "",
+  };
+}
+export function CatalogSaveResponseCatalogFromJson(
+  input: Record<string, unknown>,
+): CatalogSaveResponseCatalog {
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _categories: CatalogSaveResponseCatalogCategoriesElement[];
+  if (Array.isArray(input.categories)) {
+    _categories = [];
+    for (const _categoriesEl of input.categories) {
+      let _categoriesElValue: CatalogSaveResponseCatalogCategoriesElement;
+      if (isObject(_categoriesEl)) {
+        _categoriesElValue =
+          CatalogSaveResponseCatalogCategoriesElementFromJson(_categoriesEl);
+      } else {
+        _categoriesElValue = CatalogSaveResponseCatalogCategoriesElementNew();
+      }
+      _categories.push(_categoriesElValue);
+    }
+  } else {
+    _categories = [];
+  }
+  let _products: CatalogSaveResponseCatalogProductsElement[];
+  if (Array.isArray(input.products)) {
+    _products = [];
+    for (const _productsEl of input.products) {
+      let _productsElValue: CatalogSaveResponseCatalogProductsElement;
+      if (isObject(_productsEl)) {
+        _productsElValue =
+          CatalogSaveResponseCatalogProductsElementFromJson(_productsEl);
+      } else {
+        _productsElValue = CatalogSaveResponseCatalogProductsElementNew();
+      }
+      _products.push(_productsElValue);
+    }
+  } else {
+    _products = [];
+  }
+  let _orders: CatalogSaveResponseCatalogOrdersElement[];
+  if (Array.isArray(input.orders)) {
+    _orders = [];
+    for (const _ordersEl of input.orders) {
+      let _ordersElValue: CatalogSaveResponseCatalogOrdersElement;
+      if (isObject(_ordersEl)) {
+        _ordersElValue =
+          CatalogSaveResponseCatalogOrdersElementFromJson(_ordersEl);
+      } else {
+        _ordersElValue = CatalogSaveResponseCatalogOrdersElementNew();
+      }
+      _orders.push(_ordersElValue);
+    }
+  } else {
+    _orders = [];
+  }
+  let _payments: CatalogSaveResponseCatalogPayments;
+  if (isObject(input.payments)) {
+    _payments = CatalogSaveResponseCatalogPaymentsFromJson(input.payments);
+  } else {
+    _payments = CatalogSaveResponseCatalogPaymentsNew();
+  }
+  let _marketing: CatalogSaveResponseCatalogMarketing;
+  if (isObject(input.marketing)) {
+    _marketing = CatalogSaveResponseCatalogMarketingFromJson(input.marketing);
+  } else {
+    _marketing = CatalogSaveResponseCatalogMarketingNew();
+  }
+  let _settings: CatalogSaveResponseCatalogSettings;
+  if (isObject(input.settings)) {
+    _settings = CatalogSaveResponseCatalogSettingsFromJson(input.settings);
+  } else {
+    _settings = CatalogSaveResponseCatalogSettingsNew();
+  }
+  let _updatedAt: string;
+  _updatedAt = parseString(input.updatedAt);
+  return {
+    storeSlug: _storeSlug,
+    categories: _categories,
+    products: _products,
+    orders: _orders,
+    payments: _payments,
+    marketing: _marketing,
+    settings: _settings,
+    updatedAt: _updatedAt,
+  };
+}
+export function CatalogSaveResponseCatalogFromJsonString(
+  input: string,
+): CatalogSaveResponseCatalog {
+  return CatalogSaveResponseCatalogFromJson(JSON.parse(input));
+}
+export function CatalogSaveResponseCatalogToJsonString(
+  input: CatalogSaveResponseCatalog,
+): string {
+  let json = "{";
+  json += '"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += ',"categories":';
+  json += "[";
+  for (let i = 0; i < input.categories.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputCategoriesEl = input.categories[i]!;
+    json +=
+      CatalogSaveResponseCatalogCategoriesElementToJsonString(
+        _inputCategoriesEl,
+      );
+  }
+  json += "]";
+  json += ',"products":';
+  json += "[";
+  for (let i = 0; i < input.products.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputProductsEl = input.products[i]!;
+    json +=
+      CatalogSaveResponseCatalogProductsElementToJsonString(_inputProductsEl);
+  }
+  json += "]";
+  json += ',"orders":';
+  json += "[";
+  for (let i = 0; i < input.orders.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputOrdersEl = input.orders[i]!;
+    json += CatalogSaveResponseCatalogOrdersElementToJsonString(_inputOrdersEl);
+  }
+  json += "]";
+  json += ',"payments":';
+  json += CatalogSaveResponseCatalogPaymentsToJsonString(input.payments);
+  json += ',"marketing":';
+  json += CatalogSaveResponseCatalogMarketingToJsonString(input.marketing);
+  json += ',"settings":';
+  json += CatalogSaveResponseCatalogSettingsToJsonString(input.settings);
+  json += ',"updatedAt":';
+  json += serializeString(input.updatedAt);
+  json += "}";
+  return json;
+}
+export function CatalogSaveResponseCatalogToUrlSearchParams(
+  input: CatalogSaveResponseCatalog,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("storeSlug", input.storeSlug);
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /CatalogSaveResponseCatalog/categories.",
+  );
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /CatalogSaveResponseCatalog/products.",
+  );
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /CatalogSaveResponseCatalog/orders.",
+  );
+  console.warn(
+    "[WARNING] Cannot serialize nested objects to query string. Skipping property at /CatalogSaveResponseCatalog/payments.",
+  );
+  console.warn(
+    "[WARNING] Cannot serialize nested objects to query string. Skipping property at /CatalogSaveResponseCatalog/marketing.",
+  );
+  console.warn(
+    "[WARNING] Cannot serialize nested objects to query string. Skipping property at /CatalogSaveResponseCatalog/settings.",
+  );
+  params.set("updatedAt", input.updatedAt);
+  return params;
+}
+export function CatalogSaveResponseCatalogToUrlSearchParamsString(
+  input: CatalogSaveResponseCatalog,
+): string {
+  return CatalogSaveResponseCatalogToUrlSearchParams(input).toString();
+}
+export const $$CatalogSaveResponseCatalog: ArriPlatformClientValidator<CatalogSaveResponseCatalog> =
+  {
+    new: CatalogSaveResponseCatalogNew,
+
+    fromJson: CatalogSaveResponseCatalogFromJson,
+    fromJsonString: CatalogSaveResponseCatalogFromJsonString,
+    toJsonString: CatalogSaveResponseCatalogToJsonString,
+    toUrlSearchParams: CatalogSaveResponseCatalogToUrlSearchParams,
+    toUrlSearchParamsString: CatalogSaveResponseCatalogToUrlSearchParamsString,
+  };
+export interface CatalogSaveResponseCatalogCategoriesElement {
+  id: string;
+  name: string;
+  slug: string;
+}
+export function CatalogSaveResponseCatalogCategoriesElementNew(): CatalogSaveResponseCatalogCategoriesElement {
+  return {
+    id: "",
+    name: "",
+    slug: "",
+  };
+}
+export function CatalogSaveResponseCatalogCategoriesElementFromJson(
+  input: Record<string, unknown>,
+): CatalogSaveResponseCatalogCategoriesElement {
+  let _id: string;
+  _id = parseString(input.id);
+  let _name: string;
+  _name = parseString(input.name);
+  let _slug: string;
+  _slug = parseString(input.slug);
+  return {
+    id: _id,
+    name: _name,
+    slug: _slug,
+  };
+}
+export function CatalogSaveResponseCatalogCategoriesElementFromJsonString(
+  input: string,
+): CatalogSaveResponseCatalogCategoriesElement {
+  return CatalogSaveResponseCatalogCategoriesElementFromJson(JSON.parse(input));
+}
+export function CatalogSaveResponseCatalogCategoriesElementToJsonString(
+  input: CatalogSaveResponseCatalogCategoriesElement,
+): string {
+  let json = "{";
+  json += '"id":';
+  json += serializeString(input.id);
+  json += ',"name":';
+  json += serializeString(input.name);
+  json += ',"slug":';
+  json += serializeString(input.slug);
+  json += "}";
+  return json;
+}
+export function CatalogSaveResponseCatalogCategoriesElementToUrlSearchParams(
+  input: CatalogSaveResponseCatalogCategoriesElement,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("id", input.id);
+  params.set("name", input.name);
+  params.set("slug", input.slug);
+  return params;
+}
+export function CatalogSaveResponseCatalogCategoriesElementToUrlSearchParamsString(
+  input: CatalogSaveResponseCatalogCategoriesElement,
+): string {
+  return CatalogSaveResponseCatalogCategoriesElementToUrlSearchParams(
+    input,
+  ).toString();
+}
+export const $$CatalogSaveResponseCatalogCategoriesElement: ArriPlatformClientValidator<CatalogSaveResponseCatalogCategoriesElement> =
+  {
+    new: CatalogSaveResponseCatalogCategoriesElementNew,
+
+    fromJson: CatalogSaveResponseCatalogCategoriesElementFromJson,
+    fromJsonString: CatalogSaveResponseCatalogCategoriesElementFromJsonString,
+    toJsonString: CatalogSaveResponseCatalogCategoriesElementToJsonString,
+    toUrlSearchParams:
+      CatalogSaveResponseCatalogCategoriesElementToUrlSearchParams,
+    toUrlSearchParamsString:
+      CatalogSaveResponseCatalogCategoriesElementToUrlSearchParamsString,
+  };
+
+export interface CatalogSaveResponseCatalogProductsElement {
+  id: string;
+  title: string;
+  price: number;
+  category: string;
+  image: string;
+  stock: number;
+  active: boolean;
+}
+export function CatalogSaveResponseCatalogProductsElementNew(): CatalogSaveResponseCatalogProductsElement {
+  return {
+    id: "",
+    title: "",
+    price: 0,
+    category: "",
+    image: "",
+    stock: 0,
+    active: false,
+  };
+}
+export function CatalogSaveResponseCatalogProductsElementFromJson(
+  input: Record<string, unknown>,
+): CatalogSaveResponseCatalogProductsElement {
+  let _id: string;
+  _id = parseString(input.id);
+  let _title: string;
+  _title = parseString(input.title);
+  let _price: number;
+  _price = parseNumberFloat(input.price);
+  let _category: string;
+  _category = parseString(input.category);
+  let _image: string;
+  _image = parseString(input.image);
+  let _stock: number;
+  _stock = parseNumberInt(input.stock, INT32_MIN, INT32_MAX);
+  let _active: boolean;
+  _active = parseBoolean(input.active);
+  return {
+    id: _id,
+    title: _title,
+    price: _price,
+    category: _category,
+    image: _image,
+    stock: _stock,
+    active: _active,
+  };
+}
+export function CatalogSaveResponseCatalogProductsElementFromJsonString(
+  input: string,
+): CatalogSaveResponseCatalogProductsElement {
+  return CatalogSaveResponseCatalogProductsElementFromJson(JSON.parse(input));
+}
+export function CatalogSaveResponseCatalogProductsElementToJsonString(
+  input: CatalogSaveResponseCatalogProductsElement,
+): string {
+  let json = "{";
+  json += '"id":';
+  json += serializeString(input.id);
+  json += ',"title":';
+  json += serializeString(input.title);
+  json += ',"price":';
+  json += `${input.price}`;
+  json += ',"category":';
+  json += serializeString(input.category);
+  json += ',"image":';
+  json += serializeString(input.image);
+  json += ',"stock":';
+  json += `${input.stock}`;
+  json += ',"active":';
+  json += `${input.active}`;
+  json += "}";
+  return json;
+}
+export function CatalogSaveResponseCatalogProductsElementToUrlSearchParams(
+  input: CatalogSaveResponseCatalogProductsElement,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("id", input.id);
+  params.set("title", input.title);
+  params.set("price", `${input.price}`);
+  params.set("category", input.category);
+  params.set("image", input.image);
+  params.set("stock", `${input.stock}`);
+  params.set("active", `${input.active}`);
+  return params;
+}
+export function CatalogSaveResponseCatalogProductsElementToUrlSearchParamsString(
+  input: CatalogSaveResponseCatalogProductsElement,
+): string {
+  return CatalogSaveResponseCatalogProductsElementToUrlSearchParams(
+    input,
+  ).toString();
+}
+export const $$CatalogSaveResponseCatalogProductsElement: ArriPlatformClientValidator<CatalogSaveResponseCatalogProductsElement> =
+  {
+    new: CatalogSaveResponseCatalogProductsElementNew,
+
+    fromJson: CatalogSaveResponseCatalogProductsElementFromJson,
+    fromJsonString: CatalogSaveResponseCatalogProductsElementFromJsonString,
+    toJsonString: CatalogSaveResponseCatalogProductsElementToJsonString,
+    toUrlSearchParams:
+      CatalogSaveResponseCatalogProductsElementToUrlSearchParams,
+    toUrlSearchParamsString:
+      CatalogSaveResponseCatalogProductsElementToUrlSearchParamsString,
+  };
+
+export interface CatalogSaveResponseCatalogOrdersElement {
+  id: string;
+  orderNumber: string;
+  customer: string;
+  email: string;
+  itemsCount: number;
+  total: number;
+  status: string;
+  createdAt: string;
+}
+export function CatalogSaveResponseCatalogOrdersElementNew(): CatalogSaveResponseCatalogOrdersElement {
+  return {
+    id: "",
+    orderNumber: "",
+    customer: "",
+    email: "",
+    itemsCount: 0,
+    total: 0,
+    status: "",
+    createdAt: "",
+  };
+}
+export function CatalogSaveResponseCatalogOrdersElementFromJson(
+  input: Record<string, unknown>,
+): CatalogSaveResponseCatalogOrdersElement {
+  let _id: string;
+  _id = parseString(input.id);
+  let _orderNumber: string;
+  _orderNumber = parseString(input.orderNumber);
+  let _customer: string;
+  _customer = parseString(input.customer);
+  let _email: string;
+  _email = parseString(input.email);
+  let _itemsCount: number;
+  _itemsCount = parseNumberInt(input.itemsCount, INT32_MIN, INT32_MAX);
+  let _total: number;
+  _total = parseNumberFloat(input.total);
+  let _status: string;
+  _status = parseString(input.status);
+  let _createdAt: string;
+  _createdAt = parseString(input.createdAt);
+  return {
+    id: _id,
+    orderNumber: _orderNumber,
+    customer: _customer,
+    email: _email,
+    itemsCount: _itemsCount,
+    total: _total,
+    status: _status,
+    createdAt: _createdAt,
+  };
+}
+export function CatalogSaveResponseCatalogOrdersElementFromJsonString(
+  input: string,
+): CatalogSaveResponseCatalogOrdersElement {
+  return CatalogSaveResponseCatalogOrdersElementFromJson(JSON.parse(input));
+}
+export function CatalogSaveResponseCatalogOrdersElementToJsonString(
+  input: CatalogSaveResponseCatalogOrdersElement,
+): string {
+  let json = "{";
+  json += '"id":';
+  json += serializeString(input.id);
+  json += ',"orderNumber":';
+  json += serializeString(input.orderNumber);
+  json += ',"customer":';
+  json += serializeString(input.customer);
+  json += ',"email":';
+  json += serializeString(input.email);
+  json += ',"itemsCount":';
+  json += `${input.itemsCount}`;
+  json += ',"total":';
+  json += `${input.total}`;
+  json += ',"status":';
+  json += serializeString(input.status);
+  json += ',"createdAt":';
+  json += serializeString(input.createdAt);
+  json += "}";
+  return json;
+}
+export function CatalogSaveResponseCatalogOrdersElementToUrlSearchParams(
+  input: CatalogSaveResponseCatalogOrdersElement,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("id", input.id);
+  params.set("orderNumber", input.orderNumber);
+  params.set("customer", input.customer);
+  params.set("email", input.email);
+  params.set("itemsCount", `${input.itemsCount}`);
+  params.set("total", `${input.total}`);
+  params.set("status", input.status);
+  params.set("createdAt", input.createdAt);
+  return params;
+}
+export function CatalogSaveResponseCatalogOrdersElementToUrlSearchParamsString(
+  input: CatalogSaveResponseCatalogOrdersElement,
+): string {
+  return CatalogSaveResponseCatalogOrdersElementToUrlSearchParams(
+    input,
+  ).toString();
+}
+export const $$CatalogSaveResponseCatalogOrdersElement: ArriPlatformClientValidator<CatalogSaveResponseCatalogOrdersElement> =
+  {
+    new: CatalogSaveResponseCatalogOrdersElementNew,
+
+    fromJson: CatalogSaveResponseCatalogOrdersElementFromJson,
+    fromJsonString: CatalogSaveResponseCatalogOrdersElementFromJsonString,
+    toJsonString: CatalogSaveResponseCatalogOrdersElementToJsonString,
+    toUrlSearchParams: CatalogSaveResponseCatalogOrdersElementToUrlSearchParams,
+    toUrlSearchParamsString:
+      CatalogSaveResponseCatalogOrdersElementToUrlSearchParamsString,
+  };
+
+export interface CatalogSaveResponseCatalogPayments {
+  currency: string;
+  taxRate: number;
+  stripeEnabled: boolean;
+  paypalEnabled: boolean;
+  codEnabled: boolean;
+}
+export function CatalogSaveResponseCatalogPaymentsNew(): CatalogSaveResponseCatalogPayments {
+  return {
+    currency: "",
+    taxRate: 0,
+    stripeEnabled: false,
+    paypalEnabled: false,
+    codEnabled: false,
+  };
+}
+export function CatalogSaveResponseCatalogPaymentsFromJson(
+  input: Record<string, unknown>,
+): CatalogSaveResponseCatalogPayments {
+  let _currency: string;
+  _currency = parseString(input.currency);
+  let _taxRate: number;
+  _taxRate = parseNumberFloat(input.taxRate);
+  let _stripeEnabled: boolean;
+  _stripeEnabled = parseBoolean(input.stripeEnabled);
+  let _paypalEnabled: boolean;
+  _paypalEnabled = parseBoolean(input.paypalEnabled);
+  let _codEnabled: boolean;
+  _codEnabled = parseBoolean(input.codEnabled);
+  return {
+    currency: _currency,
+    taxRate: _taxRate,
+    stripeEnabled: _stripeEnabled,
+    paypalEnabled: _paypalEnabled,
+    codEnabled: _codEnabled,
+  };
+}
+export function CatalogSaveResponseCatalogPaymentsFromJsonString(
+  input: string,
+): CatalogSaveResponseCatalogPayments {
+  return CatalogSaveResponseCatalogPaymentsFromJson(JSON.parse(input));
+}
+export function CatalogSaveResponseCatalogPaymentsToJsonString(
+  input: CatalogSaveResponseCatalogPayments,
+): string {
+  let json = "{";
+  json += '"currency":';
+  json += serializeString(input.currency);
+  json += ',"taxRate":';
+  json += `${input.taxRate}`;
+  json += ',"stripeEnabled":';
+  json += `${input.stripeEnabled}`;
+  json += ',"paypalEnabled":';
+  json += `${input.paypalEnabled}`;
+  json += ',"codEnabled":';
+  json += `${input.codEnabled}`;
+  json += "}";
+  return json;
+}
+export function CatalogSaveResponseCatalogPaymentsToUrlSearchParams(
+  input: CatalogSaveResponseCatalogPayments,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("currency", input.currency);
+  params.set("taxRate", `${input.taxRate}`);
+  params.set("stripeEnabled", `${input.stripeEnabled}`);
+  params.set("paypalEnabled", `${input.paypalEnabled}`);
+  params.set("codEnabled", `${input.codEnabled}`);
+  return params;
+}
+export function CatalogSaveResponseCatalogPaymentsToUrlSearchParamsString(
+  input: CatalogSaveResponseCatalogPayments,
+): string {
+  return CatalogSaveResponseCatalogPaymentsToUrlSearchParams(input).toString();
+}
+export const $$CatalogSaveResponseCatalogPayments: ArriPlatformClientValidator<CatalogSaveResponseCatalogPayments> =
+  {
+    new: CatalogSaveResponseCatalogPaymentsNew,
+
+    fromJson: CatalogSaveResponseCatalogPaymentsFromJson,
+    fromJsonString: CatalogSaveResponseCatalogPaymentsFromJsonString,
+    toJsonString: CatalogSaveResponseCatalogPaymentsToJsonString,
+    toUrlSearchParams: CatalogSaveResponseCatalogPaymentsToUrlSearchParams,
+    toUrlSearchParamsString:
+      CatalogSaveResponseCatalogPaymentsToUrlSearchParamsString,
+  };
+
+export interface CatalogSaveResponseCatalogMarketing {
+  freeShippingThreshold: number;
+  discounts: CatalogSaveResponseCatalogMarketingDiscountsElement[];
+}
+export function CatalogSaveResponseCatalogMarketingNew(): CatalogSaveResponseCatalogMarketing {
+  return {
+    freeShippingThreshold: 0,
+    discounts: [],
+  };
+}
+export function CatalogSaveResponseCatalogMarketingFromJson(
+  input: Record<string, unknown>,
+): CatalogSaveResponseCatalogMarketing {
+  let _freeShippingThreshold: number;
+  _freeShippingThreshold = parseNumberFloat(input.freeShippingThreshold);
+  let _discounts: CatalogSaveResponseCatalogMarketingDiscountsElement[];
+  if (Array.isArray(input.discounts)) {
+    _discounts = [];
+    for (const _discountsEl of input.discounts) {
+      let _discountsElValue: CatalogSaveResponseCatalogMarketingDiscountsElement;
+      if (isObject(_discountsEl)) {
+        _discountsElValue =
+          CatalogSaveResponseCatalogMarketingDiscountsElementFromJson(
+            _discountsEl,
+          );
+      } else {
+        _discountsElValue =
+          CatalogSaveResponseCatalogMarketingDiscountsElementNew();
+      }
+      _discounts.push(_discountsElValue);
+    }
+  } else {
+    _discounts = [];
+  }
+  return {
+    freeShippingThreshold: _freeShippingThreshold,
+    discounts: _discounts,
+  };
+}
+export function CatalogSaveResponseCatalogMarketingFromJsonString(
+  input: string,
+): CatalogSaveResponseCatalogMarketing {
+  return CatalogSaveResponseCatalogMarketingFromJson(JSON.parse(input));
+}
+export function CatalogSaveResponseCatalogMarketingToJsonString(
+  input: CatalogSaveResponseCatalogMarketing,
+): string {
+  let json = "{";
+  json += '"freeShippingThreshold":';
+  json += `${input.freeShippingThreshold}`;
+  json += ',"discounts":';
+  json += "[";
+  for (let i = 0; i < input.discounts.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputDiscountsEl = input.discounts[i]!;
+    json +=
+      CatalogSaveResponseCatalogMarketingDiscountsElementToJsonString(
+        _inputDiscountsEl,
+      );
+  }
+  json += "]";
+  json += "}";
+  return json;
+}
+export function CatalogSaveResponseCatalogMarketingToUrlSearchParams(
+  input: CatalogSaveResponseCatalogMarketing,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("freeShippingThreshold", `${input.freeShippingThreshold}`);
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /CatalogSaveResponseCatalogMarketing/discounts.",
+  );
+  return params;
+}
+export function CatalogSaveResponseCatalogMarketingToUrlSearchParamsString(
+  input: CatalogSaveResponseCatalogMarketing,
+): string {
+  return CatalogSaveResponseCatalogMarketingToUrlSearchParams(input).toString();
+}
+export const $$CatalogSaveResponseCatalogMarketing: ArriPlatformClientValidator<CatalogSaveResponseCatalogMarketing> =
+  {
+    new: CatalogSaveResponseCatalogMarketingNew,
+
+    fromJson: CatalogSaveResponseCatalogMarketingFromJson,
+    fromJsonString: CatalogSaveResponseCatalogMarketingFromJsonString,
+    toJsonString: CatalogSaveResponseCatalogMarketingToJsonString,
+    toUrlSearchParams: CatalogSaveResponseCatalogMarketingToUrlSearchParams,
+    toUrlSearchParamsString:
+      CatalogSaveResponseCatalogMarketingToUrlSearchParamsString,
+  };
+export interface CatalogSaveResponseCatalogMarketingDiscountsElement {
+  id: string;
+  code: string;
+  percentOff: number;
+  active: boolean;
+}
+export function CatalogSaveResponseCatalogMarketingDiscountsElementNew(): CatalogSaveResponseCatalogMarketingDiscountsElement {
+  return {
+    id: "",
+    code: "",
+    percentOff: 0,
+    active: false,
+  };
+}
+export function CatalogSaveResponseCatalogMarketingDiscountsElementFromJson(
+  input: Record<string, unknown>,
+): CatalogSaveResponseCatalogMarketingDiscountsElement {
+  let _id: string;
+  _id = parseString(input.id);
+  let _code: string;
+  _code = parseString(input.code);
+  let _percentOff: number;
+  _percentOff = parseNumberInt(input.percentOff, INT32_MIN, INT32_MAX);
+  let _active: boolean;
+  _active = parseBoolean(input.active);
+  return {
+    id: _id,
+    code: _code,
+    percentOff: _percentOff,
+    active: _active,
+  };
+}
+export function CatalogSaveResponseCatalogMarketingDiscountsElementFromJsonString(
+  input: string,
+): CatalogSaveResponseCatalogMarketingDiscountsElement {
+  return CatalogSaveResponseCatalogMarketingDiscountsElementFromJson(
+    JSON.parse(input),
+  );
+}
+export function CatalogSaveResponseCatalogMarketingDiscountsElementToJsonString(
+  input: CatalogSaveResponseCatalogMarketingDiscountsElement,
+): string {
+  let json = "{";
+  json += '"id":';
+  json += serializeString(input.id);
+  json += ',"code":';
+  json += serializeString(input.code);
+  json += ',"percentOff":';
+  json += `${input.percentOff}`;
+  json += ',"active":';
+  json += `${input.active}`;
+  json += "}";
+  return json;
+}
+export function CatalogSaveResponseCatalogMarketingDiscountsElementToUrlSearchParams(
+  input: CatalogSaveResponseCatalogMarketingDiscountsElement,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("id", input.id);
+  params.set("code", input.code);
+  params.set("percentOff", `${input.percentOff}`);
+  params.set("active", `${input.active}`);
+  return params;
+}
+export function CatalogSaveResponseCatalogMarketingDiscountsElementToUrlSearchParamsString(
+  input: CatalogSaveResponseCatalogMarketingDiscountsElement,
+): string {
+  return CatalogSaveResponseCatalogMarketingDiscountsElementToUrlSearchParams(
+    input,
+  ).toString();
+}
+export const $$CatalogSaveResponseCatalogMarketingDiscountsElement: ArriPlatformClientValidator<CatalogSaveResponseCatalogMarketingDiscountsElement> =
+  {
+    new: CatalogSaveResponseCatalogMarketingDiscountsElementNew,
+
+    fromJson: CatalogSaveResponseCatalogMarketingDiscountsElementFromJson,
+    fromJsonString:
+      CatalogSaveResponseCatalogMarketingDiscountsElementFromJsonString,
+    toJsonString:
+      CatalogSaveResponseCatalogMarketingDiscountsElementToJsonString,
+    toUrlSearchParams:
+      CatalogSaveResponseCatalogMarketingDiscountsElementToUrlSearchParams,
+    toUrlSearchParamsString:
+      CatalogSaveResponseCatalogMarketingDiscountsElementToUrlSearchParamsString,
+  };
+
+export interface CatalogSaveResponseCatalogSettings {
+  currency: string;
+  taxRate: number;
+  freeShippingThreshold: number;
+}
+export function CatalogSaveResponseCatalogSettingsNew(): CatalogSaveResponseCatalogSettings {
+  return {
+    currency: "",
+    taxRate: 0,
+    freeShippingThreshold: 0,
+  };
+}
+export function CatalogSaveResponseCatalogSettingsFromJson(
+  input: Record<string, unknown>,
+): CatalogSaveResponseCatalogSettings {
+  let _currency: string;
+  _currency = parseString(input.currency);
+  let _taxRate: number;
+  _taxRate = parseNumberFloat(input.taxRate);
+  let _freeShippingThreshold: number;
+  _freeShippingThreshold = parseNumberFloat(input.freeShippingThreshold);
+  return {
+    currency: _currency,
+    taxRate: _taxRate,
+    freeShippingThreshold: _freeShippingThreshold,
+  };
+}
+export function CatalogSaveResponseCatalogSettingsFromJsonString(
+  input: string,
+): CatalogSaveResponseCatalogSettings {
+  return CatalogSaveResponseCatalogSettingsFromJson(JSON.parse(input));
+}
+export function CatalogSaveResponseCatalogSettingsToJsonString(
+  input: CatalogSaveResponseCatalogSettings,
+): string {
+  let json = "{";
+  json += '"currency":';
+  json += serializeString(input.currency);
+  json += ',"taxRate":';
+  json += `${input.taxRate}`;
+  json += ',"freeShippingThreshold":';
+  json += `${input.freeShippingThreshold}`;
+  json += "}";
+  return json;
+}
+export function CatalogSaveResponseCatalogSettingsToUrlSearchParams(
+  input: CatalogSaveResponseCatalogSettings,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("currency", input.currency);
+  params.set("taxRate", `${input.taxRate}`);
+  params.set("freeShippingThreshold", `${input.freeShippingThreshold}`);
+  return params;
+}
+export function CatalogSaveResponseCatalogSettingsToUrlSearchParamsString(
+  input: CatalogSaveResponseCatalogSettings,
+): string {
+  return CatalogSaveResponseCatalogSettingsToUrlSearchParams(input).toString();
+}
+export const $$CatalogSaveResponseCatalogSettings: ArriPlatformClientValidator<CatalogSaveResponseCatalogSettings> =
+  {
+    new: CatalogSaveResponseCatalogSettingsNew,
+
+    fromJson: CatalogSaveResponseCatalogSettingsFromJson,
+    fromJsonString: CatalogSaveResponseCatalogSettingsFromJsonString,
+    toJsonString: CatalogSaveResponseCatalogSettingsToJsonString,
+    toUrlSearchParams: CatalogSaveResponseCatalogSettingsToUrlSearchParams,
+    toUrlSearchParamsString:
+      CatalogSaveResponseCatalogSettingsToUrlSearchParamsString,
+  };
 
 export interface HelloworldParams {
   name?: string;
@@ -1737,6 +7057,2031 @@ export const $$PagesSnapshotResponse: ArriPlatformClientValidator<PagesSnapshotR
     toUrlSearchParamsString: PagesSnapshotResponseToUrlSearchParamsString,
   };
 
+export interface RedirectsDeleteParams {
+  storeSlug: string;
+  id: string;
+}
+export function RedirectsDeleteParamsNew(): RedirectsDeleteParams {
+  return {
+    storeSlug: "",
+    id: "",
+  };
+}
+export function RedirectsDeleteParamsFromJson(
+  input: Record<string, unknown>,
+): RedirectsDeleteParams {
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _id: string;
+  _id = parseString(input.id);
+  return {
+    storeSlug: _storeSlug,
+    id: _id,
+  };
+}
+export function RedirectsDeleteParamsFromJsonString(
+  input: string,
+): RedirectsDeleteParams {
+  return RedirectsDeleteParamsFromJson(JSON.parse(input));
+}
+export function RedirectsDeleteParamsToJsonString(
+  input: RedirectsDeleteParams,
+): string {
+  let json = "{";
+  json += '"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += ',"id":';
+  json += serializeString(input.id);
+  json += "}";
+  return json;
+}
+export function RedirectsDeleteParamsToUrlSearchParams(
+  input: RedirectsDeleteParams,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("storeSlug", input.storeSlug);
+  params.set("id", input.id);
+  return params;
+}
+export function RedirectsDeleteParamsToUrlSearchParamsString(
+  input: RedirectsDeleteParams,
+): string {
+  return RedirectsDeleteParamsToUrlSearchParams(input).toString();
+}
+export const $$RedirectsDeleteParams: ArriPlatformClientValidator<RedirectsDeleteParams> =
+  {
+    new: RedirectsDeleteParamsNew,
+
+    fromJson: RedirectsDeleteParamsFromJson,
+    fromJsonString: RedirectsDeleteParamsFromJsonString,
+    toJsonString: RedirectsDeleteParamsToJsonString,
+    toUrlSearchParams: RedirectsDeleteParamsToUrlSearchParams,
+    toUrlSearchParamsString: RedirectsDeleteParamsToUrlSearchParamsString,
+  };
+
+export interface RedirectsDeleteResponse {
+  deleted: boolean;
+}
+export function RedirectsDeleteResponseNew(): RedirectsDeleteResponse {
+  return {
+    deleted: false,
+  };
+}
+export function RedirectsDeleteResponseFromJson(
+  input: Record<string, unknown>,
+): RedirectsDeleteResponse {
+  let _deleted: boolean;
+  _deleted = parseBoolean(input.deleted);
+  return {
+    deleted: _deleted,
+  };
+}
+export function RedirectsDeleteResponseFromJsonString(
+  input: string,
+): RedirectsDeleteResponse {
+  return RedirectsDeleteResponseFromJson(JSON.parse(input));
+}
+export function RedirectsDeleteResponseToJsonString(
+  input: RedirectsDeleteResponse,
+): string {
+  let json = "{";
+  json += '"deleted":';
+  json += `${input.deleted}`;
+  json += "}";
+  return json;
+}
+export function RedirectsDeleteResponseToUrlSearchParams(
+  input: RedirectsDeleteResponse,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("deleted", `${input.deleted}`);
+  return params;
+}
+export function RedirectsDeleteResponseToUrlSearchParamsString(
+  input: RedirectsDeleteResponse,
+): string {
+  return RedirectsDeleteResponseToUrlSearchParams(input).toString();
+}
+export const $$RedirectsDeleteResponse: ArriPlatformClientValidator<RedirectsDeleteResponse> =
+  {
+    new: RedirectsDeleteResponseNew,
+
+    fromJson: RedirectsDeleteResponseFromJson,
+    fromJsonString: RedirectsDeleteResponseFromJsonString,
+    toJsonString: RedirectsDeleteResponseToJsonString,
+    toUrlSearchParams: RedirectsDeleteResponseToUrlSearchParams,
+    toUrlSearchParamsString: RedirectsDeleteResponseToUrlSearchParamsString,
+  };
+
+export interface RedirectsListParams {
+  storeSlug: string;
+}
+export function RedirectsListParamsNew(): RedirectsListParams {
+  return {
+    storeSlug: "",
+  };
+}
+export function RedirectsListParamsFromJson(
+  input: Record<string, unknown>,
+): RedirectsListParams {
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  return {
+    storeSlug: _storeSlug,
+  };
+}
+export function RedirectsListParamsFromJsonString(
+  input: string,
+): RedirectsListParams {
+  return RedirectsListParamsFromJson(JSON.parse(input));
+}
+export function RedirectsListParamsToJsonString(
+  input: RedirectsListParams,
+): string {
+  let json = "{";
+  json += '"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += "}";
+  return json;
+}
+export function RedirectsListParamsToUrlSearchParams(
+  input: RedirectsListParams,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("storeSlug", input.storeSlug);
+  return params;
+}
+export function RedirectsListParamsToUrlSearchParamsString(
+  input: RedirectsListParams,
+): string {
+  return RedirectsListParamsToUrlSearchParams(input).toString();
+}
+export const $$RedirectsListParams: ArriPlatformClientValidator<RedirectsListParams> =
+  {
+    new: RedirectsListParamsNew,
+
+    fromJson: RedirectsListParamsFromJson,
+    fromJsonString: RedirectsListParamsFromJsonString,
+    toJsonString: RedirectsListParamsToJsonString,
+    toUrlSearchParams: RedirectsListParamsToUrlSearchParams,
+    toUrlSearchParamsString: RedirectsListParamsToUrlSearchParamsString,
+  };
+
+export interface RedirectsListResponse {
+  redirects: RedirectsListResponseRedirectsElement[];
+}
+export function RedirectsListResponseNew(): RedirectsListResponse {
+  return {
+    redirects: [],
+  };
+}
+export function RedirectsListResponseFromJson(
+  input: Record<string, unknown>,
+): RedirectsListResponse {
+  let _redirects: RedirectsListResponseRedirectsElement[];
+  if (Array.isArray(input.redirects)) {
+    _redirects = [];
+    for (const _redirectsEl of input.redirects) {
+      let _redirectsElValue: RedirectsListResponseRedirectsElement;
+      if (isObject(_redirectsEl)) {
+        _redirectsElValue =
+          RedirectsListResponseRedirectsElementFromJson(_redirectsEl);
+      } else {
+        _redirectsElValue = RedirectsListResponseRedirectsElementNew();
+      }
+      _redirects.push(_redirectsElValue);
+    }
+  } else {
+    _redirects = [];
+  }
+  return {
+    redirects: _redirects,
+  };
+}
+export function RedirectsListResponseFromJsonString(
+  input: string,
+): RedirectsListResponse {
+  return RedirectsListResponseFromJson(JSON.parse(input));
+}
+export function RedirectsListResponseToJsonString(
+  input: RedirectsListResponse,
+): string {
+  let json = "{";
+  json += '"redirects":';
+  json += "[";
+  for (let i = 0; i < input.redirects.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputRedirectsEl = input.redirects[i]!;
+    json +=
+      RedirectsListResponseRedirectsElementToJsonString(_inputRedirectsEl);
+  }
+  json += "]";
+  json += "}";
+  return json;
+}
+export function RedirectsListResponseToUrlSearchParams(
+  input: RedirectsListResponse,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /RedirectsListResponse/redirects.",
+  );
+  return params;
+}
+export function RedirectsListResponseToUrlSearchParamsString(
+  input: RedirectsListResponse,
+): string {
+  return RedirectsListResponseToUrlSearchParams(input).toString();
+}
+export const $$RedirectsListResponse: ArriPlatformClientValidator<RedirectsListResponse> =
+  {
+    new: RedirectsListResponseNew,
+
+    fromJson: RedirectsListResponseFromJson,
+    fromJsonString: RedirectsListResponseFromJsonString,
+    toJsonString: RedirectsListResponseToJsonString,
+    toUrlSearchParams: RedirectsListResponseToUrlSearchParams,
+    toUrlSearchParamsString: RedirectsListResponseToUrlSearchParamsString,
+  };
+export interface RedirectsListResponseRedirectsElement {
+  id: string;
+  storeSlug: string;
+  fromPath: string;
+  toPath: string;
+  statusCode: number;
+  createdAt: string;
+  updatedAt: string;
+}
+export function RedirectsListResponseRedirectsElementNew(): RedirectsListResponseRedirectsElement {
+  return {
+    id: "",
+    storeSlug: "",
+    fromPath: "",
+    toPath: "",
+    statusCode: 0,
+    createdAt: "",
+    updatedAt: "",
+  };
+}
+export function RedirectsListResponseRedirectsElementFromJson(
+  input: Record<string, unknown>,
+): RedirectsListResponseRedirectsElement {
+  let _id: string;
+  _id = parseString(input.id);
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _fromPath: string;
+  _fromPath = parseString(input.fromPath);
+  let _toPath: string;
+  _toPath = parseString(input.toPath);
+  let _statusCode: number;
+  _statusCode = parseNumberInt(input.statusCode, INT32_MIN, INT32_MAX);
+  let _createdAt: string;
+  _createdAt = parseString(input.createdAt);
+  let _updatedAt: string;
+  _updatedAt = parseString(input.updatedAt);
+  return {
+    id: _id,
+    storeSlug: _storeSlug,
+    fromPath: _fromPath,
+    toPath: _toPath,
+    statusCode: _statusCode,
+    createdAt: _createdAt,
+    updatedAt: _updatedAt,
+  };
+}
+export function RedirectsListResponseRedirectsElementFromJsonString(
+  input: string,
+): RedirectsListResponseRedirectsElement {
+  return RedirectsListResponseRedirectsElementFromJson(JSON.parse(input));
+}
+export function RedirectsListResponseRedirectsElementToJsonString(
+  input: RedirectsListResponseRedirectsElement,
+): string {
+  let json = "{";
+  json += '"id":';
+  json += serializeString(input.id);
+  json += ',"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += ',"fromPath":';
+  json += serializeString(input.fromPath);
+  json += ',"toPath":';
+  json += serializeString(input.toPath);
+  json += ',"statusCode":';
+  json += `${input.statusCode}`;
+  json += ',"createdAt":';
+  json += serializeString(input.createdAt);
+  json += ',"updatedAt":';
+  json += serializeString(input.updatedAt);
+  json += "}";
+  return json;
+}
+export function RedirectsListResponseRedirectsElementToUrlSearchParams(
+  input: RedirectsListResponseRedirectsElement,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("id", input.id);
+  params.set("storeSlug", input.storeSlug);
+  params.set("fromPath", input.fromPath);
+  params.set("toPath", input.toPath);
+  params.set("statusCode", `${input.statusCode}`);
+  params.set("createdAt", input.createdAt);
+  params.set("updatedAt", input.updatedAt);
+  return params;
+}
+export function RedirectsListResponseRedirectsElementToUrlSearchParamsString(
+  input: RedirectsListResponseRedirectsElement,
+): string {
+  return RedirectsListResponseRedirectsElementToUrlSearchParams(
+    input,
+  ).toString();
+}
+export const $$RedirectsListResponseRedirectsElement: ArriPlatformClientValidator<RedirectsListResponseRedirectsElement> =
+  {
+    new: RedirectsListResponseRedirectsElementNew,
+
+    fromJson: RedirectsListResponseRedirectsElementFromJson,
+    fromJsonString: RedirectsListResponseRedirectsElementFromJsonString,
+    toJsonString: RedirectsListResponseRedirectsElementToJsonString,
+    toUrlSearchParams: RedirectsListResponseRedirectsElementToUrlSearchParams,
+    toUrlSearchParamsString:
+      RedirectsListResponseRedirectsElementToUrlSearchParamsString,
+  };
+
+export interface RedirectsSaveParams {
+  storeSlug: string;
+  fromPath: string;
+  toPath: string;
+  statusCode: number;
+  id?: string;
+}
+export function RedirectsSaveParamsNew(): RedirectsSaveParams {
+  return {
+    storeSlug: "",
+    fromPath: "",
+    toPath: "",
+    statusCode: 0,
+  };
+}
+export function RedirectsSaveParamsFromJson(
+  input: Record<string, unknown>,
+): RedirectsSaveParams {
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _fromPath: string;
+  _fromPath = parseString(input.fromPath);
+  let _toPath: string;
+  _toPath = parseString(input.toPath);
+  let _statusCode: number;
+  _statusCode = parseNumberInt(input.statusCode, INT32_MIN, INT32_MAX);
+  let _id: string | undefined;
+  if (typeof input.id !== "undefined") {
+    _id = parseString(input.id);
+  }
+  return {
+    storeSlug: _storeSlug,
+    fromPath: _fromPath,
+    toPath: _toPath,
+    statusCode: _statusCode,
+    id: _id,
+  };
+}
+export function RedirectsSaveParamsFromJsonString(
+  input: string,
+): RedirectsSaveParams {
+  return RedirectsSaveParamsFromJson(JSON.parse(input));
+}
+export function RedirectsSaveParamsToJsonString(
+  input: RedirectsSaveParams,
+): string {
+  let json = "{";
+  json += '"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += ',"fromPath":';
+  json += serializeString(input.fromPath);
+  json += ',"toPath":';
+  json += serializeString(input.toPath);
+  json += ',"statusCode":';
+  json += `${input.statusCode}`;
+  if (typeof input.id !== "undefined") {
+    json += `,"id":`;
+    json += serializeString(input.id);
+  }
+  json += "}";
+  return json;
+}
+export function RedirectsSaveParamsToUrlSearchParams(
+  input: RedirectsSaveParams,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("storeSlug", input.storeSlug);
+  params.set("fromPath", input.fromPath);
+  params.set("toPath", input.toPath);
+  params.set("statusCode", `${input.statusCode}`);
+  if (typeof input.id !== "undefined") {
+    params.set("id", input.id);
+  }
+  return params;
+}
+export function RedirectsSaveParamsToUrlSearchParamsString(
+  input: RedirectsSaveParams,
+): string {
+  return RedirectsSaveParamsToUrlSearchParams(input).toString();
+}
+export const $$RedirectsSaveParams: ArriPlatformClientValidator<RedirectsSaveParams> =
+  {
+    new: RedirectsSaveParamsNew,
+
+    fromJson: RedirectsSaveParamsFromJson,
+    fromJsonString: RedirectsSaveParamsFromJsonString,
+    toJsonString: RedirectsSaveParamsToJsonString,
+    toUrlSearchParams: RedirectsSaveParamsToUrlSearchParams,
+    toUrlSearchParamsString: RedirectsSaveParamsToUrlSearchParamsString,
+  };
+
+export interface RedirectsSaveResponse {
+  ok: boolean;
+  redirect: RedirectsSaveResponseRedirect | null;
+  error?: string;
+}
+export function RedirectsSaveResponseNew(): RedirectsSaveResponse {
+  return {
+    ok: false,
+    redirect: null,
+  };
+}
+export function RedirectsSaveResponseFromJson(
+  input: Record<string, unknown>,
+): RedirectsSaveResponse {
+  let _ok: boolean;
+  _ok = parseBoolean(input.ok);
+  let _redirect: RedirectsSaveResponseRedirect | null;
+  if (isObject(input.redirect)) {
+    _redirect = RedirectsSaveResponseRedirectFromJson(input.redirect);
+  } else {
+    _redirect = null;
+  }
+  let _error: string | undefined;
+  if (typeof input.error !== "undefined") {
+    _error = parseString(input.error);
+  }
+  return {
+    ok: _ok,
+    redirect: _redirect,
+    error: _error,
+  };
+}
+export function RedirectsSaveResponseFromJsonString(
+  input: string,
+): RedirectsSaveResponse {
+  return RedirectsSaveResponseFromJson(JSON.parse(input));
+}
+export function RedirectsSaveResponseToJsonString(
+  input: RedirectsSaveResponse,
+): string {
+  let json = "{";
+  json += '"ok":';
+  json += `${input.ok}`;
+  json += ',"redirect":';
+  if (input.redirect !== null) {
+    json += RedirectsSaveResponseRedirectToJsonString(input.redirect);
+  } else {
+    json += "null";
+  }
+  if (typeof input.error !== "undefined") {
+    json += `,"error":`;
+    json += serializeString(input.error);
+  }
+  json += "}";
+  return json;
+}
+export function RedirectsSaveResponseToUrlSearchParams(
+  input: RedirectsSaveResponse,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("ok", `${input.ok}`);
+  console.warn(
+    "[WARNING] Cannot serialize nested objects to query string. Skipping property at /RedirectsSaveResponse/redirect.",
+  );
+  if (typeof input.error !== "undefined") {
+    params.set("error", input.error);
+  }
+  return params;
+}
+export function RedirectsSaveResponseToUrlSearchParamsString(
+  input: RedirectsSaveResponse,
+): string {
+  return RedirectsSaveResponseToUrlSearchParams(input).toString();
+}
+export const $$RedirectsSaveResponse: ArriPlatformClientValidator<RedirectsSaveResponse> =
+  {
+    new: RedirectsSaveResponseNew,
+
+    fromJson: RedirectsSaveResponseFromJson,
+    fromJsonString: RedirectsSaveResponseFromJsonString,
+    toJsonString: RedirectsSaveResponseToJsonString,
+    toUrlSearchParams: RedirectsSaveResponseToUrlSearchParams,
+    toUrlSearchParamsString: RedirectsSaveResponseToUrlSearchParamsString,
+  };
+export interface RedirectsSaveResponseRedirect {
+  id: string;
+  storeSlug: string;
+  fromPath: string;
+  toPath: string;
+  statusCode: number;
+  createdAt: string;
+  updatedAt: string;
+}
+export function RedirectsSaveResponseRedirectNew(): RedirectsSaveResponseRedirect {
+  return {
+    id: "",
+    storeSlug: "",
+    fromPath: "",
+    toPath: "",
+    statusCode: 0,
+    createdAt: "",
+    updatedAt: "",
+  };
+}
+export function RedirectsSaveResponseRedirectFromJson(
+  input: Record<string, unknown>,
+): RedirectsSaveResponseRedirect {
+  let _id: string;
+  _id = parseString(input.id);
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _fromPath: string;
+  _fromPath = parseString(input.fromPath);
+  let _toPath: string;
+  _toPath = parseString(input.toPath);
+  let _statusCode: number;
+  _statusCode = parseNumberInt(input.statusCode, INT32_MIN, INT32_MAX);
+  let _createdAt: string;
+  _createdAt = parseString(input.createdAt);
+  let _updatedAt: string;
+  _updatedAt = parseString(input.updatedAt);
+  return {
+    id: _id,
+    storeSlug: _storeSlug,
+    fromPath: _fromPath,
+    toPath: _toPath,
+    statusCode: _statusCode,
+    createdAt: _createdAt,
+    updatedAt: _updatedAt,
+  };
+}
+export function RedirectsSaveResponseRedirectFromJsonString(
+  input: string,
+): RedirectsSaveResponseRedirect {
+  return RedirectsSaveResponseRedirectFromJson(JSON.parse(input));
+}
+export function RedirectsSaveResponseRedirectToJsonString(
+  input: RedirectsSaveResponseRedirect,
+): string {
+  let json = "{";
+  json += '"id":';
+  json += serializeString(input.id);
+  json += ',"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += ',"fromPath":';
+  json += serializeString(input.fromPath);
+  json += ',"toPath":';
+  json += serializeString(input.toPath);
+  json += ',"statusCode":';
+  json += `${input.statusCode}`;
+  json += ',"createdAt":';
+  json += serializeString(input.createdAt);
+  json += ',"updatedAt":';
+  json += serializeString(input.updatedAt);
+  json += "}";
+  return json;
+}
+export function RedirectsSaveResponseRedirectToUrlSearchParams(
+  input: RedirectsSaveResponseRedirect,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("id", input.id);
+  params.set("storeSlug", input.storeSlug);
+  params.set("fromPath", input.fromPath);
+  params.set("toPath", input.toPath);
+  params.set("statusCode", `${input.statusCode}`);
+  params.set("createdAt", input.createdAt);
+  params.set("updatedAt", input.updatedAt);
+  return params;
+}
+export function RedirectsSaveResponseRedirectToUrlSearchParamsString(
+  input: RedirectsSaveResponseRedirect,
+): string {
+  return RedirectsSaveResponseRedirectToUrlSearchParams(input).toString();
+}
+export const $$RedirectsSaveResponseRedirect: ArriPlatformClientValidator<RedirectsSaveResponseRedirect> =
+  {
+    new: RedirectsSaveResponseRedirectNew,
+
+    fromJson: RedirectsSaveResponseRedirectFromJson,
+    fromJsonString: RedirectsSaveResponseRedirectFromJsonString,
+    toJsonString: RedirectsSaveResponseRedirectToJsonString,
+    toUrlSearchParams: RedirectsSaveResponseRedirectToUrlSearchParams,
+    toUrlSearchParamsString:
+      RedirectsSaveResponseRedirectToUrlSearchParamsString,
+  };
+
+export interface SeoGetParams {
+  storeSlug: string;
+}
+export function SeoGetParamsNew(): SeoGetParams {
+  return {
+    storeSlug: "",
+  };
+}
+export function SeoGetParamsFromJson(
+  input: Record<string, unknown>,
+): SeoGetParams {
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  return {
+    storeSlug: _storeSlug,
+  };
+}
+export function SeoGetParamsFromJsonString(input: string): SeoGetParams {
+  return SeoGetParamsFromJson(JSON.parse(input));
+}
+export function SeoGetParamsToJsonString(input: SeoGetParams): string {
+  let json = "{";
+  json += '"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += "}";
+  return json;
+}
+export function SeoGetParamsToUrlSearchParams(
+  input: SeoGetParams,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("storeSlug", input.storeSlug);
+  return params;
+}
+export function SeoGetParamsToUrlSearchParamsString(
+  input: SeoGetParams,
+): string {
+  return SeoGetParamsToUrlSearchParams(input).toString();
+}
+export const $$SeoGetParams: ArriPlatformClientValidator<SeoGetParams> = {
+  new: SeoGetParamsNew,
+
+  fromJson: SeoGetParamsFromJson,
+  fromJsonString: SeoGetParamsFromJsonString,
+  toJsonString: SeoGetParamsToJsonString,
+  toUrlSearchParams: SeoGetParamsToUrlSearchParams,
+  toUrlSearchParamsString: SeoGetParamsToUrlSearchParamsString,
+};
+
+export interface SeoGetResponse {
+  global: SeoGetResponseGlobal;
+  pages: SeoGetResponsePagesElement[];
+}
+export function SeoGetResponseNew(): SeoGetResponse {
+  return {
+    global: SeoGetResponseGlobalNew(),
+    pages: [],
+  };
+}
+export function SeoGetResponseFromJson(
+  input: Record<string, unknown>,
+): SeoGetResponse {
+  let _global: SeoGetResponseGlobal;
+  if (isObject(input.global)) {
+    _global = SeoGetResponseGlobalFromJson(input.global);
+  } else {
+    _global = SeoGetResponseGlobalNew();
+  }
+  let _pages: SeoGetResponsePagesElement[];
+  if (Array.isArray(input.pages)) {
+    _pages = [];
+    for (const _pagesEl of input.pages) {
+      let _pagesElValue: SeoGetResponsePagesElement;
+      if (isObject(_pagesEl)) {
+        _pagesElValue = SeoGetResponsePagesElementFromJson(_pagesEl);
+      } else {
+        _pagesElValue = SeoGetResponsePagesElementNew();
+      }
+      _pages.push(_pagesElValue);
+    }
+  } else {
+    _pages = [];
+  }
+  return {
+    global: _global,
+    pages: _pages,
+  };
+}
+export function SeoGetResponseFromJsonString(input: string): SeoGetResponse {
+  return SeoGetResponseFromJson(JSON.parse(input));
+}
+export function SeoGetResponseToJsonString(input: SeoGetResponse): string {
+  let json = "{";
+  json += '"global":';
+  json += SeoGetResponseGlobalToJsonString(input.global);
+  json += ',"pages":';
+  json += "[";
+  for (let i = 0; i < input.pages.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputPagesEl = input.pages[i]!;
+    json += SeoGetResponsePagesElementToJsonString(_inputPagesEl);
+  }
+  json += "]";
+  json += "}";
+  return json;
+}
+export function SeoGetResponseToUrlSearchParams(
+  input: SeoGetResponse,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  console.warn(
+    "[WARNING] Cannot serialize nested objects to query string. Skipping property at /SeoGetResponse/global.",
+  );
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /SeoGetResponse/pages.",
+  );
+  return params;
+}
+export function SeoGetResponseToUrlSearchParamsString(
+  input: SeoGetResponse,
+): string {
+  return SeoGetResponseToUrlSearchParams(input).toString();
+}
+export const $$SeoGetResponse: ArriPlatformClientValidator<SeoGetResponse> = {
+  new: SeoGetResponseNew,
+
+  fromJson: SeoGetResponseFromJson,
+  fromJsonString: SeoGetResponseFromJsonString,
+  toJsonString: SeoGetResponseToJsonString,
+  toUrlSearchParams: SeoGetResponseToUrlSearchParams,
+  toUrlSearchParamsString: SeoGetResponseToUrlSearchParamsString,
+};
+export interface SeoGetResponseGlobal {
+  storeSlug: string;
+  siteName: string;
+  titleTemplate: string;
+  defaultDescription: string;
+  defaultOgImage: string;
+  twitterHandle: string;
+  organizationName: string;
+  organizationLogo: string;
+  organizationEmail: string;
+  organizationPhone: string;
+  sameAs: string[];
+  googleSiteVerification: string;
+  ga4MeasurementId: string;
+  customDomain: string;
+  llmsIntroText: string;
+  aiCrawlers: SeoGetResponseGlobalAiCrawlers;
+  updatedAt: string;
+}
+export function SeoGetResponseGlobalNew(): SeoGetResponseGlobal {
+  return {
+    storeSlug: "",
+    siteName: "",
+    titleTemplate: "",
+    defaultDescription: "",
+    defaultOgImage: "",
+    twitterHandle: "",
+    organizationName: "",
+    organizationLogo: "",
+    organizationEmail: "",
+    organizationPhone: "",
+    sameAs: [],
+    googleSiteVerification: "",
+    ga4MeasurementId: "",
+    customDomain: "",
+    llmsIntroText: "",
+    aiCrawlers: SeoGetResponseGlobalAiCrawlersNew(),
+    updatedAt: "",
+  };
+}
+export function SeoGetResponseGlobalFromJson(
+  input: Record<string, unknown>,
+): SeoGetResponseGlobal {
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _siteName: string;
+  _siteName = parseString(input.siteName);
+  let _titleTemplate: string;
+  _titleTemplate = parseString(input.titleTemplate);
+  let _defaultDescription: string;
+  _defaultDescription = parseString(input.defaultDescription);
+  let _defaultOgImage: string;
+  _defaultOgImage = parseString(input.defaultOgImage);
+  let _twitterHandle: string;
+  _twitterHandle = parseString(input.twitterHandle);
+  let _organizationName: string;
+  _organizationName = parseString(input.organizationName);
+  let _organizationLogo: string;
+  _organizationLogo = parseString(input.organizationLogo);
+  let _organizationEmail: string;
+  _organizationEmail = parseString(input.organizationEmail);
+  let _organizationPhone: string;
+  _organizationPhone = parseString(input.organizationPhone);
+  let _sameAs: string[];
+  if (Array.isArray(input.sameAs)) {
+    _sameAs = [];
+    for (const _sameAsEl of input.sameAs) {
+      let _sameAsElValue: string;
+      _sameAsElValue = parseString(_sameAsEl);
+      _sameAs.push(_sameAsElValue);
+    }
+  } else {
+    _sameAs = [];
+  }
+  let _googleSiteVerification: string;
+  _googleSiteVerification = parseString(input.googleSiteVerification);
+  let _ga4MeasurementId: string;
+  _ga4MeasurementId = parseString(input.ga4MeasurementId);
+  let _customDomain: string;
+  _customDomain = parseString(input.customDomain);
+  let _llmsIntroText: string;
+  _llmsIntroText = parseString(input.llmsIntroText);
+  let _aiCrawlers: SeoGetResponseGlobalAiCrawlers;
+  if (isObject(input.aiCrawlers)) {
+    _aiCrawlers = SeoGetResponseGlobalAiCrawlersFromJson(input.aiCrawlers);
+  } else {
+    _aiCrawlers = SeoGetResponseGlobalAiCrawlersNew();
+  }
+  let _updatedAt: string;
+  _updatedAt = parseString(input.updatedAt);
+  return {
+    storeSlug: _storeSlug,
+    siteName: _siteName,
+    titleTemplate: _titleTemplate,
+    defaultDescription: _defaultDescription,
+    defaultOgImage: _defaultOgImage,
+    twitterHandle: _twitterHandle,
+    organizationName: _organizationName,
+    organizationLogo: _organizationLogo,
+    organizationEmail: _organizationEmail,
+    organizationPhone: _organizationPhone,
+    sameAs: _sameAs,
+    googleSiteVerification: _googleSiteVerification,
+    ga4MeasurementId: _ga4MeasurementId,
+    customDomain: _customDomain,
+    llmsIntroText: _llmsIntroText,
+    aiCrawlers: _aiCrawlers,
+    updatedAt: _updatedAt,
+  };
+}
+export function SeoGetResponseGlobalFromJsonString(
+  input: string,
+): SeoGetResponseGlobal {
+  return SeoGetResponseGlobalFromJson(JSON.parse(input));
+}
+export function SeoGetResponseGlobalToJsonString(
+  input: SeoGetResponseGlobal,
+): string {
+  let json = "{";
+  json += '"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += ',"siteName":';
+  json += serializeString(input.siteName);
+  json += ',"titleTemplate":';
+  json += serializeString(input.titleTemplate);
+  json += ',"defaultDescription":';
+  json += serializeString(input.defaultDescription);
+  json += ',"defaultOgImage":';
+  json += serializeString(input.defaultOgImage);
+  json += ',"twitterHandle":';
+  json += serializeString(input.twitterHandle);
+  json += ',"organizationName":';
+  json += serializeString(input.organizationName);
+  json += ',"organizationLogo":';
+  json += serializeString(input.organizationLogo);
+  json += ',"organizationEmail":';
+  json += serializeString(input.organizationEmail);
+  json += ',"organizationPhone":';
+  json += serializeString(input.organizationPhone);
+  json += ',"sameAs":';
+  json += "[";
+  for (let i = 0; i < input.sameAs.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputSameAsEl = input.sameAs[i]!;
+    json += serializeString(_inputSameAsEl);
+  }
+  json += "]";
+  json += ',"googleSiteVerification":';
+  json += serializeString(input.googleSiteVerification);
+  json += ',"ga4MeasurementId":';
+  json += serializeString(input.ga4MeasurementId);
+  json += ',"customDomain":';
+  json += serializeString(input.customDomain);
+  json += ',"llmsIntroText":';
+  json += serializeString(input.llmsIntroText);
+  json += ',"aiCrawlers":';
+  json += SeoGetResponseGlobalAiCrawlersToJsonString(input.aiCrawlers);
+  json += ',"updatedAt":';
+  json += serializeString(input.updatedAt);
+  json += "}";
+  return json;
+}
+export function SeoGetResponseGlobalToUrlSearchParams(
+  input: SeoGetResponseGlobal,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("storeSlug", input.storeSlug);
+  params.set("siteName", input.siteName);
+  params.set("titleTemplate", input.titleTemplate);
+  params.set("defaultDescription", input.defaultDescription);
+  params.set("defaultOgImage", input.defaultOgImage);
+  params.set("twitterHandle", input.twitterHandle);
+  params.set("organizationName", input.organizationName);
+  params.set("organizationLogo", input.organizationLogo);
+  params.set("organizationEmail", input.organizationEmail);
+  params.set("organizationPhone", input.organizationPhone);
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /SeoGetResponseGlobal/sameAs.",
+  );
+  params.set("googleSiteVerification", input.googleSiteVerification);
+  params.set("ga4MeasurementId", input.ga4MeasurementId);
+  params.set("customDomain", input.customDomain);
+  params.set("llmsIntroText", input.llmsIntroText);
+  console.warn(
+    "[WARNING] Cannot serialize nested objects to query string. Skipping property at /SeoGetResponseGlobal/aiCrawlers.",
+  );
+  params.set("updatedAt", input.updatedAt);
+  return params;
+}
+export function SeoGetResponseGlobalToUrlSearchParamsString(
+  input: SeoGetResponseGlobal,
+): string {
+  return SeoGetResponseGlobalToUrlSearchParams(input).toString();
+}
+export const $$SeoGetResponseGlobal: ArriPlatformClientValidator<SeoGetResponseGlobal> =
+  {
+    new: SeoGetResponseGlobalNew,
+
+    fromJson: SeoGetResponseGlobalFromJson,
+    fromJsonString: SeoGetResponseGlobalFromJsonString,
+    toJsonString: SeoGetResponseGlobalToJsonString,
+    toUrlSearchParams: SeoGetResponseGlobalToUrlSearchParams,
+    toUrlSearchParamsString: SeoGetResponseGlobalToUrlSearchParamsString,
+  };
+export interface SeoGetResponseGlobalAiCrawlers {
+  gptBot: boolean;
+  claudeBot: boolean;
+  perplexityBot: boolean;
+  googleExtended: boolean;
+  ccBot: boolean;
+}
+export function SeoGetResponseGlobalAiCrawlersNew(): SeoGetResponseGlobalAiCrawlers {
+  return {
+    gptBot: false,
+    claudeBot: false,
+    perplexityBot: false,
+    googleExtended: false,
+    ccBot: false,
+  };
+}
+export function SeoGetResponseGlobalAiCrawlersFromJson(
+  input: Record<string, unknown>,
+): SeoGetResponseGlobalAiCrawlers {
+  let _gptBot: boolean;
+  _gptBot = parseBoolean(input.gptBot);
+  let _claudeBot: boolean;
+  _claudeBot = parseBoolean(input.claudeBot);
+  let _perplexityBot: boolean;
+  _perplexityBot = parseBoolean(input.perplexityBot);
+  let _googleExtended: boolean;
+  _googleExtended = parseBoolean(input.googleExtended);
+  let _ccBot: boolean;
+  _ccBot = parseBoolean(input.ccBot);
+  return {
+    gptBot: _gptBot,
+    claudeBot: _claudeBot,
+    perplexityBot: _perplexityBot,
+    googleExtended: _googleExtended,
+    ccBot: _ccBot,
+  };
+}
+export function SeoGetResponseGlobalAiCrawlersFromJsonString(
+  input: string,
+): SeoGetResponseGlobalAiCrawlers {
+  return SeoGetResponseGlobalAiCrawlersFromJson(JSON.parse(input));
+}
+export function SeoGetResponseGlobalAiCrawlersToJsonString(
+  input: SeoGetResponseGlobalAiCrawlers,
+): string {
+  let json = "{";
+  json += '"gptBot":';
+  json += `${input.gptBot}`;
+  json += ',"claudeBot":';
+  json += `${input.claudeBot}`;
+  json += ',"perplexityBot":';
+  json += `${input.perplexityBot}`;
+  json += ',"googleExtended":';
+  json += `${input.googleExtended}`;
+  json += ',"ccBot":';
+  json += `${input.ccBot}`;
+  json += "}";
+  return json;
+}
+export function SeoGetResponseGlobalAiCrawlersToUrlSearchParams(
+  input: SeoGetResponseGlobalAiCrawlers,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("gptBot", `${input.gptBot}`);
+  params.set("claudeBot", `${input.claudeBot}`);
+  params.set("perplexityBot", `${input.perplexityBot}`);
+  params.set("googleExtended", `${input.googleExtended}`);
+  params.set("ccBot", `${input.ccBot}`);
+  return params;
+}
+export function SeoGetResponseGlobalAiCrawlersToUrlSearchParamsString(
+  input: SeoGetResponseGlobalAiCrawlers,
+): string {
+  return SeoGetResponseGlobalAiCrawlersToUrlSearchParams(input).toString();
+}
+export const $$SeoGetResponseGlobalAiCrawlers: ArriPlatformClientValidator<SeoGetResponseGlobalAiCrawlers> =
+  {
+    new: SeoGetResponseGlobalAiCrawlersNew,
+
+    fromJson: SeoGetResponseGlobalAiCrawlersFromJson,
+    fromJsonString: SeoGetResponseGlobalAiCrawlersFromJsonString,
+    toJsonString: SeoGetResponseGlobalAiCrawlersToJsonString,
+    toUrlSearchParams: SeoGetResponseGlobalAiCrawlersToUrlSearchParams,
+    toUrlSearchParamsString:
+      SeoGetResponseGlobalAiCrawlersToUrlSearchParamsString,
+  };
+
+export interface SeoGetResponsePagesElement {
+  id: string;
+  storeSlug: string;
+  targetType: string;
+  targetKey: string;
+  metaTitle: string;
+  metaDescription: string;
+  canonicalOverride: string;
+  noindex: boolean;
+  nofollow: boolean;
+  ogImage: string;
+  updatedAt: string;
+}
+export function SeoGetResponsePagesElementNew(): SeoGetResponsePagesElement {
+  return {
+    id: "",
+    storeSlug: "",
+    targetType: "",
+    targetKey: "",
+    metaTitle: "",
+    metaDescription: "",
+    canonicalOverride: "",
+    noindex: false,
+    nofollow: false,
+    ogImage: "",
+    updatedAt: "",
+  };
+}
+export function SeoGetResponsePagesElementFromJson(
+  input: Record<string, unknown>,
+): SeoGetResponsePagesElement {
+  let _id: string;
+  _id = parseString(input.id);
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _targetType: string;
+  _targetType = parseString(input.targetType);
+  let _targetKey: string;
+  _targetKey = parseString(input.targetKey);
+  let _metaTitle: string;
+  _metaTitle = parseString(input.metaTitle);
+  let _metaDescription: string;
+  _metaDescription = parseString(input.metaDescription);
+  let _canonicalOverride: string;
+  _canonicalOverride = parseString(input.canonicalOverride);
+  let _noindex: boolean;
+  _noindex = parseBoolean(input.noindex);
+  let _nofollow: boolean;
+  _nofollow = parseBoolean(input.nofollow);
+  let _ogImage: string;
+  _ogImage = parseString(input.ogImage);
+  let _updatedAt: string;
+  _updatedAt = parseString(input.updatedAt);
+  return {
+    id: _id,
+    storeSlug: _storeSlug,
+    targetType: _targetType,
+    targetKey: _targetKey,
+    metaTitle: _metaTitle,
+    metaDescription: _metaDescription,
+    canonicalOverride: _canonicalOverride,
+    noindex: _noindex,
+    nofollow: _nofollow,
+    ogImage: _ogImage,
+    updatedAt: _updatedAt,
+  };
+}
+export function SeoGetResponsePagesElementFromJsonString(
+  input: string,
+): SeoGetResponsePagesElement {
+  return SeoGetResponsePagesElementFromJson(JSON.parse(input));
+}
+export function SeoGetResponsePagesElementToJsonString(
+  input: SeoGetResponsePagesElement,
+): string {
+  let json = "{";
+  json += '"id":';
+  json += serializeString(input.id);
+  json += ',"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += ',"targetType":';
+  json += serializeString(input.targetType);
+  json += ',"targetKey":';
+  json += serializeString(input.targetKey);
+  json += ',"metaTitle":';
+  json += serializeString(input.metaTitle);
+  json += ',"metaDescription":';
+  json += serializeString(input.metaDescription);
+  json += ',"canonicalOverride":';
+  json += serializeString(input.canonicalOverride);
+  json += ',"noindex":';
+  json += `${input.noindex}`;
+  json += ',"nofollow":';
+  json += `${input.nofollow}`;
+  json += ',"ogImage":';
+  json += serializeString(input.ogImage);
+  json += ',"updatedAt":';
+  json += serializeString(input.updatedAt);
+  json += "}";
+  return json;
+}
+export function SeoGetResponsePagesElementToUrlSearchParams(
+  input: SeoGetResponsePagesElement,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("id", input.id);
+  params.set("storeSlug", input.storeSlug);
+  params.set("targetType", input.targetType);
+  params.set("targetKey", input.targetKey);
+  params.set("metaTitle", input.metaTitle);
+  params.set("metaDescription", input.metaDescription);
+  params.set("canonicalOverride", input.canonicalOverride);
+  params.set("noindex", `${input.noindex}`);
+  params.set("nofollow", `${input.nofollow}`);
+  params.set("ogImage", input.ogImage);
+  params.set("updatedAt", input.updatedAt);
+  return params;
+}
+export function SeoGetResponsePagesElementToUrlSearchParamsString(
+  input: SeoGetResponsePagesElement,
+): string {
+  return SeoGetResponsePagesElementToUrlSearchParams(input).toString();
+}
+export const $$SeoGetResponsePagesElement: ArriPlatformClientValidator<SeoGetResponsePagesElement> =
+  {
+    new: SeoGetResponsePagesElementNew,
+
+    fromJson: SeoGetResponsePagesElementFromJson,
+    fromJsonString: SeoGetResponsePagesElementFromJsonString,
+    toJsonString: SeoGetResponsePagesElementToJsonString,
+    toUrlSearchParams: SeoGetResponsePagesElementToUrlSearchParams,
+    toUrlSearchParamsString: SeoGetResponsePagesElementToUrlSearchParamsString,
+  };
+
+export interface SeoSaveGlobalParams {
+  storeSlug: string;
+  siteName: string;
+  titleTemplate: string;
+  defaultDescription: string;
+  defaultOgImage: string;
+  twitterHandle: string;
+  organizationName: string;
+  organizationLogo: string;
+  organizationEmail: string;
+  organizationPhone: string;
+  sameAs: string[];
+  googleSiteVerification: string;
+  ga4MeasurementId: string;
+  customDomain: string;
+  llmsIntroText: string;
+  aiCrawlers: SeoSaveGlobalParamsAiCrawlers;
+}
+export function SeoSaveGlobalParamsNew(): SeoSaveGlobalParams {
+  return {
+    storeSlug: "",
+    siteName: "",
+    titleTemplate: "",
+    defaultDescription: "",
+    defaultOgImage: "",
+    twitterHandle: "",
+    organizationName: "",
+    organizationLogo: "",
+    organizationEmail: "",
+    organizationPhone: "",
+    sameAs: [],
+    googleSiteVerification: "",
+    ga4MeasurementId: "",
+    customDomain: "",
+    llmsIntroText: "",
+    aiCrawlers: SeoSaveGlobalParamsAiCrawlersNew(),
+  };
+}
+export function SeoSaveGlobalParamsFromJson(
+  input: Record<string, unknown>,
+): SeoSaveGlobalParams {
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _siteName: string;
+  _siteName = parseString(input.siteName);
+  let _titleTemplate: string;
+  _titleTemplate = parseString(input.titleTemplate);
+  let _defaultDescription: string;
+  _defaultDescription = parseString(input.defaultDescription);
+  let _defaultOgImage: string;
+  _defaultOgImage = parseString(input.defaultOgImage);
+  let _twitterHandle: string;
+  _twitterHandle = parseString(input.twitterHandle);
+  let _organizationName: string;
+  _organizationName = parseString(input.organizationName);
+  let _organizationLogo: string;
+  _organizationLogo = parseString(input.organizationLogo);
+  let _organizationEmail: string;
+  _organizationEmail = parseString(input.organizationEmail);
+  let _organizationPhone: string;
+  _organizationPhone = parseString(input.organizationPhone);
+  let _sameAs: string[];
+  if (Array.isArray(input.sameAs)) {
+    _sameAs = [];
+    for (const _sameAsEl of input.sameAs) {
+      let _sameAsElValue: string;
+      _sameAsElValue = parseString(_sameAsEl);
+      _sameAs.push(_sameAsElValue);
+    }
+  } else {
+    _sameAs = [];
+  }
+  let _googleSiteVerification: string;
+  _googleSiteVerification = parseString(input.googleSiteVerification);
+  let _ga4MeasurementId: string;
+  _ga4MeasurementId = parseString(input.ga4MeasurementId);
+  let _customDomain: string;
+  _customDomain = parseString(input.customDomain);
+  let _llmsIntroText: string;
+  _llmsIntroText = parseString(input.llmsIntroText);
+  let _aiCrawlers: SeoSaveGlobalParamsAiCrawlers;
+  if (isObject(input.aiCrawlers)) {
+    _aiCrawlers = SeoSaveGlobalParamsAiCrawlersFromJson(input.aiCrawlers);
+  } else {
+    _aiCrawlers = SeoSaveGlobalParamsAiCrawlersNew();
+  }
+  return {
+    storeSlug: _storeSlug,
+    siteName: _siteName,
+    titleTemplate: _titleTemplate,
+    defaultDescription: _defaultDescription,
+    defaultOgImage: _defaultOgImage,
+    twitterHandle: _twitterHandle,
+    organizationName: _organizationName,
+    organizationLogo: _organizationLogo,
+    organizationEmail: _organizationEmail,
+    organizationPhone: _organizationPhone,
+    sameAs: _sameAs,
+    googleSiteVerification: _googleSiteVerification,
+    ga4MeasurementId: _ga4MeasurementId,
+    customDomain: _customDomain,
+    llmsIntroText: _llmsIntroText,
+    aiCrawlers: _aiCrawlers,
+  };
+}
+export function SeoSaveGlobalParamsFromJsonString(
+  input: string,
+): SeoSaveGlobalParams {
+  return SeoSaveGlobalParamsFromJson(JSON.parse(input));
+}
+export function SeoSaveGlobalParamsToJsonString(
+  input: SeoSaveGlobalParams,
+): string {
+  let json = "{";
+  json += '"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += ',"siteName":';
+  json += serializeString(input.siteName);
+  json += ',"titleTemplate":';
+  json += serializeString(input.titleTemplate);
+  json += ',"defaultDescription":';
+  json += serializeString(input.defaultDescription);
+  json += ',"defaultOgImage":';
+  json += serializeString(input.defaultOgImage);
+  json += ',"twitterHandle":';
+  json += serializeString(input.twitterHandle);
+  json += ',"organizationName":';
+  json += serializeString(input.organizationName);
+  json += ',"organizationLogo":';
+  json += serializeString(input.organizationLogo);
+  json += ',"organizationEmail":';
+  json += serializeString(input.organizationEmail);
+  json += ',"organizationPhone":';
+  json += serializeString(input.organizationPhone);
+  json += ',"sameAs":';
+  json += "[";
+  for (let i = 0; i < input.sameAs.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputSameAsEl = input.sameAs[i]!;
+    json += serializeString(_inputSameAsEl);
+  }
+  json += "]";
+  json += ',"googleSiteVerification":';
+  json += serializeString(input.googleSiteVerification);
+  json += ',"ga4MeasurementId":';
+  json += serializeString(input.ga4MeasurementId);
+  json += ',"customDomain":';
+  json += serializeString(input.customDomain);
+  json += ',"llmsIntroText":';
+  json += serializeString(input.llmsIntroText);
+  json += ',"aiCrawlers":';
+  json += SeoSaveGlobalParamsAiCrawlersToJsonString(input.aiCrawlers);
+  json += "}";
+  return json;
+}
+export function SeoSaveGlobalParamsToUrlSearchParams(
+  input: SeoSaveGlobalParams,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("storeSlug", input.storeSlug);
+  params.set("siteName", input.siteName);
+  params.set("titleTemplate", input.titleTemplate);
+  params.set("defaultDescription", input.defaultDescription);
+  params.set("defaultOgImage", input.defaultOgImage);
+  params.set("twitterHandle", input.twitterHandle);
+  params.set("organizationName", input.organizationName);
+  params.set("organizationLogo", input.organizationLogo);
+  params.set("organizationEmail", input.organizationEmail);
+  params.set("organizationPhone", input.organizationPhone);
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /SeoSaveGlobalParams/sameAs.",
+  );
+  params.set("googleSiteVerification", input.googleSiteVerification);
+  params.set("ga4MeasurementId", input.ga4MeasurementId);
+  params.set("customDomain", input.customDomain);
+  params.set("llmsIntroText", input.llmsIntroText);
+  console.warn(
+    "[WARNING] Cannot serialize nested objects to query string. Skipping property at /SeoSaveGlobalParams/aiCrawlers.",
+  );
+  return params;
+}
+export function SeoSaveGlobalParamsToUrlSearchParamsString(
+  input: SeoSaveGlobalParams,
+): string {
+  return SeoSaveGlobalParamsToUrlSearchParams(input).toString();
+}
+export const $$SeoSaveGlobalParams: ArriPlatformClientValidator<SeoSaveGlobalParams> =
+  {
+    new: SeoSaveGlobalParamsNew,
+
+    fromJson: SeoSaveGlobalParamsFromJson,
+    fromJsonString: SeoSaveGlobalParamsFromJsonString,
+    toJsonString: SeoSaveGlobalParamsToJsonString,
+    toUrlSearchParams: SeoSaveGlobalParamsToUrlSearchParams,
+    toUrlSearchParamsString: SeoSaveGlobalParamsToUrlSearchParamsString,
+  };
+export interface SeoSaveGlobalParamsAiCrawlers {
+  gptBot: boolean;
+  claudeBot: boolean;
+  perplexityBot: boolean;
+  googleExtended: boolean;
+  ccBot: boolean;
+}
+export function SeoSaveGlobalParamsAiCrawlersNew(): SeoSaveGlobalParamsAiCrawlers {
+  return {
+    gptBot: false,
+    claudeBot: false,
+    perplexityBot: false,
+    googleExtended: false,
+    ccBot: false,
+  };
+}
+export function SeoSaveGlobalParamsAiCrawlersFromJson(
+  input: Record<string, unknown>,
+): SeoSaveGlobalParamsAiCrawlers {
+  let _gptBot: boolean;
+  _gptBot = parseBoolean(input.gptBot);
+  let _claudeBot: boolean;
+  _claudeBot = parseBoolean(input.claudeBot);
+  let _perplexityBot: boolean;
+  _perplexityBot = parseBoolean(input.perplexityBot);
+  let _googleExtended: boolean;
+  _googleExtended = parseBoolean(input.googleExtended);
+  let _ccBot: boolean;
+  _ccBot = parseBoolean(input.ccBot);
+  return {
+    gptBot: _gptBot,
+    claudeBot: _claudeBot,
+    perplexityBot: _perplexityBot,
+    googleExtended: _googleExtended,
+    ccBot: _ccBot,
+  };
+}
+export function SeoSaveGlobalParamsAiCrawlersFromJsonString(
+  input: string,
+): SeoSaveGlobalParamsAiCrawlers {
+  return SeoSaveGlobalParamsAiCrawlersFromJson(JSON.parse(input));
+}
+export function SeoSaveGlobalParamsAiCrawlersToJsonString(
+  input: SeoSaveGlobalParamsAiCrawlers,
+): string {
+  let json = "{";
+  json += '"gptBot":';
+  json += `${input.gptBot}`;
+  json += ',"claudeBot":';
+  json += `${input.claudeBot}`;
+  json += ',"perplexityBot":';
+  json += `${input.perplexityBot}`;
+  json += ',"googleExtended":';
+  json += `${input.googleExtended}`;
+  json += ',"ccBot":';
+  json += `${input.ccBot}`;
+  json += "}";
+  return json;
+}
+export function SeoSaveGlobalParamsAiCrawlersToUrlSearchParams(
+  input: SeoSaveGlobalParamsAiCrawlers,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("gptBot", `${input.gptBot}`);
+  params.set("claudeBot", `${input.claudeBot}`);
+  params.set("perplexityBot", `${input.perplexityBot}`);
+  params.set("googleExtended", `${input.googleExtended}`);
+  params.set("ccBot", `${input.ccBot}`);
+  return params;
+}
+export function SeoSaveGlobalParamsAiCrawlersToUrlSearchParamsString(
+  input: SeoSaveGlobalParamsAiCrawlers,
+): string {
+  return SeoSaveGlobalParamsAiCrawlersToUrlSearchParams(input).toString();
+}
+export const $$SeoSaveGlobalParamsAiCrawlers: ArriPlatformClientValidator<SeoSaveGlobalParamsAiCrawlers> =
+  {
+    new: SeoSaveGlobalParamsAiCrawlersNew,
+
+    fromJson: SeoSaveGlobalParamsAiCrawlersFromJson,
+    fromJsonString: SeoSaveGlobalParamsAiCrawlersFromJsonString,
+    toJsonString: SeoSaveGlobalParamsAiCrawlersToJsonString,
+    toUrlSearchParams: SeoSaveGlobalParamsAiCrawlersToUrlSearchParams,
+    toUrlSearchParamsString:
+      SeoSaveGlobalParamsAiCrawlersToUrlSearchParamsString,
+  };
+
+export interface SeoSaveGlobalResponse {
+  storeSlug: string;
+  siteName: string;
+  titleTemplate: string;
+  defaultDescription: string;
+  defaultOgImage: string;
+  twitterHandle: string;
+  organizationName: string;
+  organizationLogo: string;
+  organizationEmail: string;
+  organizationPhone: string;
+  sameAs: string[];
+  googleSiteVerification: string;
+  ga4MeasurementId: string;
+  customDomain: string;
+  llmsIntroText: string;
+  aiCrawlers: SeoSaveGlobalResponseAiCrawlers;
+  updatedAt: string;
+}
+export function SeoSaveGlobalResponseNew(): SeoSaveGlobalResponse {
+  return {
+    storeSlug: "",
+    siteName: "",
+    titleTemplate: "",
+    defaultDescription: "",
+    defaultOgImage: "",
+    twitterHandle: "",
+    organizationName: "",
+    organizationLogo: "",
+    organizationEmail: "",
+    organizationPhone: "",
+    sameAs: [],
+    googleSiteVerification: "",
+    ga4MeasurementId: "",
+    customDomain: "",
+    llmsIntroText: "",
+    aiCrawlers: SeoSaveGlobalResponseAiCrawlersNew(),
+    updatedAt: "",
+  };
+}
+export function SeoSaveGlobalResponseFromJson(
+  input: Record<string, unknown>,
+): SeoSaveGlobalResponse {
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _siteName: string;
+  _siteName = parseString(input.siteName);
+  let _titleTemplate: string;
+  _titleTemplate = parseString(input.titleTemplate);
+  let _defaultDescription: string;
+  _defaultDescription = parseString(input.defaultDescription);
+  let _defaultOgImage: string;
+  _defaultOgImage = parseString(input.defaultOgImage);
+  let _twitterHandle: string;
+  _twitterHandle = parseString(input.twitterHandle);
+  let _organizationName: string;
+  _organizationName = parseString(input.organizationName);
+  let _organizationLogo: string;
+  _organizationLogo = parseString(input.organizationLogo);
+  let _organizationEmail: string;
+  _organizationEmail = parseString(input.organizationEmail);
+  let _organizationPhone: string;
+  _organizationPhone = parseString(input.organizationPhone);
+  let _sameAs: string[];
+  if (Array.isArray(input.sameAs)) {
+    _sameAs = [];
+    for (const _sameAsEl of input.sameAs) {
+      let _sameAsElValue: string;
+      _sameAsElValue = parseString(_sameAsEl);
+      _sameAs.push(_sameAsElValue);
+    }
+  } else {
+    _sameAs = [];
+  }
+  let _googleSiteVerification: string;
+  _googleSiteVerification = parseString(input.googleSiteVerification);
+  let _ga4MeasurementId: string;
+  _ga4MeasurementId = parseString(input.ga4MeasurementId);
+  let _customDomain: string;
+  _customDomain = parseString(input.customDomain);
+  let _llmsIntroText: string;
+  _llmsIntroText = parseString(input.llmsIntroText);
+  let _aiCrawlers: SeoSaveGlobalResponseAiCrawlers;
+  if (isObject(input.aiCrawlers)) {
+    _aiCrawlers = SeoSaveGlobalResponseAiCrawlersFromJson(input.aiCrawlers);
+  } else {
+    _aiCrawlers = SeoSaveGlobalResponseAiCrawlersNew();
+  }
+  let _updatedAt: string;
+  _updatedAt = parseString(input.updatedAt);
+  return {
+    storeSlug: _storeSlug,
+    siteName: _siteName,
+    titleTemplate: _titleTemplate,
+    defaultDescription: _defaultDescription,
+    defaultOgImage: _defaultOgImage,
+    twitterHandle: _twitterHandle,
+    organizationName: _organizationName,
+    organizationLogo: _organizationLogo,
+    organizationEmail: _organizationEmail,
+    organizationPhone: _organizationPhone,
+    sameAs: _sameAs,
+    googleSiteVerification: _googleSiteVerification,
+    ga4MeasurementId: _ga4MeasurementId,
+    customDomain: _customDomain,
+    llmsIntroText: _llmsIntroText,
+    aiCrawlers: _aiCrawlers,
+    updatedAt: _updatedAt,
+  };
+}
+export function SeoSaveGlobalResponseFromJsonString(
+  input: string,
+): SeoSaveGlobalResponse {
+  return SeoSaveGlobalResponseFromJson(JSON.parse(input));
+}
+export function SeoSaveGlobalResponseToJsonString(
+  input: SeoSaveGlobalResponse,
+): string {
+  let json = "{";
+  json += '"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += ',"siteName":';
+  json += serializeString(input.siteName);
+  json += ',"titleTemplate":';
+  json += serializeString(input.titleTemplate);
+  json += ',"defaultDescription":';
+  json += serializeString(input.defaultDescription);
+  json += ',"defaultOgImage":';
+  json += serializeString(input.defaultOgImage);
+  json += ',"twitterHandle":';
+  json += serializeString(input.twitterHandle);
+  json += ',"organizationName":';
+  json += serializeString(input.organizationName);
+  json += ',"organizationLogo":';
+  json += serializeString(input.organizationLogo);
+  json += ',"organizationEmail":';
+  json += serializeString(input.organizationEmail);
+  json += ',"organizationPhone":';
+  json += serializeString(input.organizationPhone);
+  json += ',"sameAs":';
+  json += "[";
+  for (let i = 0; i < input.sameAs.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputSameAsEl = input.sameAs[i]!;
+    json += serializeString(_inputSameAsEl);
+  }
+  json += "]";
+  json += ',"googleSiteVerification":';
+  json += serializeString(input.googleSiteVerification);
+  json += ',"ga4MeasurementId":';
+  json += serializeString(input.ga4MeasurementId);
+  json += ',"customDomain":';
+  json += serializeString(input.customDomain);
+  json += ',"llmsIntroText":';
+  json += serializeString(input.llmsIntroText);
+  json += ',"aiCrawlers":';
+  json += SeoSaveGlobalResponseAiCrawlersToJsonString(input.aiCrawlers);
+  json += ',"updatedAt":';
+  json += serializeString(input.updatedAt);
+  json += "}";
+  return json;
+}
+export function SeoSaveGlobalResponseToUrlSearchParams(
+  input: SeoSaveGlobalResponse,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("storeSlug", input.storeSlug);
+  params.set("siteName", input.siteName);
+  params.set("titleTemplate", input.titleTemplate);
+  params.set("defaultDescription", input.defaultDescription);
+  params.set("defaultOgImage", input.defaultOgImage);
+  params.set("twitterHandle", input.twitterHandle);
+  params.set("organizationName", input.organizationName);
+  params.set("organizationLogo", input.organizationLogo);
+  params.set("organizationEmail", input.organizationEmail);
+  params.set("organizationPhone", input.organizationPhone);
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /SeoSaveGlobalResponse/sameAs.",
+  );
+  params.set("googleSiteVerification", input.googleSiteVerification);
+  params.set("ga4MeasurementId", input.ga4MeasurementId);
+  params.set("customDomain", input.customDomain);
+  params.set("llmsIntroText", input.llmsIntroText);
+  console.warn(
+    "[WARNING] Cannot serialize nested objects to query string. Skipping property at /SeoSaveGlobalResponse/aiCrawlers.",
+  );
+  params.set("updatedAt", input.updatedAt);
+  return params;
+}
+export function SeoSaveGlobalResponseToUrlSearchParamsString(
+  input: SeoSaveGlobalResponse,
+): string {
+  return SeoSaveGlobalResponseToUrlSearchParams(input).toString();
+}
+export const $$SeoSaveGlobalResponse: ArriPlatformClientValidator<SeoSaveGlobalResponse> =
+  {
+    new: SeoSaveGlobalResponseNew,
+
+    fromJson: SeoSaveGlobalResponseFromJson,
+    fromJsonString: SeoSaveGlobalResponseFromJsonString,
+    toJsonString: SeoSaveGlobalResponseToJsonString,
+    toUrlSearchParams: SeoSaveGlobalResponseToUrlSearchParams,
+    toUrlSearchParamsString: SeoSaveGlobalResponseToUrlSearchParamsString,
+  };
+export interface SeoSaveGlobalResponseAiCrawlers {
+  gptBot: boolean;
+  claudeBot: boolean;
+  perplexityBot: boolean;
+  googleExtended: boolean;
+  ccBot: boolean;
+}
+export function SeoSaveGlobalResponseAiCrawlersNew(): SeoSaveGlobalResponseAiCrawlers {
+  return {
+    gptBot: false,
+    claudeBot: false,
+    perplexityBot: false,
+    googleExtended: false,
+    ccBot: false,
+  };
+}
+export function SeoSaveGlobalResponseAiCrawlersFromJson(
+  input: Record<string, unknown>,
+): SeoSaveGlobalResponseAiCrawlers {
+  let _gptBot: boolean;
+  _gptBot = parseBoolean(input.gptBot);
+  let _claudeBot: boolean;
+  _claudeBot = parseBoolean(input.claudeBot);
+  let _perplexityBot: boolean;
+  _perplexityBot = parseBoolean(input.perplexityBot);
+  let _googleExtended: boolean;
+  _googleExtended = parseBoolean(input.googleExtended);
+  let _ccBot: boolean;
+  _ccBot = parseBoolean(input.ccBot);
+  return {
+    gptBot: _gptBot,
+    claudeBot: _claudeBot,
+    perplexityBot: _perplexityBot,
+    googleExtended: _googleExtended,
+    ccBot: _ccBot,
+  };
+}
+export function SeoSaveGlobalResponseAiCrawlersFromJsonString(
+  input: string,
+): SeoSaveGlobalResponseAiCrawlers {
+  return SeoSaveGlobalResponseAiCrawlersFromJson(JSON.parse(input));
+}
+export function SeoSaveGlobalResponseAiCrawlersToJsonString(
+  input: SeoSaveGlobalResponseAiCrawlers,
+): string {
+  let json = "{";
+  json += '"gptBot":';
+  json += `${input.gptBot}`;
+  json += ',"claudeBot":';
+  json += `${input.claudeBot}`;
+  json += ',"perplexityBot":';
+  json += `${input.perplexityBot}`;
+  json += ',"googleExtended":';
+  json += `${input.googleExtended}`;
+  json += ',"ccBot":';
+  json += `${input.ccBot}`;
+  json += "}";
+  return json;
+}
+export function SeoSaveGlobalResponseAiCrawlersToUrlSearchParams(
+  input: SeoSaveGlobalResponseAiCrawlers,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("gptBot", `${input.gptBot}`);
+  params.set("claudeBot", `${input.claudeBot}`);
+  params.set("perplexityBot", `${input.perplexityBot}`);
+  params.set("googleExtended", `${input.googleExtended}`);
+  params.set("ccBot", `${input.ccBot}`);
+  return params;
+}
+export function SeoSaveGlobalResponseAiCrawlersToUrlSearchParamsString(
+  input: SeoSaveGlobalResponseAiCrawlers,
+): string {
+  return SeoSaveGlobalResponseAiCrawlersToUrlSearchParams(input).toString();
+}
+export const $$SeoSaveGlobalResponseAiCrawlers: ArriPlatformClientValidator<SeoSaveGlobalResponseAiCrawlers> =
+  {
+    new: SeoSaveGlobalResponseAiCrawlersNew,
+
+    fromJson: SeoSaveGlobalResponseAiCrawlersFromJson,
+    fromJsonString: SeoSaveGlobalResponseAiCrawlersFromJsonString,
+    toJsonString: SeoSaveGlobalResponseAiCrawlersToJsonString,
+    toUrlSearchParams: SeoSaveGlobalResponseAiCrawlersToUrlSearchParams,
+    toUrlSearchParamsString:
+      SeoSaveGlobalResponseAiCrawlersToUrlSearchParamsString,
+  };
+
+export interface SeoSavePageParams {
+  storeSlug: string;
+  targetType: string;
+  targetKey: string;
+  metaTitle: string;
+  metaDescription: string;
+  canonicalOverride: string;
+  noindex: boolean;
+  nofollow: boolean;
+  ogImage: string;
+  id?: string;
+}
+export function SeoSavePageParamsNew(): SeoSavePageParams {
+  return {
+    storeSlug: "",
+    targetType: "",
+    targetKey: "",
+    metaTitle: "",
+    metaDescription: "",
+    canonicalOverride: "",
+    noindex: false,
+    nofollow: false,
+    ogImage: "",
+  };
+}
+export function SeoSavePageParamsFromJson(
+  input: Record<string, unknown>,
+): SeoSavePageParams {
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _targetType: string;
+  _targetType = parseString(input.targetType);
+  let _targetKey: string;
+  _targetKey = parseString(input.targetKey);
+  let _metaTitle: string;
+  _metaTitle = parseString(input.metaTitle);
+  let _metaDescription: string;
+  _metaDescription = parseString(input.metaDescription);
+  let _canonicalOverride: string;
+  _canonicalOverride = parseString(input.canonicalOverride);
+  let _noindex: boolean;
+  _noindex = parseBoolean(input.noindex);
+  let _nofollow: boolean;
+  _nofollow = parseBoolean(input.nofollow);
+  let _ogImage: string;
+  _ogImage = parseString(input.ogImage);
+  let _id: string | undefined;
+  if (typeof input.id !== "undefined") {
+    _id = parseString(input.id);
+  }
+  return {
+    storeSlug: _storeSlug,
+    targetType: _targetType,
+    targetKey: _targetKey,
+    metaTitle: _metaTitle,
+    metaDescription: _metaDescription,
+    canonicalOverride: _canonicalOverride,
+    noindex: _noindex,
+    nofollow: _nofollow,
+    ogImage: _ogImage,
+    id: _id,
+  };
+}
+export function SeoSavePageParamsFromJsonString(
+  input: string,
+): SeoSavePageParams {
+  return SeoSavePageParamsFromJson(JSON.parse(input));
+}
+export function SeoSavePageParamsToJsonString(
+  input: SeoSavePageParams,
+): string {
+  let json = "{";
+  json += '"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += ',"targetType":';
+  json += serializeString(input.targetType);
+  json += ',"targetKey":';
+  json += serializeString(input.targetKey);
+  json += ',"metaTitle":';
+  json += serializeString(input.metaTitle);
+  json += ',"metaDescription":';
+  json += serializeString(input.metaDescription);
+  json += ',"canonicalOverride":';
+  json += serializeString(input.canonicalOverride);
+  json += ',"noindex":';
+  json += `${input.noindex}`;
+  json += ',"nofollow":';
+  json += `${input.nofollow}`;
+  json += ',"ogImage":';
+  json += serializeString(input.ogImage);
+  if (typeof input.id !== "undefined") {
+    json += `,"id":`;
+    json += serializeString(input.id);
+  }
+  json += "}";
+  return json;
+}
+export function SeoSavePageParamsToUrlSearchParams(
+  input: SeoSavePageParams,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("storeSlug", input.storeSlug);
+  params.set("targetType", input.targetType);
+  params.set("targetKey", input.targetKey);
+  params.set("metaTitle", input.metaTitle);
+  params.set("metaDescription", input.metaDescription);
+  params.set("canonicalOverride", input.canonicalOverride);
+  params.set("noindex", `${input.noindex}`);
+  params.set("nofollow", `${input.nofollow}`);
+  params.set("ogImage", input.ogImage);
+  if (typeof input.id !== "undefined") {
+    params.set("id", input.id);
+  }
+  return params;
+}
+export function SeoSavePageParamsToUrlSearchParamsString(
+  input: SeoSavePageParams,
+): string {
+  return SeoSavePageParamsToUrlSearchParams(input).toString();
+}
+export const $$SeoSavePageParams: ArriPlatformClientValidator<SeoSavePageParams> =
+  {
+    new: SeoSavePageParamsNew,
+
+    fromJson: SeoSavePageParamsFromJson,
+    fromJsonString: SeoSavePageParamsFromJsonString,
+    toJsonString: SeoSavePageParamsToJsonString,
+    toUrlSearchParams: SeoSavePageParamsToUrlSearchParams,
+    toUrlSearchParamsString: SeoSavePageParamsToUrlSearchParamsString,
+  };
+
+export interface SeoSavePageResponse {
+  id: string;
+  storeSlug: string;
+  targetType: string;
+  targetKey: string;
+  metaTitle: string;
+  metaDescription: string;
+  canonicalOverride: string;
+  noindex: boolean;
+  nofollow: boolean;
+  ogImage: string;
+  updatedAt: string;
+}
+export function SeoSavePageResponseNew(): SeoSavePageResponse {
+  return {
+    id: "",
+    storeSlug: "",
+    targetType: "",
+    targetKey: "",
+    metaTitle: "",
+    metaDescription: "",
+    canonicalOverride: "",
+    noindex: false,
+    nofollow: false,
+    ogImage: "",
+    updatedAt: "",
+  };
+}
+export function SeoSavePageResponseFromJson(
+  input: Record<string, unknown>,
+): SeoSavePageResponse {
+  let _id: string;
+  _id = parseString(input.id);
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _targetType: string;
+  _targetType = parseString(input.targetType);
+  let _targetKey: string;
+  _targetKey = parseString(input.targetKey);
+  let _metaTitle: string;
+  _metaTitle = parseString(input.metaTitle);
+  let _metaDescription: string;
+  _metaDescription = parseString(input.metaDescription);
+  let _canonicalOverride: string;
+  _canonicalOverride = parseString(input.canonicalOverride);
+  let _noindex: boolean;
+  _noindex = parseBoolean(input.noindex);
+  let _nofollow: boolean;
+  _nofollow = parseBoolean(input.nofollow);
+  let _ogImage: string;
+  _ogImage = parseString(input.ogImage);
+  let _updatedAt: string;
+  _updatedAt = parseString(input.updatedAt);
+  return {
+    id: _id,
+    storeSlug: _storeSlug,
+    targetType: _targetType,
+    targetKey: _targetKey,
+    metaTitle: _metaTitle,
+    metaDescription: _metaDescription,
+    canonicalOverride: _canonicalOverride,
+    noindex: _noindex,
+    nofollow: _nofollow,
+    ogImage: _ogImage,
+    updatedAt: _updatedAt,
+  };
+}
+export function SeoSavePageResponseFromJsonString(
+  input: string,
+): SeoSavePageResponse {
+  return SeoSavePageResponseFromJson(JSON.parse(input));
+}
+export function SeoSavePageResponseToJsonString(
+  input: SeoSavePageResponse,
+): string {
+  let json = "{";
+  json += '"id":';
+  json += serializeString(input.id);
+  json += ',"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += ',"targetType":';
+  json += serializeString(input.targetType);
+  json += ',"targetKey":';
+  json += serializeString(input.targetKey);
+  json += ',"metaTitle":';
+  json += serializeString(input.metaTitle);
+  json += ',"metaDescription":';
+  json += serializeString(input.metaDescription);
+  json += ',"canonicalOverride":';
+  json += serializeString(input.canonicalOverride);
+  json += ',"noindex":';
+  json += `${input.noindex}`;
+  json += ',"nofollow":';
+  json += `${input.nofollow}`;
+  json += ',"ogImage":';
+  json += serializeString(input.ogImage);
+  json += ',"updatedAt":';
+  json += serializeString(input.updatedAt);
+  json += "}";
+  return json;
+}
+export function SeoSavePageResponseToUrlSearchParams(
+  input: SeoSavePageResponse,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("id", input.id);
+  params.set("storeSlug", input.storeSlug);
+  params.set("targetType", input.targetType);
+  params.set("targetKey", input.targetKey);
+  params.set("metaTitle", input.metaTitle);
+  params.set("metaDescription", input.metaDescription);
+  params.set("canonicalOverride", input.canonicalOverride);
+  params.set("noindex", `${input.noindex}`);
+  params.set("nofollow", `${input.nofollow}`);
+  params.set("ogImage", input.ogImage);
+  params.set("updatedAt", input.updatedAt);
+  return params;
+}
+export function SeoSavePageResponseToUrlSearchParamsString(
+  input: SeoSavePageResponse,
+): string {
+  return SeoSavePageResponseToUrlSearchParams(input).toString();
+}
+export const $$SeoSavePageResponse: ArriPlatformClientValidator<SeoSavePageResponse> =
+  {
+    new: SeoSavePageResponseNew,
+
+    fromJson: SeoSavePageResponseFromJson,
+    fromJsonString: SeoSavePageResponseFromJsonString,
+    toJsonString: SeoSavePageResponseToJsonString,
+    toUrlSearchParams: SeoSavePageResponseToUrlSearchParams,
+    toUrlSearchParamsString: SeoSavePageResponseToUrlSearchParamsString,
+  };
+
 export interface StoresListParams {}
 export function StoresListParamsNew(): StoresListParams {
   return {};
@@ -1852,25 +9197,44 @@ export const $$StoresListResponse: ArriPlatformClientValidator<StoresListRespons
   };
 
 export interface StoresProvisionParams {
-  storeName: string;
-  customerId: string;
+  storeSlug: string;
+  storeName?: string;
+  customerId?: string;
+  customerEmail?: string;
+  customDomain?: string;
 }
 export function StoresProvisionParamsNew(): StoresProvisionParams {
   return {
-    storeName: "",
-    customerId: "",
+    storeSlug: "",
   };
 }
 export function StoresProvisionParamsFromJson(
   input: Record<string, unknown>,
 ): StoresProvisionParams {
-  let _storeName: string;
-  _storeName = parseString(input.storeName);
-  let _customerId: string;
-  _customerId = parseString(input.customerId);
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _storeName: string | undefined;
+  if (typeof input.storeName !== "undefined") {
+    _storeName = parseString(input.storeName);
+  }
+  let _customerId: string | undefined;
+  if (typeof input.customerId !== "undefined") {
+    _customerId = parseString(input.customerId);
+  }
+  let _customerEmail: string | undefined;
+  if (typeof input.customerEmail !== "undefined") {
+    _customerEmail = parseString(input.customerEmail);
+  }
+  let _customDomain: string | undefined;
+  if (typeof input.customDomain !== "undefined") {
+    _customDomain = parseString(input.customDomain);
+  }
   return {
+    storeSlug: _storeSlug,
     storeName: _storeName,
     customerId: _customerId,
+    customerEmail: _customerEmail,
+    customDomain: _customDomain,
   };
 }
 export function StoresProvisionParamsFromJsonString(
@@ -1882,10 +9246,24 @@ export function StoresProvisionParamsToJsonString(
   input: StoresProvisionParams,
 ): string {
   let json = "{";
-  json += '"storeName":';
-  json += serializeString(input.storeName);
-  json += ',"customerId":';
-  json += serializeString(input.customerId);
+  json += '"storeSlug":';
+  json += serializeString(input.storeSlug);
+  if (typeof input.storeName !== "undefined") {
+    json += `,"storeName":`;
+    json += serializeString(input.storeName);
+  }
+  if (typeof input.customerId !== "undefined") {
+    json += `,"customerId":`;
+    json += serializeString(input.customerId);
+  }
+  if (typeof input.customerEmail !== "undefined") {
+    json += `,"customerEmail":`;
+    json += serializeString(input.customerEmail);
+  }
+  if (typeof input.customDomain !== "undefined") {
+    json += `,"customDomain":`;
+    json += serializeString(input.customDomain);
+  }
   json += "}";
   return json;
 }
@@ -1893,8 +9271,19 @@ export function StoresProvisionParamsToUrlSearchParams(
   input: StoresProvisionParams,
 ): URLSearchParams {
   const params = new URLSearchParams();
-  params.set("storeName", input.storeName);
-  params.set("customerId", input.customerId);
+  params.set("storeSlug", input.storeSlug);
+  if (typeof input.storeName !== "undefined") {
+    params.set("storeName", input.storeName);
+  }
+  if (typeof input.customerId !== "undefined") {
+    params.set("customerId", input.customerId);
+  }
+  if (typeof input.customerEmail !== "undefined") {
+    params.set("customerEmail", input.customerEmail);
+  }
+  if (typeof input.customDomain !== "undefined") {
+    params.set("customDomain", input.customDomain);
+  }
   return params;
 }
 export function StoresProvisionParamsToUrlSearchParamsString(
@@ -1915,12 +9304,16 @@ export const $$StoresProvisionParams: ArriPlatformClientValidator<StoresProvisio
 
 export interface StoresProvisionResponse {
   ok: boolean;
+  storeSlug: string;
+  customerId: string;
   projectRef: string;
   message: string;
 }
 export function StoresProvisionResponseNew(): StoresProvisionResponse {
   return {
     ok: false,
+    storeSlug: "",
+    customerId: "",
     projectRef: "",
     message: "",
   };
@@ -1930,12 +9323,18 @@ export function StoresProvisionResponseFromJson(
 ): StoresProvisionResponse {
   let _ok: boolean;
   _ok = parseBoolean(input.ok);
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _customerId: string;
+  _customerId = parseString(input.customerId);
   let _projectRef: string;
   _projectRef = parseString(input.projectRef);
   let _message: string;
   _message = parseString(input.message);
   return {
     ok: _ok,
+    storeSlug: _storeSlug,
+    customerId: _customerId,
     projectRef: _projectRef,
     message: _message,
   };
@@ -1951,6 +9350,10 @@ export function StoresProvisionResponseToJsonString(
   let json = "{";
   json += '"ok":';
   json += `${input.ok}`;
+  json += ',"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += ',"customerId":';
+  json += serializeString(input.customerId);
   json += ',"projectRef":';
   json += serializeString(input.projectRef);
   json += ',"message":';
@@ -1963,6 +9366,8 @@ export function StoresProvisionResponseToUrlSearchParams(
 ): URLSearchParams {
   const params = new URLSearchParams();
   params.set("ok", `${input.ok}`);
+  params.set("storeSlug", input.storeSlug);
+  params.set("customerId", input.customerId);
   params.set("projectRef", input.projectRef);
   params.set("message", input.message);
   return params;
@@ -1981,4 +9386,442 @@ export const $$StoresProvisionResponse: ArriPlatformClientValidator<StoresProvis
     toJsonString: StoresProvisionResponseToJsonString,
     toUrlSearchParams: StoresProvisionResponseToUrlSearchParams,
     toUrlSearchParamsString: StoresProvisionResponseToUrlSearchParamsString,
+  };
+
+export interface StoresResolveDomainParams {
+  domain: string;
+}
+export function StoresResolveDomainParamsNew(): StoresResolveDomainParams {
+  return {
+    domain: "",
+  };
+}
+export function StoresResolveDomainParamsFromJson(
+  input: Record<string, unknown>,
+): StoresResolveDomainParams {
+  let _domain: string;
+  _domain = parseString(input.domain);
+  return {
+    domain: _domain,
+  };
+}
+export function StoresResolveDomainParamsFromJsonString(
+  input: string,
+): StoresResolveDomainParams {
+  return StoresResolveDomainParamsFromJson(JSON.parse(input));
+}
+export function StoresResolveDomainParamsToJsonString(
+  input: StoresResolveDomainParams,
+): string {
+  let json = "{";
+  json += '"domain":';
+  json += serializeString(input.domain);
+  json += "}";
+  return json;
+}
+export function StoresResolveDomainParamsToUrlSearchParams(
+  input: StoresResolveDomainParams,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("domain", input.domain);
+  return params;
+}
+export function StoresResolveDomainParamsToUrlSearchParamsString(
+  input: StoresResolveDomainParams,
+): string {
+  return StoresResolveDomainParamsToUrlSearchParams(input).toString();
+}
+export const $$StoresResolveDomainParams: ArriPlatformClientValidator<StoresResolveDomainParams> =
+  {
+    new: StoresResolveDomainParamsNew,
+
+    fromJson: StoresResolveDomainParamsFromJson,
+    fromJsonString: StoresResolveDomainParamsFromJsonString,
+    toJsonString: StoresResolveDomainParamsToJsonString,
+    toUrlSearchParams: StoresResolveDomainParamsToUrlSearchParams,
+    toUrlSearchParamsString: StoresResolveDomainParamsToUrlSearchParamsString,
+  };
+
+export interface StoresResolveDomainResponse {
+  found: boolean;
+  storeSlug: string;
+  projectRef: string;
+}
+export function StoresResolveDomainResponseNew(): StoresResolveDomainResponse {
+  return {
+    found: false,
+    storeSlug: "",
+    projectRef: "",
+  };
+}
+export function StoresResolveDomainResponseFromJson(
+  input: Record<string, unknown>,
+): StoresResolveDomainResponse {
+  let _found: boolean;
+  _found = parseBoolean(input.found);
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _projectRef: string;
+  _projectRef = parseString(input.projectRef);
+  return {
+    found: _found,
+    storeSlug: _storeSlug,
+    projectRef: _projectRef,
+  };
+}
+export function StoresResolveDomainResponseFromJsonString(
+  input: string,
+): StoresResolveDomainResponse {
+  return StoresResolveDomainResponseFromJson(JSON.parse(input));
+}
+export function StoresResolveDomainResponseToJsonString(
+  input: StoresResolveDomainResponse,
+): string {
+  let json = "{";
+  json += '"found":';
+  json += `${input.found}`;
+  json += ',"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += ',"projectRef":';
+  json += serializeString(input.projectRef);
+  json += "}";
+  return json;
+}
+export function StoresResolveDomainResponseToUrlSearchParams(
+  input: StoresResolveDomainResponse,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("found", `${input.found}`);
+  params.set("storeSlug", input.storeSlug);
+  params.set("projectRef", input.projectRef);
+  return params;
+}
+export function StoresResolveDomainResponseToUrlSearchParamsString(
+  input: StoresResolveDomainResponse,
+): string {
+  return StoresResolveDomainResponseToUrlSearchParams(input).toString();
+}
+export const $$StoresResolveDomainResponse: ArriPlatformClientValidator<StoresResolveDomainResponse> =
+  {
+    new: StoresResolveDomainResponseNew,
+
+    fromJson: StoresResolveDomainResponseFromJson,
+    fromJsonString: StoresResolveDomainResponseFromJsonString,
+    toJsonString: StoresResolveDomainResponseToJsonString,
+    toUrlSearchParams: StoresResolveDomainResponseToUrlSearchParams,
+    toUrlSearchParamsString: StoresResolveDomainResponseToUrlSearchParamsString,
+  };
+
+export interface StoresUploadAssetParams {
+  storeSlug: string;
+  filename: string;
+  contentType: string;
+  base64Data: string;
+}
+export function StoresUploadAssetParamsNew(): StoresUploadAssetParams {
+  return {
+    storeSlug: "",
+    filename: "",
+    contentType: "",
+    base64Data: "",
+  };
+}
+export function StoresUploadAssetParamsFromJson(
+  input: Record<string, unknown>,
+): StoresUploadAssetParams {
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _filename: string;
+  _filename = parseString(input.filename);
+  let _contentType: string;
+  _contentType = parseString(input.contentType);
+  let _base64Data: string;
+  _base64Data = parseString(input.base64Data);
+  return {
+    storeSlug: _storeSlug,
+    filename: _filename,
+    contentType: _contentType,
+    base64Data: _base64Data,
+  };
+}
+export function StoresUploadAssetParamsFromJsonString(
+  input: string,
+): StoresUploadAssetParams {
+  return StoresUploadAssetParamsFromJson(JSON.parse(input));
+}
+export function StoresUploadAssetParamsToJsonString(
+  input: StoresUploadAssetParams,
+): string {
+  let json = "{";
+  json += '"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += ',"filename":';
+  json += serializeString(input.filename);
+  json += ',"contentType":';
+  json += serializeString(input.contentType);
+  json += ',"base64Data":';
+  json += serializeString(input.base64Data);
+  json += "}";
+  return json;
+}
+export function StoresUploadAssetParamsToUrlSearchParams(
+  input: StoresUploadAssetParams,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("storeSlug", input.storeSlug);
+  params.set("filename", input.filename);
+  params.set("contentType", input.contentType);
+  params.set("base64Data", input.base64Data);
+  return params;
+}
+export function StoresUploadAssetParamsToUrlSearchParamsString(
+  input: StoresUploadAssetParams,
+): string {
+  return StoresUploadAssetParamsToUrlSearchParams(input).toString();
+}
+export const $$StoresUploadAssetParams: ArriPlatformClientValidator<StoresUploadAssetParams> =
+  {
+    new: StoresUploadAssetParamsNew,
+
+    fromJson: StoresUploadAssetParamsFromJson,
+    fromJsonString: StoresUploadAssetParamsFromJsonString,
+    toJsonString: StoresUploadAssetParamsToJsonString,
+    toUrlSearchParams: StoresUploadAssetParamsToUrlSearchParams,
+    toUrlSearchParamsString: StoresUploadAssetParamsToUrlSearchParamsString,
+  };
+
+export interface StoresUploadAssetResponse {
+  ok: boolean;
+  url: string;
+  error?: string;
+}
+export function StoresUploadAssetResponseNew(): StoresUploadAssetResponse {
+  return {
+    ok: false,
+    url: "",
+  };
+}
+export function StoresUploadAssetResponseFromJson(
+  input: Record<string, unknown>,
+): StoresUploadAssetResponse {
+  let _ok: boolean;
+  _ok = parseBoolean(input.ok);
+  let _url: string;
+  _url = parseString(input.url);
+  let _error: string | undefined;
+  if (typeof input.error !== "undefined") {
+    _error = parseString(input.error);
+  }
+  return {
+    ok: _ok,
+    url: _url,
+    error: _error,
+  };
+}
+export function StoresUploadAssetResponseFromJsonString(
+  input: string,
+): StoresUploadAssetResponse {
+  return StoresUploadAssetResponseFromJson(JSON.parse(input));
+}
+export function StoresUploadAssetResponseToJsonString(
+  input: StoresUploadAssetResponse,
+): string {
+  let json = "{";
+  json += '"ok":';
+  json += `${input.ok}`;
+  json += ',"url":';
+  json += serializeString(input.url);
+  if (typeof input.error !== "undefined") {
+    json += `,"error":`;
+    json += serializeString(input.error);
+  }
+  json += "}";
+  return json;
+}
+export function StoresUploadAssetResponseToUrlSearchParams(
+  input: StoresUploadAssetResponse,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("ok", `${input.ok}`);
+  params.set("url", input.url);
+  if (typeof input.error !== "undefined") {
+    params.set("error", input.error);
+  }
+  return params;
+}
+export function StoresUploadAssetResponseToUrlSearchParamsString(
+  input: StoresUploadAssetResponse,
+): string {
+  return StoresUploadAssetResponseToUrlSearchParams(input).toString();
+}
+export const $$StoresUploadAssetResponse: ArriPlatformClientValidator<StoresUploadAssetResponse> =
+  {
+    new: StoresUploadAssetResponseNew,
+
+    fromJson: StoresUploadAssetResponseFromJson,
+    fromJsonString: StoresUploadAssetResponseFromJsonString,
+    toJsonString: StoresUploadAssetResponseToJsonString,
+    toUrlSearchParams: StoresUploadAssetResponseToUrlSearchParams,
+    toUrlSearchParamsString: StoresUploadAssetResponseToUrlSearchParamsString,
+  };
+
+export interface UsersCreateParams {
+  name: string;
+  email: string;
+}
+export function UsersCreateParamsNew(): UsersCreateParams {
+  return {
+    name: "",
+    email: "",
+  };
+}
+export function UsersCreateParamsFromJson(
+  input: Record<string, unknown>,
+): UsersCreateParams {
+  let _name: string;
+  _name = parseString(input.name);
+  let _email: string;
+  _email = parseString(input.email);
+  return {
+    name: _name,
+    email: _email,
+  };
+}
+export function UsersCreateParamsFromJsonString(
+  input: string,
+): UsersCreateParams {
+  return UsersCreateParamsFromJson(JSON.parse(input));
+}
+export function UsersCreateParamsToJsonString(
+  input: UsersCreateParams,
+): string {
+  let json = "{";
+  json += '"name":';
+  json += serializeString(input.name);
+  json += ',"email":';
+  json += serializeString(input.email);
+  json += "}";
+  return json;
+}
+export function UsersCreateParamsToUrlSearchParams(
+  input: UsersCreateParams,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("name", input.name);
+  params.set("email", input.email);
+  return params;
+}
+export function UsersCreateParamsToUrlSearchParamsString(
+  input: UsersCreateParams,
+): string {
+  return UsersCreateParamsToUrlSearchParams(input).toString();
+}
+export const $$UsersCreateParams: ArriPlatformClientValidator<UsersCreateParams> =
+  {
+    new: UsersCreateParamsNew,
+
+    fromJson: UsersCreateParamsFromJson,
+    fromJsonString: UsersCreateParamsFromJsonString,
+    toJsonString: UsersCreateParamsToJsonString,
+    toUrlSearchParams: UsersCreateParamsToUrlSearchParams,
+    toUrlSearchParamsString: UsersCreateParamsToUrlSearchParamsString,
+  };
+
+export interface UsersCreateResponse {
+  ok: boolean;
+  userId: string;
+  name: string;
+  email: string;
+  status: string;
+  error?: string;
+}
+export function UsersCreateResponseNew(): UsersCreateResponse {
+  return {
+    ok: false,
+    userId: "",
+    name: "",
+    email: "",
+    status: "",
+  };
+}
+export function UsersCreateResponseFromJson(
+  input: Record<string, unknown>,
+): UsersCreateResponse {
+  let _ok: boolean;
+  _ok = parseBoolean(input.ok);
+  let _userId: string;
+  _userId = parseString(input.userId);
+  let _name: string;
+  _name = parseString(input.name);
+  let _email: string;
+  _email = parseString(input.email);
+  let _status: string;
+  _status = parseString(input.status);
+  let _error: string | undefined;
+  if (typeof input.error !== "undefined") {
+    _error = parseString(input.error);
+  }
+  return {
+    ok: _ok,
+    userId: _userId,
+    name: _name,
+    email: _email,
+    status: _status,
+    error: _error,
+  };
+}
+export function UsersCreateResponseFromJsonString(
+  input: string,
+): UsersCreateResponse {
+  return UsersCreateResponseFromJson(JSON.parse(input));
+}
+export function UsersCreateResponseToJsonString(
+  input: UsersCreateResponse,
+): string {
+  let json = "{";
+  json += '"ok":';
+  json += `${input.ok}`;
+  json += ',"userId":';
+  json += serializeString(input.userId);
+  json += ',"name":';
+  json += serializeString(input.name);
+  json += ',"email":';
+  json += serializeString(input.email);
+  json += ',"status":';
+  json += serializeString(input.status);
+  if (typeof input.error !== "undefined") {
+    json += `,"error":`;
+    json += serializeString(input.error);
+  }
+  json += "}";
+  return json;
+}
+export function UsersCreateResponseToUrlSearchParams(
+  input: UsersCreateResponse,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("ok", `${input.ok}`);
+  params.set("userId", input.userId);
+  params.set("name", input.name);
+  params.set("email", input.email);
+  params.set("status", input.status);
+  if (typeof input.error !== "undefined") {
+    params.set("error", input.error);
+  }
+  return params;
+}
+export function UsersCreateResponseToUrlSearchParamsString(
+  input: UsersCreateResponse,
+): string {
+  return UsersCreateResponseToUrlSearchParams(input).toString();
+}
+export const $$UsersCreateResponse: ArriPlatformClientValidator<UsersCreateResponse> =
+  {
+    new: UsersCreateResponseNew,
+
+    fromJson: UsersCreateResponseFromJson,
+    fromJsonString: UsersCreateResponseFromJsonString,
+    toJsonString: UsersCreateResponseToJsonString,
+    toUrlSearchParams: UsersCreateResponseToUrlSearchParams,
+    toUrlSearchParamsString: UsersCreateResponseToUrlSearchParamsString,
   };
