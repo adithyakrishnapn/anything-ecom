@@ -5,6 +5,14 @@ import type { BuilderNode } from './ast';
 import { ensureComponentsRegistered } from './components/registerAll';
 import { getRegisteredComponent } from './registry';
 
+export type DropPosition = 'before' | 'after' | 'inside';
+
+export interface CanvasDragState {
+  draggingId: string | null;
+  targetId: string | null;
+  position: DropPosition | null;
+}
+
 interface NodeRendererProps {
   node: BuilderNode;
   editable?: boolean;
@@ -12,6 +20,12 @@ interface NodeRendererProps {
   onSelect?: (id: string) => void;
   dataContext?: Record<string, unknown>;
   showSelectionLabel?: boolean;
+  dragState?: CanvasDragState;
+  recentlyMovedId?: string | null;
+  onNodeDragStart?: (id: string, e: React.DragEvent) => void;
+  onNodeDragOver?: (targetId: string, acceptsChildren: boolean, e: React.DragEvent) => void;
+  onNodeDrop?: (targetId: string, acceptsChildren: boolean, e: React.DragEvent) => void;
+  onNodeDragEnd?: () => void;
 }
 
 function resolveBindingValue(value: unknown, dataContext?: Record<string, unknown>): unknown {
@@ -51,6 +65,12 @@ export function NodeRenderer({
   onSelect,
   dataContext,
   showSelectionLabel = true,
+  dragState,
+  recentlyMovedId = null,
+  onNodeDragStart,
+  onNodeDragOver,
+  onNodeDrop,
+  onNodeDragEnd,
 }: NodeRendererProps) {
   ensureComponentsRegistered();
 
@@ -69,7 +89,6 @@ export function NodeRenderer({
 
   const Component = meta.component as React.ComponentType<Record<string, unknown>>;
   const resolvedProps = resolveProps(node.props, dataContext);
-
   const isRepeaterWithChildren = Boolean(meta.isRepeater && node.children?.length);
 
   const renderedChildren = isRepeaterWithChildren
@@ -83,6 +102,12 @@ export function NodeRenderer({
           onSelect={onSelect}
           dataContext={dataContext}
           showSelectionLabel={showSelectionLabel}
+          dragState={dragState}
+          recentlyMovedId={recentlyMovedId}
+          onNodeDragStart={onNodeDragStart}
+          onNodeDragOver={onNodeDragOver}
+          onNodeDrop={onNodeDrop}
+          onNodeDragEnd={onNodeDragEnd}
         />
       ));
 
@@ -101,6 +126,10 @@ export function NodeRenderer({
         ))
     : undefined;
 
+  const containerTypes = new Set(['Section', 'Container', 'Row', 'Column', 'Stack']);
+  const rawHref = typeof resolvedProps.href === 'string' ? resolvedProps.href.trim() : '';
+  const openInNewTab = Boolean(resolvedProps.openInNewTab);
+
   const element = (
     <Component
       {...resolvedProps}
@@ -112,32 +141,96 @@ export function NodeRenderer({
   );
 
   if (!editable) {
+    if (rawHref && containerTypes.has(node.type) && node.id !== 'root_page') {
+      return (
+        <a
+          href={rawHref}
+          target={openInNewTab ? '_blank' : undefined}
+          rel={openInNewTab ? 'noopener noreferrer' : undefined}
+          style={{ display: 'contents', color: 'inherit', textDecoration: 'none' }}
+        >
+          {element}
+        </a>
+      );
+    }
     return element;
   }
 
   const isSelected = selectedId === node.id;
+  const isRoot = node.id === 'root_page';
+  const acceptsChildren = Boolean(meta.acceptsChildren && !meta.isRepeater);
+  const isDragging = dragState?.draggingId === node.id;
+  const isDropTarget = dragState?.targetId === node.id;
+  const dropPos = isDropTarget ? dragState?.position : null;
+  const isJustMoved = recentlyMovedId === node.id;
 
   return (
     <div
       data-node-id={node.id}
+      draggable={!isRoot}
+      onDragStart={(e) => {
+        if (isRoot) return;
+        e.stopPropagation();
+        onNodeDragStart?.(node.id, e);
+      }}
+      onDragOver={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onNodeDragOver?.(node.id, acceptsChildren, e);
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onNodeDrop?.(node.id, acceptsChildren, e);
+      }}
+      onDragEnd={(e) => {
+        e.stopPropagation();
+        onNodeDragEnd?.();
+      }}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
         onSelect?.(node.id);
       }}
-      className={`relative transition-shadow ${
-        isSelected
-          ? 'ring-2 ring-blue-500 ring-offset-1'
-          : 'hover:ring-1 hover:ring-blue-400/70'
+      className={`relative transition-all duration-200 ${
+        isDragging ? 'scale-[0.985] opacity-40' : 'opacity-100'
+      } ${isJustMoved ? 'studio-node-enter' : ''} ${
+        dropPos === 'inside'
+          ? 'ring-2 ring-emerald-500 bg-emerald-500/5 studio-drop-pulse'
+          : isSelected
+            ? 'ring-2 ring-blue-500 ring-offset-1'
+            : 'hover:ring-1 hover:ring-blue-400/70'
       }`}
-      style={{ cursor: 'pointer' }}
+      style={{ cursor: isRoot ? 'pointer' : 'grab' }}
     >
-      {isSelected && showSelectionLabel && (
-        <span className="pointer-events-none absolute -top-5 left-0 z-20 rounded bg-blue-600 px-1.5 py-0.5 text-[10px] font-semibold text-white shadow">
-          {node.label || meta.displayName}
+      {dropPos === 'before' && (
+        <div className="pointer-events-none absolute -top-1 left-0 right-0 z-30 flex items-center">
+          <span className="h-2.5 w-2.5 rounded-full bg-blue-500 shadow" />
+          <div className="h-0.5 flex-1 rounded-full bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.9)]" />
+        </div>
+      )}
+
+      {dropPos === 'inside' && (
+        <span className="pointer-events-none absolute right-2 top-1.5 z-30 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-semibold text-white shadow">
+          Drop inside {node.label || meta.displayName}
         </span>
       )}
+
+      {isSelected && showSelectionLabel && (
+        <span className="pointer-events-none absolute -top-5 left-0 z-20 inline-flex items-center gap-1 rounded bg-blue-600 px-1.5 py-0.5 text-[10px] font-semibold text-white shadow">
+          <span>{node.label || meta.displayName}</span>
+          {rawHref && <span className="opacity-80">· Linked</span>}
+        </span>
+      )}
+
       {element}
+
+      {dropPos === 'after' && (
+        <div className="pointer-events-none absolute -bottom-1 left-0 right-0 z-30 flex items-center">
+          <span className="h-2.5 w-2.5 rounded-full bg-blue-500 shadow" />
+          <div className="h-0.5 flex-1 rounded-full bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.9)]" />
+        </div>
+      )}
     </div>
   );
 }

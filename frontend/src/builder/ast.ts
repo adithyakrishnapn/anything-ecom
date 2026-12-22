@@ -103,3 +103,66 @@ export function cloneNodeWithNewIds(node: BuilderNode): BuilderNode {
     children: node.children?.map(cloneNodeWithNewIds),
   };
 }
+
+export function isDescendantNode(root: BuilderNode, ancestorId: string, candidateId: string): boolean {
+  if (ancestorId === candidateId) return true;
+  const ancestor = findNodeById(root, ancestorId);
+  if (!ancestor) return false;
+  return Boolean(findNodeById(ancestor, candidateId));
+}
+
+function insertAtRelativePosition(
+  root: BuilderNode,
+  nodeToInsert: BuilderNode,
+  targetId: string,
+  position: 'before' | 'after' | 'inside'
+): BuilderNode {
+  if (position === 'inside') {
+    return insertChildNode(root, targetId, nodeToInsert);
+  }
+  if (!root.children?.length) return root;
+
+  const idx = root.children.findIndex((c) => c.id === targetId);
+  if (idx !== -1) {
+    const next = [...root.children];
+    const insertIdx = position === 'before' ? idx : idx + 1;
+    next.splice(insertIdx, 0, nodeToInsert);
+    return { ...root, children: next };
+  }
+
+  let changed = false;
+  const nextChildren = root.children.map((child) => {
+    const updated = insertAtRelativePosition(child, nodeToInsert, targetId, position);
+    if (updated !== child) changed = true;
+    return updated;
+  });
+  return changed ? { ...root, children: nextChildren } : root;
+}
+
+export function insertNodeAtTarget(
+  root: BuilderNode,
+  newNode: BuilderNode,
+  targetId: string,
+  position: 'before' | 'after' | 'inside'
+): BuilderNode {
+  if (targetId === root.id && position !== 'inside') {
+    return insertChildNode(root, root.id, newNode);
+  }
+  return insertAtRelativePosition(root, newNode, targetId, position);
+}
+
+export function moveNodeToTarget(
+  root: BuilderNode,
+  sourceId: string,
+  targetId: string,
+  position: 'before' | 'after' | 'inside'
+): BuilderNode {
+  if (sourceId === root.id || sourceId === targetId) return root;
+  if (isDescendantNode(root, sourceId, targetId)) return root;
+
+  const sourceNode = findNodeById(root, sourceId);
+  if (!sourceNode) return root;
+
+  const withoutSource = removeNodeById(root, sourceId);
+  return insertNodeAtTarget(withoutSource, sourceNode, targetId, position);
+}
