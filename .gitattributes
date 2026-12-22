@@ -1,0 +1,2 @@
+# Arri auto-generates the TypeScript RPC client with LF line endings.
+frontend/src/lib/arriClient.ts text eol=lf
