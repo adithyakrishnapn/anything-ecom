@@ -236,12 +236,38 @@ function Grid({
   );
 }
 
+function wrapOptionalLink(
+  content: ReactNode,
+  href?: string,
+  openInNewTab?: boolean,
+  underline = false
+): ReactNode {
+  const cleanHref = typeof href === 'string' ? href.trim() : '';
+  if (!cleanHref) return content;
+  return (
+    <a
+      href={cleanHref}
+      target={openInNewTab ? '_blank' : undefined}
+      rel={openInNewTab ? 'noopener noreferrer' : undefined}
+      style={{
+        color: 'inherit',
+        textDecoration: underline ? 'underline' : 'none',
+        cursor: 'pointer',
+      }}
+    >
+      {content}
+    </a>
+  );
+}
+
 function Heading({
   text = 'Heading',
   level = 'h2',
   align = 'left',
   color,
   fontSize,
+  href,
+  openInNewTab,
   style,
 }: {
   text?: string;
@@ -249,6 +275,8 @@ function Heading({
   align?: 'left' | 'center' | 'right';
   color?: string;
   fontSize?: number;
+  href?: string;
+  openInNewTab?: boolean;
   style?: CSSProperties;
 }) {
   const sizes: Record<string, string> = {
@@ -270,7 +298,7 @@ function Heading({
         ...style,
       }}
     >
-      {text}
+      {wrapOptionalLink(text, href, openInNewTab, false)}
     </Tag>
   );
 }
@@ -280,12 +308,16 @@ function TextBlock({
   align = 'left',
   color,
   fontSize = 16,
+  href,
+  openInNewTab,
   style,
 }: {
   text?: string;
   align?: 'left' | 'center' | 'right';
   color?: string;
   fontSize?: number;
+  href?: string;
+  openInNewTab?: boolean;
   style?: CSSProperties;
 }) {
   return (
@@ -299,7 +331,7 @@ function TextBlock({
         ...style,
       }}
     >
-      {text}
+      {wrapOptionalLink(text, href, openInNewTab, false)}
     </p>
   );
 }
@@ -309,12 +341,16 @@ function Badge({
   bgColor = '#e2e8f0',
   textColor = '#0f172a',
   borderRadius = 9999,
+  href,
+  openInNewTab,
   style,
 }: {
   text?: string;
   bgColor?: string;
   textColor?: string;
   borderRadius?: number;
+  href?: string;
+  openInNewTab?: boolean;
   style?: CSSProperties;
 }) {
   return (
@@ -333,7 +369,7 @@ function Badge({
         ...style,
       }}
     >
-      {text}
+      {wrapOptionalLink(text, href, openInNewTab, false)}
     </span>
   );
 }
@@ -341,6 +377,7 @@ function Badge({
 function ActionButton({
   label = 'Shop Now',
   href = '#',
+  openInNewTab = false,
   variant = 'solid',
   bgColor = '#0f172a',
   textColor = '#ffffff',
@@ -349,6 +386,7 @@ function ActionButton({
 }: {
   label?: string;
   href?: string;
+  openInNewTab?: boolean;
   variant?: 'solid' | 'outline';
   bgColor?: string;
   textColor?: string;
@@ -359,6 +397,8 @@ function ActionButton({
   return (
     <a
       href={href}
+      target={openInNewTab ? '_blank' : undefined}
+      rel={openInNewTab ? 'noopener noreferrer' : undefined}
       style={{
         display: 'inline-flex',
         alignItems: 'center',
@@ -434,19 +474,24 @@ function IconWidget({
   name = 'sparkles',
   size = 24,
   color = '#0f172a',
+  href,
+  openInNewTab,
   style,
 }: {
   name?: keyof typeof ICON_MAP;
   size?: number;
   color?: string;
+  href?: string;
+  openInNewTab?: boolean;
   style?: CSSProperties;
 }) {
   const IconComp = ICON_MAP[name] ?? Sparkles;
-  return (
+  const iconEl = (
     <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', ...style }}>
       <IconComp size={size} color={color} />
     </span>
   );
+  return wrapOptionalLink(iconEl, href, openInNewTab, false);
 }
 
 function ImageBlock({
@@ -455,6 +500,8 @@ function ImageBlock({
   height = 360,
   objectFit = 'cover',
   borderRadius = 12,
+  href,
+  openInNewTab,
   style,
 }: {
   src?: string;
@@ -462,9 +509,11 @@ function ImageBlock({
   height?: number;
   objectFit?: 'cover' | 'contain';
   borderRadius?: number;
+  href?: string;
+  openInNewTab?: boolean;
   style?: CSSProperties;
 }) {
-  return (
+  const img = (
     <img
       src={src}
       alt={alt}
@@ -478,17 +527,33 @@ function ImageBlock({
       }}
     />
   );
+  const cleanHref = typeof href === 'string' ? href.trim() : '';
+  if (!cleanHref) return img;
+  return (
+    <a
+      href={cleanHref}
+      target={openInNewTab ? '_blank' : undefined}
+      rel={openInNewTab ? 'noopener noreferrer' : undefined}
+      style={{ display: 'block', width: '100%' }}
+    >
+      {img}
+    </a>
+  );
 }
 
 function AnnouncementBar({
   text = 'Free shipping on orders over $75',
   bgColor = '#0f172a',
   textColor = '#f8fafc',
+  href,
+  openInNewTab,
   style,
 }: {
   text?: string;
   bgColor?: string;
   textColor?: string;
+  href?: string;
+  openInNewTab?: boolean;
   style?: CSSProperties;
 }) {
   return (
@@ -503,7 +568,7 @@ function AnnouncementBar({
         ...style,
       }}
     >
-      {text}
+      {wrapOptionalLink(text, href, openInNewTab, false)}
     </div>
   );
 }

@@ -3,9 +3,15 @@
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Check, ChevronLeft, Eye, Sparkles } from 'lucide-react';
+import { Check, ChevronLeft, Eye, Sparkles, Upload } from 'lucide-react';
 import { NodeRenderer } from '@/builder/renderer';
-import { STOREFRONT_TEMPLATES, type StorefrontTemplate } from '@/builder/templates';
+import { DEFAULT_STOREFRONT_PAGE, STOREFRONT_TEMPLATES, type StorefrontTemplate } from '@/builder/templates';
+import {
+  applyTemplateStyleJson,
+  extractTemplateStyleJson,
+  type ParsedTemplateImport,
+} from '@/builder/templateStyle';
+import { ImportStyleModal } from '@/components/studio/ImportStyleModal';
 
 const CATEGORIES = ['All', 'Fashion', 'Electronics', 'Beauty', 'Food & Beverage'] as const;
 
@@ -15,6 +21,7 @@ export default function TemplatesPage() {
   const [storeSlug, setStoreSlug] = useState('demo-store');
   const [applyingId, setApplyingId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
+  const [showImportModal, setShowImportModal] = useState(false);
 
   const filtered = useMemo(
     () =>
@@ -47,6 +54,42 @@ export default function TemplatesPage() {
       router.push(`/studio?store=${encodeURIComponent(targetStore)}&page=home`);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to apply template');
+      setApplyingId(null);
+    }
+  }
+
+  async function handleImportJson(parsed: ParsedTemplateImport) {
+    const targetStore = storeSlug.trim() || 'demo-store';
+    setApplyingId('custom-import');
+    setErrorMsg('');
+    try {
+      const baseDoc = DEFAULT_STOREFRONT_PAGE;
+      const nextRoot =
+        parsed.kind === 'document'
+          ? parsed.root
+          : applyTemplateStyleJson(baseDoc.root, parsed.style);
+      const nextTitle =
+        parsed.kind === 'document'
+          ? parsed.title || 'Custom Storefront'
+          : parsed.style.name || 'Custom Styled Storefront';
+
+      const res = await fetch('/api/pages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          storeSlug: targetStore,
+          pageSlug: 'home',
+          title: nextTitle,
+          treeJson: JSON.stringify(nextRoot),
+        }),
+      });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      router.push(`/studio?store=${encodeURIComponent(targetStore)}&page=home`);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to import template JSON');
       setApplyingId(null);
     }
   }
@@ -85,6 +128,14 @@ export default function TemplatesPage() {
                 className="w-36 rounded-lg border border-neutral-800 bg-[#141414] px-2.5 py-1.5 text-xs font-medium text-white placeholder:text-neutral-600 focus:border-white/40 focus:outline-none"
               />
             </label>
+            <button
+              type="button"
+              onClick={() => setShowImportModal(true)}
+              className="flex items-center gap-1.5 rounded-lg border border-neutral-800 bg-[#141414] px-3 py-1.5 text-xs font-medium text-neutral-200 transition hover:border-neutral-700 hover:text-white"
+            >
+              <Upload className="h-3.5 w-3.5 text-neutral-400" />
+              Import Style / JSON
+            </button>
             <Link
               href={`/studio?store=${encodeURIComponent(storeSlug.trim() || 'demo-store')}&page=home`}
               className="rounded-lg bg-white px-3.5 py-1.5 text-xs font-semibold text-black transition hover:bg-neutral-200"
@@ -209,6 +260,13 @@ export default function TemplatesPage() {
           </span>
         </div>
       </main>
+
+      <ImportStyleModal
+        open={showImportModal}
+        initialStyle={extractTemplateStyleJson(DEFAULT_STOREFRONT_PAGE.root)}
+        onClose={() => setShowImportModal(false)}
+        onImport={(parsed) => void handleImportJson(parsed)}
+      />
     </div>
   );
 }
