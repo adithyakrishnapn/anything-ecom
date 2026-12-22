@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { assertStudioAccess } from '@/lib/auth/studioAuth';
 import {
   loadStoreCatalog,
   saveStoreCatalog,
@@ -9,6 +10,7 @@ import {
   type CatalogProduct,
   type CatalogSettings,
 } from '@/lib/catalogPersistence';
+import { revalidateStoreSeo } from '@/lib/seoPersistence';
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -18,6 +20,10 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const access = await assertStudioAccess(request);
+  if (!access.authorized) {
+    return NextResponse.json({ error: access.reason || 'Forbidden' }, { status: 403 });
+  }
   try {
     const body = (await request.json()) as {
       storeSlug?: string;
@@ -46,6 +52,7 @@ export async function POST(request: Request) {
       marketing: body.marketing ?? existing.marketing,
       settings: body.settings ?? existing.settings,
     });
+    revalidateStoreSeo(body.storeSlug);
 
     return NextResponse.json({ catalog });
   } catch (err) {

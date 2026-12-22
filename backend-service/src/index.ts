@@ -111,7 +111,7 @@ async function main() {
   }
 
   if (config.mode === 'all' || config.mode === 'control') {
-    registerControlRoutes(app, db, config, authResolver);
+    await registerControlRoutes(app, db, config, authResolver);
   }
 
   // Graceful shutdown & connection draining

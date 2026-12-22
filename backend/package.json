@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "arri dev",
     "build": "arri build",
+    "prestart": "arri build",
     "start": "node .output/server.mjs",
     "typecheck": "tsc --noEmit"
   },
@@ -16,7 +17,9 @@
   "dependencies": {
     "@arrirpc/schema": "^0.86.1",
     "@arrirpc/server": "^0.86.1",
-    "arri": "^0.86.1"
+    "@joshmossas/listhen": "^1.11.1",
+    "arri": "^0.86.1",
+    "source-map-support": "^0.5.21"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

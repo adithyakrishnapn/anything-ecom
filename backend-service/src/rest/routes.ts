@@ -150,8 +150,13 @@ export function registerRestRoutes(
         const endTimer = dbQueryDuration.startTimer({ project_ref: ctx.project.ref, operation: 'select' });
 
         const result = await db.runAsRole(ctx.project, ctx.role, ctx.claims, async (client) => {
-          const schema = await schemaCache.getSchema(client, ctx.project.id, schemaName);
-          const table = schema.tables.get(req.params.table);
+          let schema = await schemaCache.getSchema(client, ctx.project.id, schemaName);
+          let table = schema.tables.get(req.params.table);
+          if (!table) {
+            schemaCache.invalidate(ctx.project.id, schemaName);
+            schema = await schemaCache.getSchema(client, ctx.project.id, schemaName);
+            table = schema.tables.get(req.params.table);
+          }
           if (!table) {
             throw Object.assign(new Error(`Relation '${req.params.table}' does not exist`), {
               statusCode: 404,
@@ -252,8 +257,13 @@ export function registerRestRoutes(
 
       const endTimer = dbQueryDuration.startTimer({ project_ref: ctx.project.ref, operation: 'insert' });
       const rows = await db.runAsRole(ctx.project, ctx.role, ctx.claims, async (client) => {
-        const schema = await schemaCache.getSchema(client, ctx.project.id, schemaName);
-        const table = schema.tables.get(req.params.table);
+        let schema = await schemaCache.getSchema(client, ctx.project.id, schemaName);
+        let table = schema.tables.get(req.params.table);
+        if (!table) {
+          schemaCache.invalidate(ctx.project.id, schemaName);
+          schema = await schemaCache.getSchema(client, ctx.project.id, schemaName);
+          table = schema.tables.get(req.params.table);
+        }
         if (!table) {
           throw Object.assign(new Error(`Relation '${req.params.table}' does not exist`), {
             statusCode: 404,

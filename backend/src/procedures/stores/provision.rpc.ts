@@ -1,54 +1,50 @@
 import { defineRpc } from "@arrirpc/server";
 import { a } from "@arrirpc/schema";
+import { provisionStoreInBackendService } from "../../lib/backendService.js";
 
 export default defineRpc({
   method: "post",
   path: "/stores/provision",
   description:
-    "Provisions an isolated multi-tenant project for a merchant store via backend-service",
+    "Provisions or fetches an isolated multi-tenant store + Postgres DB in backend-service",
   params: a.object({
-    storeName: a.string(),
-    customerId: a.string(),
+    storeSlug: a.string(),
+    storeName: a.optional(a.string()),
+    customerId: a.optional(a.string()),
+    customerEmail: a.optional(a.string()),
+    customDomain: a.optional(a.string()),
   }),
   response: a.object({
     ok: a.boolean(),
+    storeSlug: a.string(),
+    customerId: a.string(),
     projectRef: a.string(),
     message: a.string(),
   }),
   handler: async ({ params }) => {
-    const controlUrl = process.env.BACKEND_SERVICE_URL || "http://localhost:8080";
-    const adminToken = process.env.ADMIN_API_TOKEN || "";
-    if (!adminToken) {
+    try {
+      const ctx = await provisionStoreInBackendService({
+        storeSlug: params.storeSlug,
+        storeName: params.storeName,
+        customerId: params.customerId,
+        customerEmail: params.customerEmail,
+        customDomain: params.customDomain,
+      });
+      return {
+        ok: true,
+        storeSlug: ctx.storeSlug,
+        customerId: ctx.customerId,
+        projectRef: ctx.projectRef,
+        message: "Store provisioned and schema initialized in backend-service.",
+      };
+    } catch (err) {
       return {
         ok: false,
+        storeSlug: params.storeSlug,
+        customerId: "",
         projectRef: "",
-        message:
-          "Set ADMIN_API_TOKEN and BACKEND_SERVICE_URL to provision isolated tenant DBs.",
+        message: err instanceof Error ? err.message : "Provisioning failed",
       };
     }
-    const res = await fetch(`${controlUrl}/api/control/projects`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${adminToken}`,
-      },
-      body: JSON.stringify({
-        name: params.storeName,
-        customer_id: params.customerId,
-      }),
-    });
-    if (!res.ok) {
-      return {
-        ok: false,
-        projectRef: "",
-        message: `Control plane returned HTTP ${res.status}`,
-      };
-    }
-    const data = (await res.json()) as { project_ref?: string };
-    return {
-      ok: true,
-      projectRef: data.project_ref ?? "",
-      message: "Provisioned isolated tenant project in backend-service.",
-    };
   },
 });

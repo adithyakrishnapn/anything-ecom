@@ -13,6 +13,8 @@ import {
   Truck,
 } from 'lucide-react';
 import { registerComponent } from '../registry';
+import { useStoreCatalogContext } from '../storeContext';
+import { trackGa4Event } from '@/lib/analytics/ga4';
 
 let registered = false;
 
@@ -674,6 +676,13 @@ function ProductGrid({
   renderItem?: (dataContext: Record<string, unknown>, index: number) => ReactNode;
 }) {
   const [addedId, setAddedId] = useState<string | null>(null);
+  const catalogCtx = useStoreCatalogContext();
+  const currency = catalogCtx?.currency || 'USD';
+  const currencySymbol =
+    currency === 'EUR' ? '€' : currency === 'GBP' ? '£' : currency === 'INR' ? '₹' : '$';
+  const activeProducts = catalogCtx?.products?.filter((p) => p.active) ?? [];
+  const items = activeProducts.length > 0 ? activeProducts : SAMPLE_PRODUCTS;
+
   return (
     <div
       id="products"
@@ -685,20 +694,20 @@ function ProductGrid({
       }}
     >
       {renderItem
-        ? SAMPLE_PRODUCTS.map((product, index) => (
+        ? items.map((product, index) => (
             <React.Fragment key={product.id}>
               {renderItem(
                 {
                   product: {
                     ...product,
-                    formattedPrice: `$${product.price.toFixed(2)}`,
+                    formattedPrice: `${currencySymbol}${product.price.toFixed(2)}`,
                   },
                 },
                 index
               )}
             </React.Fragment>
           ))
-        : SAMPLE_PRODUCTS.map((product) => (
+        : items.map((product) => (
         <div
           key={product.id}
           style={{
@@ -722,7 +731,8 @@ function ProductGrid({
             <div style={{ fontWeight: 600, fontSize: '1rem', color: '#0f172a' }}>{product.title}</div>
             {showPrice && (
               <div style={{ fontWeight: 700, fontSize: '1.05rem', color: '#0f172a' }}>
-                ${product.price.toFixed(2)}
+                {currencySymbol}
+                {product.price.toFixed(2)}
               </div>
             )}
             {showAddToCart && (
@@ -730,6 +740,20 @@ function ProductGrid({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
+                  trackGa4Event('add_to_cart', {
+                    currency,
+                    value: product.price,
+                    items: [
+                      {
+                        item_id: product.id,
+                        item_name: product.title,
+                        item_category: product.category,
+                        price: product.price,
+                        quantity: 1,
+                        currency,
+                      },
+                    ],
+                  });
                   setAddedId(product.id);
                   setTimeout(() => setAddedId(null), 1200);
                 }}
