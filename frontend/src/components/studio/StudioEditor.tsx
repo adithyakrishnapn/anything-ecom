@@ -1023,8 +1023,8 @@ export function StudioEditor({ initialDoc }: { initialDoc?: PageDocument }) {
                   title={label}
                   onClick={() => setLeftTab(tab)}
                   className={`flex h-8 w-8 items-center justify-center rounded-lg transition ${active
-                      ? 'bg-white text-black'
-                      : 'text-neutral-500 hover:bg-[#141414] hover:text-white'
+                    ? 'bg-white text-black'
+                    : 'text-neutral-500 hover:bg-[#141414] hover:text-white'
                     }`}
                 >
                   <Icon className="h-4 w-4" />
@@ -1101,8 +1101,8 @@ export function StudioEditor({ initialDoc }: { initialDoc?: PageDocument }) {
                         setStoreView(storeView === 'components' ? 'layers' : 'components')
                       }
                       className={`flex h-6 w-6 items-center justify-center rounded-md transition ${storeView === 'components'
-                          ? 'bg-white text-black'
-                          : 'text-neutral-400 hover:bg-[#141414] hover:text-white'
+                        ? 'bg-white text-black'
+                        : 'text-neutral-400 hover:bg-[#141414] hover:text-white'
                         }`}
                     >
                       <Plus className="h-3.5 w-3.5" />
@@ -1120,8 +1120,8 @@ export function StudioEditor({ initialDoc }: { initialDoc?: PageDocument }) {
                       }
                     }}
                     className={`flex h-6 w-6 items-center justify-center rounded-md transition ${storeView === 'history'
-                        ? 'bg-white text-black'
-                        : 'text-neutral-400 hover:bg-[#141414] hover:text-white'
+                      ? 'bg-white text-black'
+                      : 'text-neutral-400 hover:bg-[#141414] hover:text-white'
                       }`}
                   >
                     <History className="h-3.5 w-3.5" />
@@ -1150,14 +1150,14 @@ export function StudioEditor({ initialDoc }: { initialDoc?: PageDocument }) {
                       type="button"
                       onClick={() => setBackendTab(tab)}
                       className={`group flex w-full items-center gap-2.5 rounded-xl border p-2.5 text-left transition ${active
-                          ? 'border-neutral-700 bg-[#161616] text-white'
-                          : 'border-transparent bg-[#121212] text-neutral-300 hover:border-neutral-800 hover:bg-[#181818] hover:text-white'
+                        ? 'border-neutral-700 bg-[#161616] text-white'
+                        : 'border-transparent bg-[#121212] text-neutral-300 hover:border-neutral-800 hover:bg-[#181818] hover:text-white'
                         }`}
                     >
                       <div
                         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${active
-                            ? 'border-neutral-600 bg-white text-black'
-                            : 'border-neutral-800 bg-[#1A1A1A] text-neutral-400 group-hover:text-white'
+                          ? 'border-neutral-600 bg-white text-black'
+                          : 'border-neutral-800 bg-[#1A1A1A] text-neutral-400 group-hover:text-white'
                           }`}
                       >
                         <Icon className="h-3.5 w-3.5" />
@@ -1253,8 +1253,8 @@ export function StudioEditor({ initialDoc }: { initialDoc?: PageDocument }) {
                       <div
                         key={page.pageSlug}
                         className={`group flex w-full items-center gap-1.5 rounded-xl border p-1.5 transition ${isCurrent
-                            ? 'border-neutral-700 bg-[#161616] text-white'
-                            : 'border-transparent bg-[#121212] text-neutral-300 hover:border-neutral-800 hover:bg-[#181818] hover:text-white'
+                          ? 'border-neutral-700 bg-[#161616] text-white'
+                          : 'border-transparent bg-[#121212] text-neutral-300 hover:border-neutral-800 hover:bg-[#181818] hover:text-white'
                           }`}
                       >
                         <button
@@ -1437,8 +1437,8 @@ export function StudioEditor({ initialDoc }: { initialDoc?: PageDocument }) {
                           <div className="flex items-center justify-between gap-2">
                             <span
                               className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${isAi
-                                  ? 'bg-white/10 text-white'
-                                  : 'bg-emerald-500/15 text-emerald-300'
+                                ? 'bg-white/10 text-white'
+                                : 'bg-emerald-500/15 text-emerald-300'
                                 }`}
                             >
                               {isAi ? 'AI Edit' : 'Session Save'}
@@ -1684,8 +1684,8 @@ export function StudioEditor({ initialDoc }: { initialDoc?: PageDocument }) {
                                   handleUpdateProduct(product.id, { active: !product.active })
                                 }
                                 className={`rounded-md px-2 py-1 text-[10px] font-semibold ${product.active
-                                    ? 'bg-emerald-500/15 text-emerald-300'
-                                    : 'bg-neutral-800 text-neutral-400'
+                                  ? 'bg-emerald-500/15 text-emerald-300'
+                                  : 'bg-neutral-800 text-neutral-400'
                                   }`}
                               >
                                 {product.active ? 'Active' : 'Draft'}
@@ -1897,8 +1897,8 @@ export function StudioEditor({ initialDoc }: { initialDoc?: PageDocument }) {
                             handleUpdatePayments({ [key]: !catalog.payments[key] })
                           }
                           className={`rounded-lg px-3 py-1.5 text-[11px] font-semibold transition ${catalog.payments[key]
-                              ? 'bg-emerald-500/15 text-emerald-300'
-                              : 'bg-neutral-800 text-neutral-400'
+                            ? 'bg-emerald-500/15 text-emerald-300'
+                            : 'bg-neutral-800 text-neutral-400'
                             }`}
                         >
                           {catalog.payments[key] ? 'Enabled' : 'Disabled'}
@@ -1985,8 +1985,8 @@ export function StudioEditor({ initialDoc }: { initialDoc?: PageDocument }) {
                     onClick={() => setViewport(vp)}
                     title={`${vp} viewport`}
                     className={`rounded-lg p-1.5 transition ${viewport === vp
-                        ? 'bg-white text-black'
-                        : 'text-neutral-400 hover:bg-neutral-800 hover:text-white'
+                      ? 'bg-white text-black'
+                      : 'text-neutral-400 hover:bg-neutral-800 hover:text-white'
                       }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
