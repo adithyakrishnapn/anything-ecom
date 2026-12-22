@@ -176,10 +176,14 @@ services:
       DB_PORT: ${POSTGRES_PORT}
       DB_USER: pgbouncer
       DB_PASSWORD: ${PGBOUNCER_AUTH_PASSWORD}
+      AUTH_TYPE: scram-sha-256
       POOL_MODE: transaction
       MAX_CLIENT_CONN: ${PGBOUNCER_MAX_CLIENT_CONN:-2000}
       DEFAULT_POOL_SIZE: ${PGBOUNCER_DEFAULT_POOL_SIZE:-15}
+    ports:
+      - "127.0.0.1:6432:6432"
     networks:
+      - baas-public
       - baas-internal
     depends_on:
       postgres:
@@ -210,7 +214,10 @@ services:
       - ./postgres/postgresql.conf:/etc/postgresql/postgresql.conf:ro
       - ./postgres/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
       - ./postgres/init-platform.sql:/docker-entrypoint-initdb.d/01-init-platform.sql:ro
+    ports:
+      - "127.0.0.1:5432:5432"
     networks:
+      - baas-public
       - baas-internal
     shm_size: 2g
     mem_limit: 8192m
@@ -231,7 +238,10 @@ services:
     command: "server -dir=/data -s3 -s3.port=8333 -master.volumeSizeLimitMB=1024 -ip=seaweedfs"
     volumes:
       - seaweed_data:/data
+    ports:
+      - "127.0.0.1:8333:8333"
     networks:
+      - baas-public
       - baas-internal
     mem_limit: 512m
     cpus: 2.0
@@ -251,7 +261,10 @@ services:
     command: ["valkey-server", "--maxmemory", "200mb", "--maxmemory-policy", "allkeys-lru", "--save", ""]
     volumes:
       - valkey_data:/data
+    ports:
+      - "127.0.0.1:6380:6379"
     networks:
+      - baas-public
       - baas-internal
     mem_limit: 256m
     cpus: 0.5

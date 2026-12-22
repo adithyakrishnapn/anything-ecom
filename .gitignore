@@ -15,6 +15,7 @@ dist/
 
 # Runtime / local data
 data/local-storage/
+frontend/.data/
 
 # Logs & OS files
 *.log

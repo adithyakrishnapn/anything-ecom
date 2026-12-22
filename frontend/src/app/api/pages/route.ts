@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server';
+import { assertStudioAccess } from '@/lib/auth/studioAuth';
 import {
   deletePersistedPage,
   listPersistedPages,
   loadPersistedPage,
   savePersistedPage,
 } from '@/lib/pagePersistence';
+import { revalidateStoreSeo } from '@/lib/seoPersistence';
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -21,6 +23,10 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const access = await assertStudioAccess(request);
+  if (!access.authorized) {
+    return NextResponse.json({ error: access.reason || 'Forbidden' }, { status: 403 });
+  }
   try {
     const body = (await request.json()) as {
       storeSlug?: string;
@@ -49,6 +55,7 @@ export async function POST(request: Request) {
       sessionId: body.sessionId,
       summary: body.summary,
     });
+    revalidateStoreSeo(body.storeSlug, [`/store/${body.storeSlug}/${body.pageSlug}`]);
 
     return NextResponse.json(result);
   } catch (err) {
@@ -60,9 +67,14 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const access = await assertStudioAccess(request);
+  if (!access.authorized) {
+    return NextResponse.json({ error: access.reason || 'Forbidden' }, { status: 403 });
+  }
   const { searchParams } = new URL(request.url);
   const storeSlug = searchParams.get('storeSlug') || 'demo-store';
   const pageSlug = searchParams.get('pageSlug') || 'home';
   const deleted = await deletePersistedPage(storeSlug, pageSlug);
+  revalidateStoreSeo(storeSlug, [`/store/${storeSlug}/${pageSlug}`]);
   return NextResponse.json({ deleted });
 }
