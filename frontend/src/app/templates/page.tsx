@@ -89,8 +89,10 @@ export default function TemplatesPage() {
       }
       router.push(`/studio?store=${encodeURIComponent(targetStore)}&page=home`);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Failed to import template JSON');
+      const msg = err instanceof Error ? err.message : 'Failed to import template JSON';
+      setErrorMsg(msg);
       setApplyingId(null);
+      throw new Error(msg);
     }
   }
 
@@ -265,7 +267,7 @@ export default function TemplatesPage() {
         open={showImportModal}
         initialStyle={extractTemplateStyleJson(DEFAULT_STOREFRONT_PAGE.root)}
         onClose={() => setShowImportModal(false)}
-        onImport={(parsed) => void handleImportJson(parsed)}
+        onImport={handleImportJson}
       />
     </div>
   );

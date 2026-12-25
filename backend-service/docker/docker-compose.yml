@@ -235,7 +235,7 @@ services:
     image: chrislusf/seaweedfs:3.85
     container_name: baas-seaweedfs
     restart: unless-stopped
-    command: "server -dir=/data -s3 -s3.port=8333 -master.volumeSizeLimitMB=1024 -ip=seaweedfs"
+    command: "server -dir=/data -s3 -s3.port=8333 -master.volumeSizeLimitMB=1024 -ip=seaweedfs -ip.bind=0.0.0.0"
     volumes:
       - seaweed_data:/data
     ports:
@@ -246,7 +246,7 @@ services:
     mem_limit: 512m
     cpus: 2.0
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9333/cluster/status"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9333/cluster/status >/dev/null && wget -qO- http://127.0.0.1:8333/ >/dev/null"]
       interval: 10s
       timeout: 5s
       retries: 5

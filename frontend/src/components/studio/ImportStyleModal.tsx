@@ -17,7 +17,7 @@ export function ImportStyleModal({
   open: boolean;
   initialStyle: TemplateStyleConfig;
   onClose: () => void;
-  onImport: (result: ParsedTemplateImport) => void;
+  onImport: (result: ParsedTemplateImport) => Promise<void> | void;
 }) {
   const [tab, setTab] = useState<'import' | 'create'>('import');
   const [rawJson, setRawJson] = useState<string>(() =>
@@ -25,6 +25,7 @@ export function ImportStyleModal({
   );
   const [styleForm, setStyleForm] = useState<TemplateStyleConfig>(initialStyle);
   const [error, setError] = useState<string>('');
+  const [submitting, setSubmitting] = useState<boolean>(false);
   const wasOpenRef = useRef(false);
 
   useEffect(() => {
@@ -64,19 +65,31 @@ export function ImportStyleModal({
     }
   }
 
-  function handleApplyRawJson() {
+  async function handleApplyRawJson() {
+    setSubmitting(true);
+    setError('');
     try {
       const parsed = parseImportedTemplateJson(rawJson);
-      onImport(parsed);
+      await onImport(parsed);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Invalid JSON');
+      setError(err instanceof Error ? err.message : 'Invalid JSON or failed to save');
+    } finally {
+      setSubmitting(false);
     }
   }
 
-  function handleApplyCustomStyle() {
-    onImport({ kind: 'style', style: styleForm });
-    onClose();
+  async function handleApplyCustomStyle() {
+    setSubmitting(true);
+    setError('');
+    try {
+      await onImport({ kind: 'style', style: styleForm });
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to save custom style');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   function handleDownloadStyleJson() {
@@ -304,11 +317,16 @@ export function ImportStyleModal({
           </button>
           <button
             type="button"
-            onClick={tab === 'import' ? handleApplyRawJson : handleApplyCustomStyle}
-            className="flex items-center gap-1.5 rounded-lg bg-white px-4 py-1.5 text-xs font-semibold text-black transition hover:bg-neutral-200"
+            disabled={submitting}
+            onClick={() => void (tab === 'import' ? handleApplyRawJson() : handleApplyCustomStyle())}
+            className="flex items-center gap-1.5 rounded-lg bg-white px-4 py-1.5 text-xs font-semibold text-black transition hover:bg-neutral-200 disabled:opacity-50"
           >
             <Check className="h-3.5 w-3.5" />
-            {tab === 'import' ? 'Import & Apply' : 'Apply Custom Style'}
+            {submitting
+              ? 'Applying & Saving...'
+              : tab === 'import'
+                ? 'Import & Apply'
+                : 'Apply Custom Style'}
           </button>
         </div>
       </div>
