@@ -73,6 +73,33 @@ import type {
   StoreCatalog,
 } from '@/lib/catalogPersistence';
 import { ImportStyleModal } from './ImportStyleModal';
+import { ImagePropEditor, type ImageDataSourceOption } from './ImagePropEditor';
+
+function hasAncestorOfType(
+  node: BuilderNode,
+  targetId: string,
+  ancestorType: string,
+  insideMatch = false
+): boolean {
+  const nextInside = insideMatch || node.type === ancestorType;
+  if (node.id === targetId) return nextInside;
+  for (const child of node.children || []) {
+    if (hasAncestorOfType(child, targetId, ancestorType, nextInside)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function getImageDataSourceOptions(
+  root: BuilderNode,
+  nodeId: string
+): ImageDataSourceOption[] {
+  if (hasAncestorOfType(root, nodeId, 'ProductGrid')) {
+    return [{ label: 'Product Image', value: '{{product.image}}' }];
+  }
+  return [];
+}
 import { MarketingWorkspace } from './marketing/MarketingWorkspace';
 
 type Viewport = 'desktop' | 'tablet' | 'mobile';
@@ -2209,10 +2236,47 @@ return (
             <div className="space-y-3 border-t border-neutral-800/80 pt-4">
               <div className="text-[11px] font-semibold text-neutral-300">Component Props</div>
               {Object.entries(selectedMeta.props)
-                .filter(([propKey]) => propKey !== 'href' && propKey !== 'openInNewTab')
+                .filter(([propKey]) => {
+                  if (propKey === 'href' || propKey === 'openInNewTab') return false;
+                  if (
+                    selectedNode.type === 'Image' &&
+                    (propKey === 'alt' ||
+                      propKey === 'height' ||
+                      propKey === 'objectFit' ||
+                      propKey === 'objectPosition' ||
+                      propKey === 'borderRadius')
+                  ) {
+                    return false;
+                  }
+                  return true;
+                })
                 .map(([propKey, spec]) => {
                   const val = selectedNode.props[propKey];
                   const label = spec.displayName || propKey;
+                  if (spec.type === 'imageUrl') {
+                    return (
+                      <ImagePropEditor
+                        key={propKey}
+                        storeSlug={doc.storeSlug}
+                        value={String(val ?? spec.defaultValue ?? '')}
+                        alt={String(selectedNode.props.alt ?? '')}
+                        height={Number(selectedNode.props.height ?? 360)}
+                        objectFit={
+                          selectedNode.props.objectFit === 'contain' ? 'contain' : 'cover'
+                        }
+                        objectPosition={
+                          (['center', 'top', 'bottom', 'left', 'right'].includes(
+                            String(selectedNode.props.objectPosition ?? '')
+                          )
+                            ? String(selectedNode.props.objectPosition)
+                            : 'center') as 'center' | 'top' | 'bottom' | 'left' | 'right'
+                        }
+                        borderRadius={Number(selectedNode.props.borderRadius ?? 12)}
+                        dataSourceOptions={getImageDataSourceOptions(doc.root, selectedNode.id)}
+                        onUpdateProp={handleUpdateProp}
+                      />
+                    );
+                  }
                   if (spec.type === 'boolean') {
                     return (
                       <label key={propKey} className="flex items-center justify-between gap-2 py-0.5">

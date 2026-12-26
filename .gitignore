@@ -17,6 +17,14 @@ dist/
 data/local-storage/
 frontend/.data/
 
+# Local AI image editing server models & Python venv
+.venv/
+venv/
+ai-server/models/
+ai-server/.venv/
+ai-server/__pycache__/
+*.onnx
+
 # Logs & OS files
 *.log
 .DS_Store
