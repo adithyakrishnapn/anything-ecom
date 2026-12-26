@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT_PATH = ROOT / "docs" / "architecture.svg"
 
 WIDTH = 1280
-HEIGHT = 820
+HEIGHT = 960
 
 
 def box(
@@ -130,10 +130,11 @@ def build_svg() -> str:
         '<text x="48" y="48" fill="#FFFFFF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="24" font-weight="800">anything-ecom Architecture</text>',
         '<text x="48" y="70" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">Control-plane / Data-plane multi-tenant e-commerce builder with isolated store databases &amp; S3 asset storage</text>',
         # Legend
-        '<rect x="910" y="32" width="322" height="36" rx="10" fill="#111318" stroke="#27272A"/>',
-        '<circle cx="932" cy="50" r="4.5" fill="#38BDF8"/><text x="944" y="54" fill="#D1D5DB" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Control / App</text>',
-        '<circle cx="1044" cy="50" r="4.5" fill="#34D399"/><text x="1056" y="54" fill="#D1D5DB" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">DB / Storage</text>',
-        '<circle cx="1152" cy="50" r="4.5" fill="#A78BFA"/><text x="1164" y="54" fill="#D1D5DB" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Multi-Tenant</text>',
+        '<rect x="850" y="32" width="382" height="36" rx="10" fill="#111318" stroke="#27272A"/>',
+        '<circle cx="872" cy="50" r="4.5" fill="#38BDF8"/><text x="884" y="54" fill="#D1D5DB" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Control / App</text>',
+        '<circle cx="976" cy="50" r="4.5" fill="#34D399"/><text x="988" y="54" fill="#D1D5DB" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">DB / Storage</text>',
+        '<circle cx="1078" cy="50" r="4.5" fill="#A78BFA"/><text x="1090" y="54" fill="#D1D5DB" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Multi-Tenant</text>',
+        '<circle cx="1174" cy="50" r="4.5" fill="#F59E0B"/><text x="1186" y="54" fill="#D1D5DB" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">AI Server</text>',
         # Clients
         box(
             48,
@@ -356,6 +357,60 @@ def build_svg() -> str:
             ["Prometheus + Grafana"],
             accent="#6B7280",
         ),
+        # Local AI Image Editing Server (below Data Plane & Control Plane)
+        group_frame(
+            48,
+            792,
+            1184,
+            122,
+            "Local AI Image Editing Service — ai-server/ (Python venv, pnpm run ai)",
+            stroke="#78350F",
+            fill="#120E06",
+            label_color="#F59E0B",
+        ),
+        box(
+            74,
+            828,
+            410,
+            70,
+            "ai-server/main.py — FastAPI (PixForge)",
+            [
+                "Background removal (rembg), smart crop, shadow,",
+                "aspect ratios, auto-enhance, WebP/PNG/JPEG",
+            ],
+            accent="#F59E0B",
+            badge=":8090",
+            badge_bg="#78350F",
+            badge_fg="#FDE68A",
+        ),
+        box(
+            514,
+            828,
+            340,
+            70,
+            "ai-server/models/ (gitignored)",
+            [
+                "Local ONNX cache via U2NET_HOME:",
+                "u2netp (~4.7MB)  •  silueta (~43MB)  •  u2net (~176MB)",
+            ],
+            accent="#F59E0B",
+            badge="ONNX",
+            badge_bg="#78350F",
+            badge_fg="#FDE68A",
+        ),
+        box(
+            884,
+            828,
+            322,
+            70,
+            "ai-server/.venv/ (gitignored)",
+            [
+                "Setup: pnpm run setup:ai",
+                "fastapi, uvicorn, pillow, rembg, onnxruntime",
+            ],
+            accent="#6B7280",
+            badge="Python",
+        ),
         # Arrows
         arrow(306, 178, 306, 256, "HTTP", "#38BDF8", label_dx=34, label_dy=0),
         arrow(306, 390, 306, 434, "Arri RPC", "#38BDF8", label_dx=46, label_dy=0),
@@ -370,6 +425,11 @@ def build_svg() -> str:
             label_dx=-2,
             label_dy=-18,
         ),
+        '<path d="M 74 340 L 24 340 L 24 863 L 72 863" fill="none" stroke="#F59E0B" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-F59E0B)"/>',
+        '<rect x="10" y="592" width="32" height="106" rx="5" fill="#09090B" stroke="#78350F" stroke-width="1"/>',
+        '<text x="29" y="645" text-anchor="middle" fill="#FDE68A" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5" transform="rotate(-90 29 645)">/api/ai/image</text>',
+        arrow(484, 863, 512, 863, "", "#F59E0B"),
+        arrow(854, 863, 882, 863, "", "#6B7280"),
         arrow(723, 330, 723, 362, "", "#A78BFA"),
         arrow(919, 330, 919, 362, "", "#A78BFA"),
         arrow(1115, 330, 1115, 362, "", "#A78BFA"),
@@ -378,7 +438,7 @@ def build_svg() -> str:
         arrow(821, 568, 821, 596, "", "#34D399"),
         arrow(1115, 460, 1115, 500, "", "#34D399"),
         # Footer note
-        '<text x="48" y="798" fill="#6B7280" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5">Generated by scripts/generate_architecture.py  •  Run: pnpm run docs:architecture  •  Add more Data Plane Shards via stores.service_url</text>',
+        '<text x="48" y="942" fill="#6B7280" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5">Generated by scripts/generate_architecture.py  •  Run: pnpm run docs:architecture  •  Add more Data Plane Shards via stores.service_url</text>',
     ]
 
     return (
