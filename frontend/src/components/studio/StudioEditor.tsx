@@ -896,7 +896,6 @@ async function handleImportTemplateOrStyle(parsed: ParsedTemplateImport) {
     }
     setSelectedId(parsed.root.id);
     triggerDropAnimation(parsed.root.id);
-    await persistPageChanges(parsed.root, nextTitle, 'Imported & saved Page JSON');
     const result = await persistPageChanges(
       parsed.root,
       nextTitle,
@@ -911,8 +910,7 @@ async function handleImportTemplateOrStyle(parsed: ParsedTemplateImport) {
   const styledRoot = applyTemplateStyleJson(doc.root, parsed.style);
   commitRoot(styledRoot);
   triggerDropAnimation(styledRoot.id);
-  await persistPageChanges(
-    const result = await persistPageChanges(
+  const result = await persistPageChanges(
     styledRoot,
     doc.title,
     `Applied & saved style: ${parsed.style.name || 'Custom JSON'}`
@@ -1010,16 +1008,7 @@ return (
           <Download className="h-3.5 w-3.5 text-neutral-400" />
           JSON
         </button>
-        <Link
-          href={
-            doc.pageSlug === 'home'
-              ? `/store/${doc.storeSlug}`
-              : `/store/${doc.storeSlug}/${doc.pageSlug}`
-          }
-          target="_blank"
-          title="Preview Live Storefront"
-          className="flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-800 bg-[#141414] text-neutral-400 transition hover:border-neutral-700 hover:text-white"
-          <button
+        <button
           type="button"
           onClick={() => void handlePreviewLive()}
           disabled={saveStatus === 'saving'}
@@ -1027,8 +1016,7 @@ return (
           className="flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-800 bg-[#141414] text-neutral-400 transition hover:border-neutral-700 hover:text-white disabled:opacity-50"
         >
           <Eye className="h-4 w-4" />
-        </Link>
-      </button>
+        </button>
       <button
         type="button"
         onClick={handleSave}
@@ -2387,7 +2375,6 @@ return (
     open={showImportModal}
     initialStyle={extractTemplateStyleJson(doc.root)}
     onClose={() => setShowImportModal(false)}
-    onImport={(parsed) => void handleImportTemplateOrStyle(parsed)}
     onImport={handleImportTemplateOrStyle}
   />
     </div >

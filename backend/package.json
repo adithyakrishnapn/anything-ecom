@@ -8,7 +8,10 @@
     "build": "arri build",
     "prestart": "arri build",
     "start": "node .output/server.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:push": "drizzle-kit push",
+    "db:generate": "drizzle-kit generate",
+    "db:studio": "drizzle-kit studio"
   },
   "keywords": [],
   "author": "",
@@ -19,10 +22,14 @@
     "@arrirpc/server": "^0.86.1",
     "@joshmossas/listhen": "^1.11.1",
     "arri": "^0.86.1",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1",
     "source-map-support": "^0.5.21"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }

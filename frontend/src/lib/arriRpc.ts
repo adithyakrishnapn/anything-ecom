@@ -2,7 +2,7 @@ const ARRI_BASE_URL = (
   process.env.NEXT_PUBLIC_ARRI_API_URL ||
   process.env.NEXT_PUBLIC_PLATFORM_API_URL ||
   'http://localhost:3001'
-).replace(/\/$/, '');
+).replace(/\/+$/, '').replace(/\/rpc$/, '');
 
 export function getArriBaseUrl(): string {
   return ARRI_BASE_URL;

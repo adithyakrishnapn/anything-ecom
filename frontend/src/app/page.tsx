@@ -22,10 +22,16 @@ export default function HomePage() {
               Templates
             </Link>
             <Link
-              href="/studio"
+              href="/login"
+              className="rounded-lg border border-neutral-800 bg-[#141414] px-3 py-1.5 text-xs font-medium text-neutral-300 transition hover:border-neutral-700 hover:text-white"
+            >
+              Sign In
+            </Link>
+            <Link
+              href="/dashboard"
               className="rounded-lg bg-white px-3.5 py-1.5 text-xs font-semibold text-black transition hover:bg-neutral-200"
             >
-              Open Studio
+              Dashboard
             </Link>
           </div>
         </div>

@@ -244,6 +244,40 @@ export async function registerControlRoutes(
     return { customers: res.rows };
   });
 
+  app.get<{ Params: { customerId: string } }>(
+    '/api/control/customers/:customerId/stores',
+    adminGuard,
+    async (req, reply) => {
+      const customerId = req.params.customerId?.trim();
+      if (!customerId) {
+        return reply.code(400).send({ error: 'customerId is required' });
+      }
+      const res = await db.getMetaPool().query(
+        `SELECT s.id, s.store_slug, s.customer_id, s.project_id, s.store_ref, s.custom_domain, s.status, s.created_at, s.updated_at,
+                p.name AS project_name, p.db_name
+         FROM stores s
+         JOIN projects p ON p.id = s.project_id
+         WHERE s.customer_id = $1 AND s.status != 'deleted'
+         ORDER BY s.created_at DESC`,
+        [customerId]
+      );
+      return {
+        stores: res.rows.map((r) => ({
+          id: r.id,
+          storeSlug: r.store_slug,
+          storeName: r.project_name || r.store_slug,
+          customerId: r.customer_id,
+          projectId: r.project_id,
+          storeRef: r.store_ref,
+          dbName: r.db_name,
+          customDomain: r.custom_domain ?? '',
+          status: r.status,
+          createdAt: r.created_at,
+        })),
+      };
+    }
+  );
+
   // List Projects with usage
   app.get('/api/control/projects', adminGuard, async () => {
     const res = await db.getMetaPool().query(
@@ -303,12 +337,12 @@ export async function registerControlRoutes(
   });
 
   // ===========================================================================
-  // Storefront Tenant Registry (store_slug <-> customer_id <-> project_ref)
+  // Storefront Tenant Registry (store_slug <-> customer_id <-> store_ref)
   // ===========================================================================
 
   app.get('/api/control/stores', adminGuard, async () => {
     const res = await db.getMetaPool().query(
-      `SELECT s.id, s.store_slug, s.customer_id, s.project_id, s.project_ref, s.custom_domain, s.status, s.created_at, s.updated_at
+      `SELECT s.id, s.store_slug, s.customer_id, s.project_id, s.store_ref, s.custom_domain, s.status, s.created_at, s.updated_at
        FROM stores s
        WHERE s.status != 'deleted'
        ORDER BY s.created_at DESC`
@@ -322,7 +356,7 @@ export async function registerControlRoutes(
     async (req, reply) => {
       const cleanDomain = req.params.domain.trim().toLowerCase().replace(/^www\./, '');
       const res = await db.getMetaPool().query(
-        `SELECT s.store_slug, s.project_ref, s.custom_domain, s.customer_id
+        `SELECT s.store_slug, s.store_ref, s.custom_domain, s.customer_id
          FROM stores s
          WHERE s.status = 'active'
            AND (lower(s.custom_domain) = $1 OR lower(s.custom_domain) = $2)
@@ -342,7 +376,7 @@ export async function registerControlRoutes(
     async (req, reply) => {
       const meta = db.getMetaPool();
       const res = await meta.query(
-        `SELECT s.id, s.store_slug, s.customer_id, s.project_id, s.project_ref, s.custom_domain, s.status,
+        `SELECT s.id, s.store_slug, s.customer_id, s.project_id, s.store_ref, s.custom_domain, s.status,
                 p.db_name, p.db_host, p.db_port, p.max_db_connections, p.statement_timeout_ms
          FROM stores s
          JOIN projects p ON p.id = s.project_id
@@ -358,7 +392,7 @@ export async function registerControlRoutes(
       // Ensure storefront tables exist on this tenant DB
       await applyStorefrontSchema(db, {
         id: row.project_id,
-        ref: row.project_ref,
+        ref: row.store_ref,
         dbName: row.db_name,
         dbHost: config.pgHost,
         dbPort: config.pgPort,
@@ -382,7 +416,7 @@ export async function registerControlRoutes(
           storeSlug: row.store_slug,
           customerId: row.customer_id,
           projectId: row.project_id,
-          projectRef: row.project_ref,
+          storeRef: row.store_ref,
           customDomain: row.custom_domain ?? '',
           status: row.status,
         },
@@ -413,7 +447,7 @@ export async function registerControlRoutes(
     const meta = db.getMetaPool();
 
     const existing = await meta.query(
-      `SELECT s.id, s.store_slug, s.customer_id, s.project_id, s.project_ref, s.custom_domain, s.status
+      `SELECT s.id, s.store_slug, s.customer_id, s.project_id, s.store_ref, s.custom_domain, s.status
        FROM stores s WHERE s.store_slug = $1 AND s.status != 'deleted' LIMIT 1`,
       [storeSlug]
     );
@@ -431,7 +465,7 @@ export async function registerControlRoutes(
           storeSlug: row.store_slug,
           customerId: row.customer_id,
           projectId: row.project_id,
-          projectRef: row.project_ref,
+          storeRef: row.store_ref,
           customDomain: row.custom_domain ?? '',
           status: row.status,
         },
@@ -460,9 +494,9 @@ export async function registerControlRoutes(
 
     const customDomain = req.body?.customDomain?.trim().toLowerCase() || null;
     const storeRes = await meta.query(
-      `INSERT INTO stores (store_slug, customer_id, project_id, project_ref, custom_domain)
+      `INSERT INTO stores (store_slug, customer_id, project_id, store_ref, custom_domain)
        VALUES ($1, $2, $3, $4, $5)
-       RETURNING id, store_slug, customer_id, project_id, project_ref, custom_domain, status`,
+       RETURNING id, store_slug, customer_id, project_id, store_ref, custom_domain, status`,
       [storeSlug, customerId, provisioned.project.id, provisioned.project.ref, customDomain]
     );
     const created = storeRes.rows[0];
@@ -472,7 +506,8 @@ export async function registerControlRoutes(
         storeSlug: created.store_slug,
         customerId: created.customer_id,
         projectId: created.project_id,
-        projectRef: created.project_ref,
+        storeRef: created.store_ref,
+        dbName: provisioned.project.db_name,
         customDomain: created.custom_domain ?? '',
         status: created.status,
       },
@@ -495,7 +530,7 @@ export async function registerControlRoutes(
            status = COALESCE($5, status),
            updated_at = now()
        WHERE store_slug = $1 AND status != 'deleted'
-       RETURNING id, store_slug, customer_id, project_id, project_ref, custom_domain, status`,
+       RETURNING id, store_slug, customer_id, project_id, store_ref, custom_domain, status`,
       [
         req.params.storeSlug.trim(),
         cleanDomain !== undefined,
@@ -514,7 +549,7 @@ export async function registerControlRoutes(
         storeSlug: row.store_slug,
         customerId: row.customer_id,
         projectId: row.project_id,
-        projectRef: row.project_ref,
+        storeRef: row.store_ref,
         customDomain: row.custom_domain ?? '',
         status: row.status,
       },

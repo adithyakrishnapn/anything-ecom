@@ -7,7 +7,8 @@ export interface StoreContext {
   storeSlug: string;
   customerId: string;
   projectId: string;
-  projectRef: string;
+  storeRef: string;
+  dbName?: string;
   customDomain: string;
   status: string;
   anonKey: string;
@@ -77,7 +78,7 @@ function tenantHeaders(
     ...(hasBody ? { "Content-Type": "application/json" } : {}),
     Authorization: `Bearer ${ctx.serviceRoleKey}`,
     apikey: ctx.serviceRoleKey,
-    "X-Project-Ref": ctx.projectRef,
+    "X-Store-Ref": ctx.storeRef,
     ...(prefer ? { Prefer: prefer } : {}),
   };
 }
@@ -115,7 +116,8 @@ export async function provisionStoreInBackendService(input: {
       storeSlug: string;
       customerId: string;
       projectId: string;
-      projectRef: string;
+      storeRef: string;
+      dbName?: string;
       customDomain?: string;
       status: string;
     };
@@ -126,7 +128,8 @@ export async function provisionStoreInBackendService(input: {
     storeSlug: data.store.storeSlug,
     customerId: data.store.customerId,
     projectId: data.store.projectId,
-    projectRef: data.store.projectRef,
+    storeRef: data.store.storeRef,
+    dbName: data.store.dbName,
     customDomain: data.store.customDomain ?? "",
     status: data.store.status,
     anonKey: data.keys.anon,
@@ -163,7 +166,7 @@ export async function ensureStoreContext(
         storeSlug: string;
         customerId: string;
         projectId: string;
-        projectRef: string;
+        storeRef: string;
         customDomain?: string;
         status: string;
       };
@@ -174,7 +177,7 @@ export async function ensureStoreContext(
       storeSlug: data.store.storeSlug,
       customerId: data.store.customerId,
       projectId: data.store.projectId,
-      projectRef: data.store.projectRef,
+      storeRef: data.store.storeRef,
       customDomain: data.store.customDomain ?? "",
       status: data.store.status,
       anonKey: data.keys.anon,
@@ -197,7 +200,7 @@ export async function listStoresFromBackendService(): Promise<
   Array<{
     storeSlug: string;
     customerId: string;
-    projectRef: string;
+    storeRef: string;
     customDomain: string;
     status: string;
   }>
@@ -214,7 +217,7 @@ export async function listStoresFromBackendService(): Promise<
     stores?: Array<{
       store_slug: string;
       customer_id: string;
-      project_ref: string;
+      store_ref: string;
       custom_domain?: string | null;
       status: string;
     }>;
@@ -222,7 +225,7 @@ export async function listStoresFromBackendService(): Promise<
   return (data.stores ?? []).map((s) => ({
     storeSlug: s.store_slug,
     customerId: s.customer_id,
-    projectRef: s.project_ref,
+    storeRef: s.store_ref,
     customDomain: s.custom_domain ?? "",
     status: s.status,
   }));
@@ -230,7 +233,7 @@ export async function listStoresFromBackendService(): Promise<
 
 export async function resolveDomainInBackendService(
   domain: string
-): Promise<{ storeSlug: string; projectRef: string } | null> {
+): Promise<{ storeSlug: string; storeRef: string } | null> {
   const clean = domain
     .split(":")[0]
     .trim()
@@ -251,11 +254,11 @@ export async function resolveDomainInBackendService(
   }
   const data = (await res.json()) as {
     store_slug: string;
-    project_ref: string;
+    store_ref: string;
   };
   return {
     storeSlug: data.store_slug,
-    projectRef: data.project_ref,
+    storeRef: data.store_ref,
   };
 }
 
@@ -299,6 +302,96 @@ export async function createCustomerInBackendService(input: {
     email: string;
     status: string;
   };
+}
+
+export interface PlatformUser {
+  id: string;
+  customerId: string;
+  name: string;
+  email: string;
+  status: string;
+  createdAt?: string;
+}
+
+export async function signupUserInBackendService(input: {
+  name: string;
+  email: string;
+  password: string;
+}): Promise<PlatformUser> {
+  const res = await fetch(`${CONTROL_URL}/api/control/auth/signup`, {
+    method: "POST",
+    headers: adminHeaders(),
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(
+      body?.error || `Signup failed (${await parseErrorDetail(res)})`
+    );
+  }
+  const data = (await res.json()) as { user: PlatformUser };
+  return data.user;
+}
+
+export async function loginUserInBackendService(input: {
+  email: string;
+  password: string;
+}): Promise<PlatformUser> {
+  const res = await fetch(`${CONTROL_URL}/api/control/auth/login`, {
+    method: "POST",
+    headers: adminHeaders(),
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(
+      body?.error || `Login failed (${await parseErrorDetail(res)})`
+    );
+  }
+  const data = (await res.json()) as { user: PlatformUser };
+  return data.user;
+}
+
+export async function listCustomerStoresFromBackendService(
+  customerId: string
+): Promise<
+  Array<{
+    id: string;
+    storeSlug: string;
+    storeName: string;
+    customerId: string;
+    projectId: string;
+    storeRef: string;
+    dbName: string;
+    customDomain: string;
+    status: string;
+    createdAt: string;
+  }>
+> {
+  const res = await fetch(
+    `${CONTROL_URL}/api/control/customers/${encodeURIComponent(customerId)}/stores`,
+    { headers: adminHeaders() }
+  );
+  if (!res.ok) {
+    throw new Error(
+      `backend-service list customer stores failed (${await parseErrorDetail(res)})`
+    );
+  }
+  const data = (await res.json()) as {
+    stores?: Array<{
+      id: string;
+      storeSlug: string;
+      storeName: string;
+      customerId: string;
+      projectId: string;
+      storeRef: string;
+      dbName: string;
+      customDomain: string;
+      status: string;
+      createdAt: string;
+    }>;
+  };
+  return data.stores ?? [];
 }
 
 export async function restSelect<T>(
@@ -411,7 +504,7 @@ export async function uploadStoreAssetToBackendService(
     headers: {
       Authorization: `Bearer ${ctx.serviceRoleKey}`,
       apikey: ctx.serviceRoleKey,
-      "X-Project-Ref": ctx.projectRef,
+      "X-Store-Ref": ctx.storeRef,
       "Content-Type": contentType,
       "x-upsert": "true",
     },
@@ -429,7 +522,7 @@ export async function uploadStoreAssetToBackendService(
       headers: {
         Authorization: `Bearer ${ctx.serviceRoleKey}`,
         apikey: ctx.serviceRoleKey,
-        "X-Project-Ref": ctx.projectRef,
+        "X-Store-Ref": ctx.storeRef,
         "Content-Type": contentType,
         "x-upsert": "true",
       },
@@ -443,5 +536,5 @@ export async function uploadStoreAssetToBackendService(
     );
   }
 
-  return `${PUBLIC_STORAGE_URL}/storage/v1/object/public/${bucket}/${objectPath}?project_ref=${encodeURIComponent(ctx.projectRef)}`;
+  return `${PUBLIC_STORAGE_URL}/storage/v1/object/public/${bucket}/${objectPath}?store_ref=${encodeURIComponent(ctx.storeRef)}`;
 }

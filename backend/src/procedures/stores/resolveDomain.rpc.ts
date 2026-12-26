@@ -12,17 +12,17 @@ export default defineRpc({
   response: a.object({
     found: a.boolean(),
     storeSlug: a.string(),
-    projectRef: a.string(),
+    storeRef: a.string(),
   }),
   handler: async ({ params }) => {
     const resolved = await resolveDomainInBackendService(params.domain);
     if (!resolved) {
-      return { found: false, storeSlug: "", projectRef: "" };
+      return { found: false, storeSlug: "", storeRef: "" };
     }
     return {
       found: true,
       storeSlug: resolved.storeSlug,
-      projectRef: resolved.projectRef,
+      storeRef: resolved.storeRef,
     };
   },
 });

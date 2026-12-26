@@ -15,6 +15,13 @@ app.use(
       methods: ["GET", "POST", "OPTIONS"],
       allowHeaders: ["Content-Type", "Authorization"],
     });
+    const method = event.node.req.method ?? "UNKNOWN";
+    const url = event.node.req.url ?? "";
+    const startedAt = Date.now();
+    event.node.res.on("finish", () => {
+      const ms = Date.now() - startedAt;
+      console.log(`[rpc] ${method} ${url} -> ${event.node.res.statusCode} (${ms}ms)`);
+    });
   })
 );
 
