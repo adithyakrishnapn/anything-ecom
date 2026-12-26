@@ -15,6 +15,7 @@
     "backend-service:down": "docker compose -f backend-service/docker/docker-compose.yml down",
     "reset": "node backend-service/scripts/reset.mjs",
     "reset:backend-service": "node backend-service/scripts/reset.mjs",
+    "docs:architecture": "python scripts/generate_architecture.py",
     "backend-service:test": "pnpm --dir backend-service test",
     "backend-service:typecheck": "pnpm --dir backend-service typecheck",
     "platform-api:dev": "pnpm --dir platform-api dev",

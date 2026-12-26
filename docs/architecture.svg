@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 820" width="1280" height="820" role="img" aria-label="anything-ecom Architecture Diagram">
+<defs>
+  <linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#050507"/>
+    <stop offset="100%" stop-color="#0B0E14"/>
+  </linearGradient>
+  <marker id="arrow-6B7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#6B7280"/></marker>
+  <marker id="arrow-38BDF8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/></marker>
+  <marker id="arrow-34D399" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/></marker>
+  <marker id="arrow-F59E0B" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/></marker>
+  <marker id="arrow-A78BFA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA"/></marker>
+</defs>
+<rect width="1280" height="820" fill="url(#bg-grad)"/>
+<text x="48" y="48" fill="#FFFFFF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="24" font-weight="800">anything-ecom Architecture</text>
+<text x="48" y="70" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">Control-plane / Data-plane multi-tenant e-commerce builder with isolated store databases &amp; S3 asset storage</text>
+<rect x="910" y="32" width="322" height="36" rx="10" fill="#111318" stroke="#27272A"/>
+<circle cx="932" cy="50" r="4.5" fill="#38BDF8"/><text x="944" y="54" fill="#D1D5DB" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Control / App</text>
+<circle cx="1044" cy="50" r="4.5" fill="#34D399"/><text x="1056" y="54" fill="#D1D5DB" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">DB / Storage</text>
+<circle cx="1152" cy="50" r="4.5" fill="#A78BFA"/><text x="1164" y="54" fill="#D1D5DB" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Multi-Tenant</text>
+<g>
+  <rect x="48" y="106" width="1184" height="72" rx="12" fill="#111318" stroke="#2E3645" stroke-width="1.5"/>
+  <rect x="48" y="106" width="5" height="72" rx="2.5" fill="#FFFFFF" opacity="0.9"/>
+  <text x="66" y="134" fill="#F9FAFB" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">Merchants &amp; Shoppers (Browser)</text>
+  <rect x="1120" y="118" width="100" height="20" rx="10" fill="#1E293B"/>
+  <text x="1170.0" y="132" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="600">HTTPS / HTTP</text>
+  <text x="66" y="156" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">Login / Sign Up (/login)   •   Stores Dashboard (/dashboard)   •   Setup &amp; Templates (/dashboard/stores/[slug]/setup)   •   Visual Studio (/studio)   •   Public Storefronts (/store/[slug])</text>
+</g>
+<g>
+  <rect x="48" y="218" width="516" height="554" rx="16" fill="#080D14" stroke="#1E3A5F" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="68" y="242" fill="#38BDF8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">CONTROL PLANE (HOST / APP LAYER)</text>
+</g>
+<g>
+  <rect x="74" y="258" width="464" height="132" rx="12" fill="#111318" stroke="#2A2F3A" stroke-width="1.5"/>
+  <rect x="74" y="258" width="5" height="132" rx="2.5" fill="#38BDF8" opacity="0.9"/>
+  <text x="92" y="286" fill="#F9FAFB" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">frontend/ — Next.js 15 (App Router)</text>
+  <rect x="470" y="270" width="56" height="20" rx="10" fill="#0C4A6E"/>
+  <text x="498.0" y="284" text-anchor="middle" fill="#BAE6FD" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="600">:3002</text>
+  <text x="92" y="308" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">• Auth pages &amp; HttpOnly session cookie (ae_session)</text>
+  <text x="92" y="325" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">• Stores dashboard &amp; blank/template setup flow</text>
+  <text x="92" y="342" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">• AST visual studio, AI page edit, SEO &amp; TipTap blog</text>
+  <text x="92" y="359" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">• /api/templates/apply uploads template assets to bucket</text>
+</g>
+<g>
+  <rect x="74" y="436" width="464" height="142" rx="12" fill="#111318" stroke="#2A2F3A" stroke-width="1.5"/>
+  <rect x="74" y="436" width="5" height="142" rx="2.5" fill="#38BDF8" opacity="0.9"/>
+  <text x="92" y="464" fill="#F9FAFB" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">backend/ — Arri RPC API</text>
+  <rect x="470" y="448" width="56" height="20" rx="10" fill="#0C4A6E"/>
+  <text x="498.0" y="462" text-anchor="middle" fill="#BAE6FD" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="600">:3001</text>
+  <text x="92" y="486" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">• Auth RPCs: /auth/signup, /auth/login, /auth/me</text>
+  <text x="92" y="503" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">• Store RPCs: /stores/provision, /stores/listByCustomer</text>
+  <text x="92" y="520" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">• Content RPCs: /pages/*, /catalog/*, /seo/*, /blog/*</text>
+  <text x="92" y="537" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">• Media RPC: /stores/uploadAsset (SeaweedFS S3)</text>
+  <text x="92" y="554" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">• Request logger &amp; HMAC-signed session tokens</text>
+</g>
+<g>
+  <rect x="74" y="622" width="464" height="126" rx="12" fill="#111318" stroke="#2A2F3A" stroke-width="1.5"/>
+  <rect x="74" y="622" width="5" height="126" rx="2.5" fill="#34D399" opacity="0.9"/>
+  <text x="92" y="650" fill="#F9FAFB" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">Local PostgreSQL — anythingecom</text>
+  <rect x="470" y="634" width="56" height="20" rx="10" fill="#064E3B"/>
+  <text x="498.0" y="648" text-anchor="middle" fill="#A7F3D0" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="600">:5432</text>
+  <text x="92" y="672" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">Managed with Drizzle ORM (pnpm run db:push / db:studio)</text>
+  <text x="92" y="689" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">• users (id, name, email, password_hash, customer_id)</text>
+  <text x="92" y="706" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">• stores (user_id, store_slug, store_name, store_ref,</text>
+  <text x="92" y="723" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">          db_name, service_url, custom_domain, status)</text>
+</g>
+<g>
+  <rect x="606" y="218" width="626" height="554" rx="16" fill="#0B0914" stroke="#3B2F63" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="626" y="242" fill="#A78BFA" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">DATA PLANE SHARD — BACKEND-SERVICE (DOCKER COMPOSE)</text>
+</g>
+<g>
+  <rect x="632" y="258" width="574" height="72" rx="12" fill="#111318" stroke="#2A2F3A" stroke-width="1.5"/>
+  <rect x="632" y="258" width="5" height="72" rx="2.5" fill="#A78BFA" opacity="0.9"/>
+  <text x="650" y="286" fill="#F9FAFB" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">baas-nginx — API Gateway</text>
+  <rect x="1138" y="270" width="56" height="20" rx="10" fill="#3B0764"/>
+  <text x="1166.0" y="284" text-anchor="middle" fill="#E9D5FF" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="600">:80</text>
+  <text x="650" y="308" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">Routes /api/control/* → control   •   /rest/v1/* → rest   •   /storage/v1/* → storage   •   /admin</text>
+</g>
+<g>
+  <rect x="632" y="364" width="182" height="96" rx="12" fill="#111318" stroke="#2A2F3A" stroke-width="1.5"/>
+  <rect x="632" y="364" width="5" height="96" rx="2.5" fill="#A78BFA" opacity="0.9"/>
+  <text x="650" y="392" fill="#F9FAFB" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">baas-control</text>
+  <rect x="746" y="376" width="56" height="20" rx="10" fill="#3B0764"/>
+  <text x="774.0" y="390" text-anchor="middle" fill="#E9D5FF" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="600">:8082</text>
+  <text x="650" y="414" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">Provision isolated DBs,</text>
+  <text x="650" y="431" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">API keys &amp; store schemas</text>
+  <text x="650" y="448" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">Control Plane API</text>
+</g>
+<g>
+  <rect x="828" y="364" width="182" height="96" rx="12" fill="#111318" stroke="#2A2F3A" stroke-width="1.5"/>
+  <rect x="828" y="364" width="5" height="96" rx="2.5" fill="#A78BFA" opacity="0.9"/>
+  <text x="846" y="392" fill="#F9FAFB" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">baas-rest</text>
+  <rect x="942" y="376" width="56" height="20" rx="10" fill="#3B0764"/>
+  <text x="970.0" y="390" text-anchor="middle" fill="#E9D5FF" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="600">:8080</text>
+  <text x="846" y="414" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">PostgREST-compatible</text>
+  <text x="846" y="431" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">multi-tenant REST API</text>
+  <text x="846" y="448" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">X-Store-Ref routing</text>
+</g>
+<g>
+  <rect x="1024" y="364" width="182" height="96" rx="12" fill="#111318" stroke="#2A2F3A" stroke-width="1.5"/>
+  <rect x="1024" y="364" width="5" height="96" rx="2.5" fill="#A78BFA" opacity="0.9"/>
+  <text x="1042" y="392" fill="#F9FAFB" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">baas-storage</text>
+  <rect x="1138" y="376" width="56" height="20" rx="10" fill="#3B0764"/>
+  <text x="1166.0" y="390" text-anchor="middle" fill="#E9D5FF" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="600">:8081</text>
+  <text x="1042" y="414" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">Streaming S3-compatible</text>
+  <text x="1042" y="431" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">object storage API</text>
+  <text x="1042" y="448" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">storefront-assets bucket</text>
+</g>
+<g>
+  <rect x="632" y="502" width="378" height="66" rx="12" fill="#111318" stroke="#2A2F3A" stroke-width="1.5"/>
+  <rect x="632" y="502" width="5" height="66" rx="2.5" fill="#F59E0B" opacity="0.9"/>
+  <text x="650" y="530" fill="#F9FAFB" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">baas-pgbouncer — Transaction Pooler</text>
+  <rect x="942" y="514" width="56" height="20" rx="10" fill="#78350F"/>
+  <text x="970.0" y="528" text-anchor="middle" fill="#FDE68A" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="600">:6432</text>
+  <text x="650" y="552" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">SCRAM-SHA-256 auth pooling across isolated store DBs</text>
+</g>
+<g>
+  <rect x="1024" y="502" width="182" height="116" rx="12" fill="#111318" stroke="#2A2F3A" stroke-width="1.5"/>
+  <rect x="1024" y="502" width="5" height="116" rx="2.5" fill="#34D399" opacity="0.9"/>
+  <text x="1042" y="530" fill="#F9FAFB" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">baas-seaweedfs</text>
+  <rect x="1138" y="514" width="56" height="20" rx="10" fill="#064E3B"/>
+  <text x="1166.0" y="528" text-anchor="middle" fill="#A7F3D0" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="600">:8333</text>
+  <text x="1042" y="552" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">S3-compatible</text>
+  <text x="1042" y="569" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">object storage</text>
+  <text x="1042" y="586" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">Template &amp; uploaded</text>
+  <text x="1042" y="603" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">store media assets</text>
+</g>
+<g>
+  <rect x="632" y="598" width="378" height="150" rx="12" fill="#111318" stroke="#2A2F3A" stroke-width="1.5"/>
+  <rect x="632" y="598" width="5" height="150" rx="2.5" fill="#34D399" opacity="0.9"/>
+  <text x="650" y="626" fill="#F9FAFB" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">baas-postgres — PostgreSQL 17</text>
+  <rect x="942" y="610" width="56" height="20" rx="10" fill="#064E3B"/>
+  <text x="970.0" y="624" text-anchor="middle" fill="#A7F3D0" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="600">:5433</text>
+  <text x="650" y="648" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">• platform_meta: customers, projects, stores</text>
+  <text x="650" y="665" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">  (store_ref), project_api_keys, storage_objects</text>
+  <text x="650" y="682" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">• Isolated DB per store (proj_&lt;ref&gt;):</text>
+  <text x="650" y="699" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">  pages, page_snapshots, catalog_categories,</text>
+  <text x="650" y="716" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">  catalog_products, catalog_orders, store_config,</text>
+  <text x="650" y="733" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">  seo_settings, blog_posts, redirects</text>
+</g>
+<g>
+  <rect x="1024" y="634" width="182" height="56" rx="12" fill="#111318" stroke="#2A2F3A" stroke-width="1.5"/>
+  <rect x="1024" y="634" width="5" height="56" rx="2.5" fill="#F59E0B" opacity="0.9"/>
+  <text x="1042" y="662" fill="#F9FAFB" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">baas-valkey</text>
+  <rect x="1138" y="646" width="56" height="20" rx="10" fill="#78350F"/>
+  <text x="1166.0" y="660" text-anchor="middle" fill="#FDE68A" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="600">:6380</text>
+  <text x="1042" y="684" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">Rate limiting &amp; cache</text>
+</g>
+<g>
+  <rect x="1024" y="702" width="182" height="46" rx="12" fill="#111318" stroke="#2A2F3A" stroke-width="1.5"/>
+  <rect x="1024" y="702" width="5" height="46" rx="2.5" fill="#6B7280" opacity="0.9"/>
+  <text x="1042" y="730" fill="#F9FAFB" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">Monitoring</text>
+  <text x="1042" y="752" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5">Prometheus + Grafana</text>
+</g>
+<line x1="306" y1="178" x2="306" y2="256" stroke="#38BDF8" stroke-width="1.6" marker-end="url(#arrow-38BDF8)"/>
+<rect x="313.0" y="206.0" width="54" height="17" rx="5" fill="#09090B" stroke="#27272A" stroke-width="1"/>
+<text x="340.0" y="218.0" text-anchor="middle" fill="#D1D5DB" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">HTTP</text>
+<line x1="306" y1="390" x2="306" y2="434" stroke="#38BDF8" stroke-width="1.6" marker-end="url(#arrow-38BDF8)"/>
+<rect x="320.4" y="401.0" width="63.2" height="17" rx="5" fill="#09090B" stroke="#27272A" stroke-width="1"/>
+<text x="352.0" y="413.0" text-anchor="middle" fill="#D1D5DB" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">Arri RPC</text>
+<line x1="306" y1="578" x2="306" y2="620" stroke="#34D399" stroke-width="1.6" marker-end="url(#arrow-34D399)"/>
+<rect x="315.6" y="588.0" width="88.80000000000001" height="17" rx="5" fill="#09090B" stroke="#27272A" stroke-width="1"/>
+<text x="360.0" y="600.0" text-anchor="middle" fill="#D1D5DB" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">Drizzle / pg</text>
+<line x1="538" y1="492" x2="630" y2="294" stroke="#A78BFA" stroke-width="1.6" marker-end="url(#arrow-A78BFA)"/>
+<rect x="467.2" y="364.0" width="229.60000000000002" height="17" rx="5" fill="#09090B" stroke="#27272A" stroke-width="1"/>
+<text x="582.0" y="376.0" text-anchor="middle" fill="#D1D5DB" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">HTTP /api/control, /rest, /storage</text>
+<line x1="723" y1="330" x2="723" y2="362" stroke="#A78BFA" stroke-width="1.6" marker-end="url(#arrow-A78BFA)"/>
+<line x1="919" y1="330" x2="919" y2="362" stroke="#A78BFA" stroke-width="1.6" marker-end="url(#arrow-A78BFA)"/>
+<line x1="1115" y1="330" x2="1115" y2="362" stroke="#A78BFA" stroke-width="1.6" marker-end="url(#arrow-A78BFA)"/>
+<line x1="723" y1="460" x2="723" y2="500" stroke="#F59E0B" stroke-width="1.6" marker-end="url(#arrow-F59E0B)"/>
+<line x1="919" y1="460" x2="919" y2="500" stroke="#F59E0B" stroke-width="1.6" marker-end="url(#arrow-F59E0B)"/>
+<line x1="821" y1="568" x2="821" y2="596" stroke="#34D399" stroke-width="1.6" marker-end="url(#arrow-34D399)"/>
+<line x1="1115" y1="460" x2="1115" y2="500" stroke="#34D399" stroke-width="1.6" marker-end="url(#arrow-34D399)"/>
+<text x="48" y="798" fill="#6B7280" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5">Generated by scripts/generate_architecture.py  •  Run: pnpm run docs:architecture  •  Add more Data Plane Shards via stores.service_url</text>
+</svg>
