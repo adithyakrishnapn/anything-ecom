@@ -18,6 +18,7 @@ The platform uses a clean **control-plane / data-plane** split so additional `ba
 | `backend/` | Arri RPC API layer — owns auth (`users`) and the store registry (`stores` with `store_ref`, `db_name`, `service_url`) in a separate local PostgreSQL DB (`anythingecom`) managed via **Drizzle ORM**. Also exposes storefront, catalog, SEO, blog, redirect, domain-resolution, and asset upload RPC procedures | `3001` |
 | `backend-service/` | Core multi-tenant BaaS data plane (Fastify) — runs in Docker behind Nginx. Provisions an isolated PostgreSQL DB (`proj_<ref>`), scoped keys, storefront tables, and storage bucket per store | `80` (Nginx) |
 | `backend-service/docker/` | Docker infrastructure: PostgreSQL (`5433`), PgBouncer (`6432`), SeaweedFS S3 storage (`8333`), Valkey (`6380`), Prometheus, and Grafana | `5433` / `6432` / `8333` / `6380` |
+| `ai-server/` | PixForge-inspired local Python AI image editing server (FastAPI + `rembg` + `onnxruntime`) — runs in `ai-server/.venv/` and caches ONNX models locally in `ai-server/models/` (both gitignored) | `8090` |
 
 ### Database Layout
 - **Local PostgreSQL (`anythingecom`, port `5432`) — managed by Drizzle ORM (`backend/src/db/schema.ts`):**
@@ -33,6 +34,7 @@ The platform uses a clean **control-plane / data-plane** split so additional `ba
 - **Multi-Tenant Storefronts:** Each merchant store resolves via `/store/[storeSlug]` or custom domains mapped through `src/middleware.ts`.
 - **Visual Storefront Studio (`/studio`):**
   - AST-based page builder with AI editing, multi-page creation & deletion (`/store/[storeSlug]/[pageSlug]`), `+ Components` palette, and animated canvas/layer-tree drag-and-drop reordering.
+  - **Image Control & AI Image Editor (`ai-server/`):** Replace raw image URLs with thumbnail upload, dynamic data-source binding (`{{product.image}}` inside `ProductGrid` loops), and a PixForge-inspired **AI Studio** modal (background removal, framing, drop shadow, auto-enhance, WebP/PNG/JPEG) that saves edited images straight to the store's `storefront-assets` bucket.
   - Custom theme/style & page JSON import (`Import Style` modal and `/templates`), snapshots/history, universal element **Link** inspector, plus catalog, categories, orders, and payments panels.
 - **Built-in SEO & Blog (`/studio` → Marketing):**
   - Global SEO settings, per-page SEO overrides, canonical URLs, and 301/302 redirect manager with loop detection.
@@ -69,6 +71,19 @@ pnpm run backend:dev
 
 # Start Next.js frontend (port 3002)
 pnpm --dir frontend run dev
+```
+
+### AI Image Editing Server (`ai-server/` — Python venv)
+Models download into `ai-server/models/` via `U2NET_HOME`; both `ai-server/.venv/` and `ai-server/models/` are gitignored.
+
+```powershell
+# First-time setup: create ai-server/.venv and install requirements.txt
+pnpm run setup:ai
+# (alias)
+pnpm run setup ai
+
+# Start the PixForge AI image editing server on http://127.0.0.1:8090
+pnpm run ai
 ```
 
 ### Database Management (Drizzle ORM — `anythingecom`)
