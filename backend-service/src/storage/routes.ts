@@ -388,10 +388,11 @@ export function registerStorageRoutes(
     return reply.send(got.stream);
   }
 
-  app.get<{ Params: { bucket: string; '*': string }; Querystring: { project_ref?: string } }>(
+  app.get<{ Params: { bucket: string; '*': string }; Querystring: { store_ref?: string; project_ref?: string } }>(
     '/storage/v1/object/public/:bucket/*',
     async (req, reply) => {
       const ref =
+        (typeof req.query.store_ref === 'string' && req.query.store_ref.trim()) ||
         (typeof req.query.project_ref === 'string' && req.query.project_ref.trim()) ||
         authResolver.extractProjectRef(req);
       if (!ref) return reply.code(400).send({ error: 'Missing project reference' });

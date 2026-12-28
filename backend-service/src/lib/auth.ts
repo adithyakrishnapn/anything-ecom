@@ -41,7 +41,7 @@ export class ProjectAuthResolver {
   }
 
   extractProjectRef(req: FastifyRequest): string | null {
-    const headerRef = req.headers['x-project-ref'];
+    const headerRef = req.headers['x-store-ref'] ?? req.headers['x-project-ref'];
     if (typeof headerRef === 'string' && headerRef.trim()) {
       return headerRef.trim();
     }

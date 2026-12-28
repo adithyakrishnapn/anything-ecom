@@ -497,10 +497,11 @@ function IconWidget({
 }
 
 function ImageBlock({
-  src = 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=900&q=80',
+  src = '/template-assets/fashion-hero.jpg',
   alt = 'Storefront visual',
   height = 360,
   objectFit = 'cover',
+  objectPosition = 'center',
   borderRadius = 12,
   href,
   openInNewTab,
@@ -510,6 +511,7 @@ function ImageBlock({
   alt?: string;
   height?: number;
   objectFit?: 'cover' | 'contain';
+  objectPosition?: 'center' | 'top' | 'bottom' | 'left' | 'right';
   borderRadius?: number;
   href?: string;
   openInNewTab?: boolean;
@@ -523,6 +525,7 @@ function ImageBlock({
         width: '100%',
         height: `${height}px`,
         objectFit,
+        objectPosition,
         borderRadius: `${borderRadius}px`,
         display: 'block',
         ...style,
@@ -1037,12 +1040,18 @@ export function ensureComponentsRegistered(): void {
     props: {
       src: {
         type: 'imageUrl',
-        defaultValue: 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=900&q=80',
-        displayName: 'Image URL',
+        defaultValue: '/template-assets/fashion-hero.jpg',
+        displayName: 'Image',
       },
       alt: { type: 'string', defaultValue: 'Product showcase', displayName: 'Alt Text' },
       height: { type: 'number', defaultValue: 360, min: 60, max: 800, displayName: 'Height (px)' },
       objectFit: { type: 'choice', options: ['cover', 'contain'], defaultValue: 'cover', displayName: 'Fit' },
+      objectPosition: {
+        type: 'choice',
+        options: ['center', 'top', 'bottom', 'left', 'right'],
+        defaultValue: 'center',
+        displayName: 'Position',
+      },
       borderRadius: { type: 'number', defaultValue: 12, min: 0, max: 64, displayName: 'Radius' },
     },
     component: ImageBlock,

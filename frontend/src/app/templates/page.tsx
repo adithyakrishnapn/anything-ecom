@@ -37,7 +37,7 @@ export default function TemplatesPage() {
     setErrorMsg('');
     try {
       const doc = template.buildDocument(targetStore, 'home');
-      const res = await fetch('/api/pages', {
+      const res = await fetch('/api/templates/apply', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

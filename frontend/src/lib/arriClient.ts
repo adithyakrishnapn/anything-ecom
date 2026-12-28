@@ -61,6 +61,7 @@ export class ArriPlatformClient {
   private readonly _headers: HeaderMap | (() => HeaderMap | Promise<HeaderMap>);
   private readonly _onError?: (err: unknown) => void;
   private readonly _options?: ArriRequestOptions;
+  auth: ArriPlatformClientAuthService;
   blog: ArriPlatformClientBlogService;
   catalog: ArriPlatformClientCatalogService;
   pages: ArriPlatformClientPagesService;
@@ -84,6 +85,7 @@ export class ArriPlatformClient {
     this._headers = config.headers ?? {};
     this._onError = config.onError;
     this._options = config.options;
+    this.auth = new ArriPlatformClientAuthService(config);
     this.blog = new ArriPlatformClientBlogService(config);
     this.catalog = new ArriPlatformClientCatalogService(config);
     this.pages = new ArriPlatformClientPagesService(config);
@@ -109,6 +111,95 @@ export class ArriPlatformClient {
       responseFromJson: HelloworldResponseFromJson,
       responseFromString: HelloworldResponseFromJsonString,
       serializer: HelloworldParamsToUrlSearchParamsString,
+      clientVersion: "1.0.0",
+      options: options ?? this._options,
+    });
+  }
+}
+
+export class ArriPlatformClientAuthService {
+  private readonly _baseUrl: string;
+  private readonly _fetch?: $Fetch;
+  private readonly _headers: HeaderMap | (() => HeaderMap | Promise<HeaderMap>);
+  private readonly _onError?: (err: unknown) => void;
+  private readonly _options?: ArriRequestOptions;
+
+  constructor(
+    config: {
+      baseUrl?: string;
+      fetch?: Fetch;
+      headers?: HeaderMap | (() => HeaderMap | Promise<HeaderMap>);
+      onError?: (err: unknown) => void;
+      options?: ArriRequestOptions;
+    } = {},
+  ) {
+    this._baseUrl = config.baseUrl ?? "";
+    if (config.fetch) {
+      this._fetch = createFetch({ fetch: config.fetch });
+    }
+    this._headers = config.headers ?? {};
+    this._onError = config.onError;
+    this._options = config.options;
+  }
+  /**
+   * Authenticate a user against the backend database
+   */
+  async login(
+    params: AuthLoginParams,
+    options?: ArriRequestOptions,
+  ): Promise<AuthLoginResponse> {
+    return arriRequest<AuthLoginResponse, AuthLoginParams>({
+      url: `${this._baseUrl}/auth/login`,
+      method: "post",
+      ofetch: this._fetch,
+      headers: this._headers,
+      onError: this._onError,
+      params: params,
+      responseFromJson: AuthLoginResponseFromJson,
+      responseFromString: AuthLoginResponseFromJsonString,
+      serializer: AuthLoginParamsToJsonString,
+      clientVersion: "1.0.0",
+      options: options ?? this._options,
+    });
+  }
+  /**
+   * Verify a session token against the backend database
+   */
+  async me(
+    params: AuthMeParams,
+    options?: ArriRequestOptions,
+  ): Promise<AuthMeResponse> {
+    return arriRequest<AuthMeResponse, AuthMeParams>({
+      url: `${this._baseUrl}/auth/me`,
+      method: "post",
+      ofetch: this._fetch,
+      headers: this._headers,
+      onError: this._onError,
+      params: params,
+      responseFromJson: AuthMeResponseFromJson,
+      responseFromString: AuthMeResponseFromJsonString,
+      serializer: AuthMeParamsToJsonString,
+      clientVersion: "1.0.0",
+      options: options ?? this._options,
+    });
+  }
+  /**
+   * Register a new user account in the backend database
+   */
+  async signup(
+    params: AuthSignupParams,
+    options?: ArriRequestOptions,
+  ): Promise<AuthSignupResponse> {
+    return arriRequest<AuthSignupResponse, AuthSignupParams>({
+      url: `${this._baseUrl}/auth/signup`,
+      method: "post",
+      ofetch: this._fetch,
+      headers: this._headers,
+      onError: this._onError,
+      params: params,
+      responseFromJson: AuthSignupResponseFromJson,
+      responseFromString: AuthSignupResponseFromJsonString,
+      serializer: AuthSignupParamsToJsonString,
       clientVersion: "1.0.0",
       options: options ?? this._options,
     });
@@ -711,7 +802,31 @@ export class ArriPlatformClientStoresService {
     });
   }
   /**
-   * Provisions or fetches an isolated multi-tenant store + Postgres DB in backend-service
+   * List all stores owned by the authenticated user
+   */
+  async listByCustomer(
+    params: StoresListByCustomerParams,
+    options?: ArriRequestOptions,
+  ): Promise<StoresListByCustomerResponse> {
+    return arriRequest<
+      StoresListByCustomerResponse,
+      StoresListByCustomerParams
+    >({
+      url: `${this._baseUrl}/stores/listByCustomer`,
+      method: "post",
+      ofetch: this._fetch,
+      headers: this._headers,
+      onError: this._onError,
+      params: params,
+      responseFromJson: StoresListByCustomerResponseFromJson,
+      responseFromString: StoresListByCustomerResponseFromJsonString,
+      serializer: StoresListByCustomerParamsToJsonString,
+      clientVersion: "1.0.0",
+      options: options ?? this._options,
+    });
+  }
+  /**
+   * Creates a store in the backend DB and provisions its isolated multi-tenant DB in backend-service
    */
   async provision(
     params: StoresProvisionParams,
@@ -821,6 +936,681 @@ export class ArriPlatformClientUsersService {
     });
   }
 }
+
+export interface AuthLoginParams {
+  email: string;
+  password: string;
+}
+export function AuthLoginParamsNew(): AuthLoginParams {
+  return {
+    email: "",
+    password: "",
+  };
+}
+export function AuthLoginParamsFromJson(
+  input: Record<string, unknown>,
+): AuthLoginParams {
+  let _email: string;
+  _email = parseString(input.email);
+  let _password: string;
+  _password = parseString(input.password);
+  return {
+    email: _email,
+    password: _password,
+  };
+}
+export function AuthLoginParamsFromJsonString(input: string): AuthLoginParams {
+  return AuthLoginParamsFromJson(JSON.parse(input));
+}
+export function AuthLoginParamsToJsonString(input: AuthLoginParams): string {
+  let json = "{";
+  json += '"email":';
+  json += serializeString(input.email);
+  json += ',"password":';
+  json += serializeString(input.password);
+  json += "}";
+  return json;
+}
+export function AuthLoginParamsToUrlSearchParams(
+  input: AuthLoginParams,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("email", input.email);
+  params.set("password", input.password);
+  return params;
+}
+export function AuthLoginParamsToUrlSearchParamsString(
+  input: AuthLoginParams,
+): string {
+  return AuthLoginParamsToUrlSearchParams(input).toString();
+}
+export const $$AuthLoginParams: ArriPlatformClientValidator<AuthLoginParams> = {
+  new: AuthLoginParamsNew,
+
+  fromJson: AuthLoginParamsFromJson,
+  fromJsonString: AuthLoginParamsFromJsonString,
+  toJsonString: AuthLoginParamsToJsonString,
+  toUrlSearchParams: AuthLoginParamsToUrlSearchParams,
+  toUrlSearchParamsString: AuthLoginParamsToUrlSearchParamsString,
+};
+
+export interface AuthLoginResponse {
+  ok: boolean;
+  token: string;
+  user: AuthLoginResponseUser;
+  error?: string;
+}
+export function AuthLoginResponseNew(): AuthLoginResponse {
+  return {
+    ok: false,
+    token: "",
+    user: AuthLoginResponseUserNew(),
+  };
+}
+export function AuthLoginResponseFromJson(
+  input: Record<string, unknown>,
+): AuthLoginResponse {
+  let _ok: boolean;
+  _ok = parseBoolean(input.ok);
+  let _token: string;
+  _token = parseString(input.token);
+  let _user: AuthLoginResponseUser;
+  if (isObject(input.user)) {
+    _user = AuthLoginResponseUserFromJson(input.user);
+  } else {
+    _user = AuthLoginResponseUserNew();
+  }
+  let _error: string | undefined;
+  if (typeof input.error !== "undefined") {
+    _error = parseString(input.error);
+  }
+  return {
+    ok: _ok,
+    token: _token,
+    user: _user,
+    error: _error,
+  };
+}
+export function AuthLoginResponseFromJsonString(
+  input: string,
+): AuthLoginResponse {
+  return AuthLoginResponseFromJson(JSON.parse(input));
+}
+export function AuthLoginResponseToJsonString(
+  input: AuthLoginResponse,
+): string {
+  let json = "{";
+  json += '"ok":';
+  json += `${input.ok}`;
+  json += ',"token":';
+  json += serializeString(input.token);
+  json += ',"user":';
+  json += AuthLoginResponseUserToJsonString(input.user);
+  if (typeof input.error !== "undefined") {
+    json += `,"error":`;
+    json += serializeString(input.error);
+  }
+  json += "}";
+  return json;
+}
+export function AuthLoginResponseToUrlSearchParams(
+  input: AuthLoginResponse,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("ok", `${input.ok}`);
+  params.set("token", input.token);
+  console.warn(
+    "[WARNING] Cannot serialize nested objects to query string. Skipping property at /AuthLoginResponse/user.",
+  );
+  if (typeof input.error !== "undefined") {
+    params.set("error", input.error);
+  }
+  return params;
+}
+export function AuthLoginResponseToUrlSearchParamsString(
+  input: AuthLoginResponse,
+): string {
+  return AuthLoginResponseToUrlSearchParams(input).toString();
+}
+export const $$AuthLoginResponse: ArriPlatformClientValidator<AuthLoginResponse> =
+  {
+    new: AuthLoginResponseNew,
+
+    fromJson: AuthLoginResponseFromJson,
+    fromJsonString: AuthLoginResponseFromJsonString,
+    toJsonString: AuthLoginResponseToJsonString,
+    toUrlSearchParams: AuthLoginResponseToUrlSearchParams,
+    toUrlSearchParamsString: AuthLoginResponseToUrlSearchParamsString,
+  };
+export interface AuthLoginResponseUser {
+  id: string;
+  customerId: string;
+  name: string;
+  email: string;
+  status: string;
+}
+export function AuthLoginResponseUserNew(): AuthLoginResponseUser {
+  return {
+    id: "",
+    customerId: "",
+    name: "",
+    email: "",
+    status: "",
+  };
+}
+export function AuthLoginResponseUserFromJson(
+  input: Record<string, unknown>,
+): AuthLoginResponseUser {
+  let _id: string;
+  _id = parseString(input.id);
+  let _customerId: string;
+  _customerId = parseString(input.customerId);
+  let _name: string;
+  _name = parseString(input.name);
+  let _email: string;
+  _email = parseString(input.email);
+  let _status: string;
+  _status = parseString(input.status);
+  return {
+    id: _id,
+    customerId: _customerId,
+    name: _name,
+    email: _email,
+    status: _status,
+  };
+}
+export function AuthLoginResponseUserFromJsonString(
+  input: string,
+): AuthLoginResponseUser {
+  return AuthLoginResponseUserFromJson(JSON.parse(input));
+}
+export function AuthLoginResponseUserToJsonString(
+  input: AuthLoginResponseUser,
+): string {
+  let json = "{";
+  json += '"id":';
+  json += serializeString(input.id);
+  json += ',"customerId":';
+  json += serializeString(input.customerId);
+  json += ',"name":';
+  json += serializeString(input.name);
+  json += ',"email":';
+  json += serializeString(input.email);
+  json += ',"status":';
+  json += serializeString(input.status);
+  json += "}";
+  return json;
+}
+export function AuthLoginResponseUserToUrlSearchParams(
+  input: AuthLoginResponseUser,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("id", input.id);
+  params.set("customerId", input.customerId);
+  params.set("name", input.name);
+  params.set("email", input.email);
+  params.set("status", input.status);
+  return params;
+}
+export function AuthLoginResponseUserToUrlSearchParamsString(
+  input: AuthLoginResponseUser,
+): string {
+  return AuthLoginResponseUserToUrlSearchParams(input).toString();
+}
+export const $$AuthLoginResponseUser: ArriPlatformClientValidator<AuthLoginResponseUser> =
+  {
+    new: AuthLoginResponseUserNew,
+
+    fromJson: AuthLoginResponseUserFromJson,
+    fromJsonString: AuthLoginResponseUserFromJsonString,
+    toJsonString: AuthLoginResponseUserToJsonString,
+    toUrlSearchParams: AuthLoginResponseUserToUrlSearchParams,
+    toUrlSearchParamsString: AuthLoginResponseUserToUrlSearchParamsString,
+  };
+
+export interface AuthMeParams {
+  token: string;
+}
+export function AuthMeParamsNew(): AuthMeParams {
+  return {
+    token: "",
+  };
+}
+export function AuthMeParamsFromJson(
+  input: Record<string, unknown>,
+): AuthMeParams {
+  let _token: string;
+  _token = parseString(input.token);
+  return {
+    token: _token,
+  };
+}
+export function AuthMeParamsFromJsonString(input: string): AuthMeParams {
+  return AuthMeParamsFromJson(JSON.parse(input));
+}
+export function AuthMeParamsToJsonString(input: AuthMeParams): string {
+  let json = "{";
+  json += '"token":';
+  json += serializeString(input.token);
+  json += "}";
+  return json;
+}
+export function AuthMeParamsToUrlSearchParams(
+  input: AuthMeParams,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("token", input.token);
+  return params;
+}
+export function AuthMeParamsToUrlSearchParamsString(
+  input: AuthMeParams,
+): string {
+  return AuthMeParamsToUrlSearchParams(input).toString();
+}
+export const $$AuthMeParams: ArriPlatformClientValidator<AuthMeParams> = {
+  new: AuthMeParamsNew,
+
+  fromJson: AuthMeParamsFromJson,
+  fromJsonString: AuthMeParamsFromJsonString,
+  toJsonString: AuthMeParamsToJsonString,
+  toUrlSearchParams: AuthMeParamsToUrlSearchParams,
+  toUrlSearchParamsString: AuthMeParamsToUrlSearchParamsString,
+};
+
+export interface AuthMeResponse {
+  ok: boolean;
+  user: AuthMeResponseUser;
+  error?: string;
+}
+export function AuthMeResponseNew(): AuthMeResponse {
+  return {
+    ok: false,
+    user: AuthMeResponseUserNew(),
+  };
+}
+export function AuthMeResponseFromJson(
+  input: Record<string, unknown>,
+): AuthMeResponse {
+  let _ok: boolean;
+  _ok = parseBoolean(input.ok);
+  let _user: AuthMeResponseUser;
+  if (isObject(input.user)) {
+    _user = AuthMeResponseUserFromJson(input.user);
+  } else {
+    _user = AuthMeResponseUserNew();
+  }
+  let _error: string | undefined;
+  if (typeof input.error !== "undefined") {
+    _error = parseString(input.error);
+  }
+  return {
+    ok: _ok,
+    user: _user,
+    error: _error,
+  };
+}
+export function AuthMeResponseFromJsonString(input: string): AuthMeResponse {
+  return AuthMeResponseFromJson(JSON.parse(input));
+}
+export function AuthMeResponseToJsonString(input: AuthMeResponse): string {
+  let json = "{";
+  json += '"ok":';
+  json += `${input.ok}`;
+  json += ',"user":';
+  json += AuthMeResponseUserToJsonString(input.user);
+  if (typeof input.error !== "undefined") {
+    json += `,"error":`;
+    json += serializeString(input.error);
+  }
+  json += "}";
+  return json;
+}
+export function AuthMeResponseToUrlSearchParams(
+  input: AuthMeResponse,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("ok", `${input.ok}`);
+  console.warn(
+    "[WARNING] Cannot serialize nested objects to query string. Skipping property at /AuthMeResponse/user.",
+  );
+  if (typeof input.error !== "undefined") {
+    params.set("error", input.error);
+  }
+  return params;
+}
+export function AuthMeResponseToUrlSearchParamsString(
+  input: AuthMeResponse,
+): string {
+  return AuthMeResponseToUrlSearchParams(input).toString();
+}
+export const $$AuthMeResponse: ArriPlatformClientValidator<AuthMeResponse> = {
+  new: AuthMeResponseNew,
+
+  fromJson: AuthMeResponseFromJson,
+  fromJsonString: AuthMeResponseFromJsonString,
+  toJsonString: AuthMeResponseToJsonString,
+  toUrlSearchParams: AuthMeResponseToUrlSearchParams,
+  toUrlSearchParamsString: AuthMeResponseToUrlSearchParamsString,
+};
+export interface AuthMeResponseUser {
+  id: string;
+  customerId: string;
+  name: string;
+  email: string;
+}
+export function AuthMeResponseUserNew(): AuthMeResponseUser {
+  return {
+    id: "",
+    customerId: "",
+    name: "",
+    email: "",
+  };
+}
+export function AuthMeResponseUserFromJson(
+  input: Record<string, unknown>,
+): AuthMeResponseUser {
+  let _id: string;
+  _id = parseString(input.id);
+  let _customerId: string;
+  _customerId = parseString(input.customerId);
+  let _name: string;
+  _name = parseString(input.name);
+  let _email: string;
+  _email = parseString(input.email);
+  return {
+    id: _id,
+    customerId: _customerId,
+    name: _name,
+    email: _email,
+  };
+}
+export function AuthMeResponseUserFromJsonString(
+  input: string,
+): AuthMeResponseUser {
+  return AuthMeResponseUserFromJson(JSON.parse(input));
+}
+export function AuthMeResponseUserToJsonString(
+  input: AuthMeResponseUser,
+): string {
+  let json = "{";
+  json += '"id":';
+  json += serializeString(input.id);
+  json += ',"customerId":';
+  json += serializeString(input.customerId);
+  json += ',"name":';
+  json += serializeString(input.name);
+  json += ',"email":';
+  json += serializeString(input.email);
+  json += "}";
+  return json;
+}
+export function AuthMeResponseUserToUrlSearchParams(
+  input: AuthMeResponseUser,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("id", input.id);
+  params.set("customerId", input.customerId);
+  params.set("name", input.name);
+  params.set("email", input.email);
+  return params;
+}
+export function AuthMeResponseUserToUrlSearchParamsString(
+  input: AuthMeResponseUser,
+): string {
+  return AuthMeResponseUserToUrlSearchParams(input).toString();
+}
+export const $$AuthMeResponseUser: ArriPlatformClientValidator<AuthMeResponseUser> =
+  {
+    new: AuthMeResponseUserNew,
+
+    fromJson: AuthMeResponseUserFromJson,
+    fromJsonString: AuthMeResponseUserFromJsonString,
+    toJsonString: AuthMeResponseUserToJsonString,
+    toUrlSearchParams: AuthMeResponseUserToUrlSearchParams,
+    toUrlSearchParamsString: AuthMeResponseUserToUrlSearchParamsString,
+  };
+
+export interface AuthSignupParams {
+  name: string;
+  email: string;
+  password: string;
+}
+export function AuthSignupParamsNew(): AuthSignupParams {
+  return {
+    name: "",
+    email: "",
+    password: "",
+  };
+}
+export function AuthSignupParamsFromJson(
+  input: Record<string, unknown>,
+): AuthSignupParams {
+  let _name: string;
+  _name = parseString(input.name);
+  let _email: string;
+  _email = parseString(input.email);
+  let _password: string;
+  _password = parseString(input.password);
+  return {
+    name: _name,
+    email: _email,
+    password: _password,
+  };
+}
+export function AuthSignupParamsFromJsonString(
+  input: string,
+): AuthSignupParams {
+  return AuthSignupParamsFromJson(JSON.parse(input));
+}
+export function AuthSignupParamsToJsonString(input: AuthSignupParams): string {
+  let json = "{";
+  json += '"name":';
+  json += serializeString(input.name);
+  json += ',"email":';
+  json += serializeString(input.email);
+  json += ',"password":';
+  json += serializeString(input.password);
+  json += "}";
+  return json;
+}
+export function AuthSignupParamsToUrlSearchParams(
+  input: AuthSignupParams,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("name", input.name);
+  params.set("email", input.email);
+  params.set("password", input.password);
+  return params;
+}
+export function AuthSignupParamsToUrlSearchParamsString(
+  input: AuthSignupParams,
+): string {
+  return AuthSignupParamsToUrlSearchParams(input).toString();
+}
+export const $$AuthSignupParams: ArriPlatformClientValidator<AuthSignupParams> =
+  {
+    new: AuthSignupParamsNew,
+
+    fromJson: AuthSignupParamsFromJson,
+    fromJsonString: AuthSignupParamsFromJsonString,
+    toJsonString: AuthSignupParamsToJsonString,
+    toUrlSearchParams: AuthSignupParamsToUrlSearchParams,
+    toUrlSearchParamsString: AuthSignupParamsToUrlSearchParamsString,
+  };
+
+export interface AuthSignupResponse {
+  ok: boolean;
+  token: string;
+  user: AuthSignupResponseUser;
+  error?: string;
+}
+export function AuthSignupResponseNew(): AuthSignupResponse {
+  return {
+    ok: false,
+    token: "",
+    user: AuthSignupResponseUserNew(),
+  };
+}
+export function AuthSignupResponseFromJson(
+  input: Record<string, unknown>,
+): AuthSignupResponse {
+  let _ok: boolean;
+  _ok = parseBoolean(input.ok);
+  let _token: string;
+  _token = parseString(input.token);
+  let _user: AuthSignupResponseUser;
+  if (isObject(input.user)) {
+    _user = AuthSignupResponseUserFromJson(input.user);
+  } else {
+    _user = AuthSignupResponseUserNew();
+  }
+  let _error: string | undefined;
+  if (typeof input.error !== "undefined") {
+    _error = parseString(input.error);
+  }
+  return {
+    ok: _ok,
+    token: _token,
+    user: _user,
+    error: _error,
+  };
+}
+export function AuthSignupResponseFromJsonString(
+  input: string,
+): AuthSignupResponse {
+  return AuthSignupResponseFromJson(JSON.parse(input));
+}
+export function AuthSignupResponseToJsonString(
+  input: AuthSignupResponse,
+): string {
+  let json = "{";
+  json += '"ok":';
+  json += `${input.ok}`;
+  json += ',"token":';
+  json += serializeString(input.token);
+  json += ',"user":';
+  json += AuthSignupResponseUserToJsonString(input.user);
+  if (typeof input.error !== "undefined") {
+    json += `,"error":`;
+    json += serializeString(input.error);
+  }
+  json += "}";
+  return json;
+}
+export function AuthSignupResponseToUrlSearchParams(
+  input: AuthSignupResponse,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("ok", `${input.ok}`);
+  params.set("token", input.token);
+  console.warn(
+    "[WARNING] Cannot serialize nested objects to query string. Skipping property at /AuthSignupResponse/user.",
+  );
+  if (typeof input.error !== "undefined") {
+    params.set("error", input.error);
+  }
+  return params;
+}
+export function AuthSignupResponseToUrlSearchParamsString(
+  input: AuthSignupResponse,
+): string {
+  return AuthSignupResponseToUrlSearchParams(input).toString();
+}
+export const $$AuthSignupResponse: ArriPlatformClientValidator<AuthSignupResponse> =
+  {
+    new: AuthSignupResponseNew,
+
+    fromJson: AuthSignupResponseFromJson,
+    fromJsonString: AuthSignupResponseFromJsonString,
+    toJsonString: AuthSignupResponseToJsonString,
+    toUrlSearchParams: AuthSignupResponseToUrlSearchParams,
+    toUrlSearchParamsString: AuthSignupResponseToUrlSearchParamsString,
+  };
+export interface AuthSignupResponseUser {
+  id: string;
+  customerId: string;
+  name: string;
+  email: string;
+  status: string;
+}
+export function AuthSignupResponseUserNew(): AuthSignupResponseUser {
+  return {
+    id: "",
+    customerId: "",
+    name: "",
+    email: "",
+    status: "",
+  };
+}
+export function AuthSignupResponseUserFromJson(
+  input: Record<string, unknown>,
+): AuthSignupResponseUser {
+  let _id: string;
+  _id = parseString(input.id);
+  let _customerId: string;
+  _customerId = parseString(input.customerId);
+  let _name: string;
+  _name = parseString(input.name);
+  let _email: string;
+  _email = parseString(input.email);
+  let _status: string;
+  _status = parseString(input.status);
+  return {
+    id: _id,
+    customerId: _customerId,
+    name: _name,
+    email: _email,
+    status: _status,
+  };
+}
+export function AuthSignupResponseUserFromJsonString(
+  input: string,
+): AuthSignupResponseUser {
+  return AuthSignupResponseUserFromJson(JSON.parse(input));
+}
+export function AuthSignupResponseUserToJsonString(
+  input: AuthSignupResponseUser,
+): string {
+  let json = "{";
+  json += '"id":';
+  json += serializeString(input.id);
+  json += ',"customerId":';
+  json += serializeString(input.customerId);
+  json += ',"name":';
+  json += serializeString(input.name);
+  json += ',"email":';
+  json += serializeString(input.email);
+  json += ',"status":';
+  json += serializeString(input.status);
+  json += "}";
+  return json;
+}
+export function AuthSignupResponseUserToUrlSearchParams(
+  input: AuthSignupResponseUser,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("id", input.id);
+  params.set("customerId", input.customerId);
+  params.set("name", input.name);
+  params.set("email", input.email);
+  params.set("status", input.status);
+  return params;
+}
+export function AuthSignupResponseUserToUrlSearchParamsString(
+  input: AuthSignupResponseUser,
+): string {
+  return AuthSignupResponseUserToUrlSearchParams(input).toString();
+}
+export const $$AuthSignupResponseUser: ArriPlatformClientValidator<AuthSignupResponseUser> =
+  {
+    new: AuthSignupResponseUserNew,
+
+    fromJson: AuthSignupResponseUserFromJson,
+    fromJsonString: AuthSignupResponseUserFromJsonString,
+    toJsonString: AuthSignupResponseUserToJsonString,
+    toUrlSearchParams: AuthSignupResponseUserToUrlSearchParams,
+    toUrlSearchParamsString: AuthSignupResponseUserToUrlSearchParamsString,
+  };
 
 export interface BlogDeleteParams {
   storeSlug: string;
@@ -9196,12 +9986,295 @@ export const $$StoresListResponse: ArriPlatformClientValidator<StoresListRespons
     toUrlSearchParamsString: StoresListResponseToUrlSearchParamsString,
   };
 
+export interface StoresListByCustomerParams {
+  token: string;
+}
+export function StoresListByCustomerParamsNew(): StoresListByCustomerParams {
+  return {
+    token: "",
+  };
+}
+export function StoresListByCustomerParamsFromJson(
+  input: Record<string, unknown>,
+): StoresListByCustomerParams {
+  let _token: string;
+  _token = parseString(input.token);
+  return {
+    token: _token,
+  };
+}
+export function StoresListByCustomerParamsFromJsonString(
+  input: string,
+): StoresListByCustomerParams {
+  return StoresListByCustomerParamsFromJson(JSON.parse(input));
+}
+export function StoresListByCustomerParamsToJsonString(
+  input: StoresListByCustomerParams,
+): string {
+  let json = "{";
+  json += '"token":';
+  json += serializeString(input.token);
+  json += "}";
+  return json;
+}
+export function StoresListByCustomerParamsToUrlSearchParams(
+  input: StoresListByCustomerParams,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("token", input.token);
+  return params;
+}
+export function StoresListByCustomerParamsToUrlSearchParamsString(
+  input: StoresListByCustomerParams,
+): string {
+  return StoresListByCustomerParamsToUrlSearchParams(input).toString();
+}
+export const $$StoresListByCustomerParams: ArriPlatformClientValidator<StoresListByCustomerParams> =
+  {
+    new: StoresListByCustomerParamsNew,
+
+    fromJson: StoresListByCustomerParamsFromJson,
+    fromJsonString: StoresListByCustomerParamsFromJsonString,
+    toJsonString: StoresListByCustomerParamsToJsonString,
+    toUrlSearchParams: StoresListByCustomerParamsToUrlSearchParams,
+    toUrlSearchParamsString: StoresListByCustomerParamsToUrlSearchParamsString,
+  };
+
+export interface StoresListByCustomerResponse {
+  ok: boolean;
+  stores: StoresListByCustomerResponseStoresElement[];
+  error?: string;
+}
+export function StoresListByCustomerResponseNew(): StoresListByCustomerResponse {
+  return {
+    ok: false,
+    stores: [],
+  };
+}
+export function StoresListByCustomerResponseFromJson(
+  input: Record<string, unknown>,
+): StoresListByCustomerResponse {
+  let _ok: boolean;
+  _ok = parseBoolean(input.ok);
+  let _stores: StoresListByCustomerResponseStoresElement[];
+  if (Array.isArray(input.stores)) {
+    _stores = [];
+    for (const _storesEl of input.stores) {
+      let _storesElValue: StoresListByCustomerResponseStoresElement;
+      if (isObject(_storesEl)) {
+        _storesElValue =
+          StoresListByCustomerResponseStoresElementFromJson(_storesEl);
+      } else {
+        _storesElValue = StoresListByCustomerResponseStoresElementNew();
+      }
+      _stores.push(_storesElValue);
+    }
+  } else {
+    _stores = [];
+  }
+  let _error: string | undefined;
+  if (typeof input.error !== "undefined") {
+    _error = parseString(input.error);
+  }
+  return {
+    ok: _ok,
+    stores: _stores,
+    error: _error,
+  };
+}
+export function StoresListByCustomerResponseFromJsonString(
+  input: string,
+): StoresListByCustomerResponse {
+  return StoresListByCustomerResponseFromJson(JSON.parse(input));
+}
+export function StoresListByCustomerResponseToJsonString(
+  input: StoresListByCustomerResponse,
+): string {
+  let json = "{";
+  json += '"ok":';
+  json += `${input.ok}`;
+  json += ',"stores":';
+  json += "[";
+  for (let i = 0; i < input.stores.length; i++) {
+    if (i !== 0) json += ",";
+    const _inputStoresEl = input.stores[i]!;
+    json +=
+      StoresListByCustomerResponseStoresElementToJsonString(_inputStoresEl);
+  }
+  json += "]";
+  if (typeof input.error !== "undefined") {
+    json += `,"error":`;
+    json += serializeString(input.error);
+  }
+  json += "}";
+  return json;
+}
+export function StoresListByCustomerResponseToUrlSearchParams(
+  input: StoresListByCustomerResponse,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("ok", `${input.ok}`);
+  console.warn(
+    "[WARNING] Cannot serialize arrays to query string. Skipping property at /StoresListByCustomerResponse/stores.",
+  );
+  if (typeof input.error !== "undefined") {
+    params.set("error", input.error);
+  }
+  return params;
+}
+export function StoresListByCustomerResponseToUrlSearchParamsString(
+  input: StoresListByCustomerResponse,
+): string {
+  return StoresListByCustomerResponseToUrlSearchParams(input).toString();
+}
+export const $$StoresListByCustomerResponse: ArriPlatformClientValidator<StoresListByCustomerResponse> =
+  {
+    new: StoresListByCustomerResponseNew,
+
+    fromJson: StoresListByCustomerResponseFromJson,
+    fromJsonString: StoresListByCustomerResponseFromJsonString,
+    toJsonString: StoresListByCustomerResponseToJsonString,
+    toUrlSearchParams: StoresListByCustomerResponseToUrlSearchParams,
+    toUrlSearchParamsString:
+      StoresListByCustomerResponseToUrlSearchParamsString,
+  };
+export interface StoresListByCustomerResponseStoresElement {
+  id: string;
+  storeSlug: string;
+  storeName: string;
+  projectId: string;
+  storeRef: string;
+  dbName: string;
+  serviceUrl: string;
+  customDomain: string;
+  status: string;
+  createdAt: string;
+}
+export function StoresListByCustomerResponseStoresElementNew(): StoresListByCustomerResponseStoresElement {
+  return {
+    id: "",
+    storeSlug: "",
+    storeName: "",
+    projectId: "",
+    storeRef: "",
+    dbName: "",
+    serviceUrl: "",
+    customDomain: "",
+    status: "",
+    createdAt: "",
+  };
+}
+export function StoresListByCustomerResponseStoresElementFromJson(
+  input: Record<string, unknown>,
+): StoresListByCustomerResponseStoresElement {
+  let _id: string;
+  _id = parseString(input.id);
+  let _storeSlug: string;
+  _storeSlug = parseString(input.storeSlug);
+  let _storeName: string;
+  _storeName = parseString(input.storeName);
+  let _projectId: string;
+  _projectId = parseString(input.projectId);
+  let _storeRef: string;
+  _storeRef = parseString(input.storeRef);
+  let _dbName: string;
+  _dbName = parseString(input.dbName);
+  let _serviceUrl: string;
+  _serviceUrl = parseString(input.serviceUrl);
+  let _customDomain: string;
+  _customDomain = parseString(input.customDomain);
+  let _status: string;
+  _status = parseString(input.status);
+  let _createdAt: string;
+  _createdAt = parseString(input.createdAt);
+  return {
+    id: _id,
+    storeSlug: _storeSlug,
+    storeName: _storeName,
+    projectId: _projectId,
+    storeRef: _storeRef,
+    dbName: _dbName,
+    serviceUrl: _serviceUrl,
+    customDomain: _customDomain,
+    status: _status,
+    createdAt: _createdAt,
+  };
+}
+export function StoresListByCustomerResponseStoresElementFromJsonString(
+  input: string,
+): StoresListByCustomerResponseStoresElement {
+  return StoresListByCustomerResponseStoresElementFromJson(JSON.parse(input));
+}
+export function StoresListByCustomerResponseStoresElementToJsonString(
+  input: StoresListByCustomerResponseStoresElement,
+): string {
+  let json = "{";
+  json += '"id":';
+  json += serializeString(input.id);
+  json += ',"storeSlug":';
+  json += serializeString(input.storeSlug);
+  json += ',"storeName":';
+  json += serializeString(input.storeName);
+  json += ',"projectId":';
+  json += serializeString(input.projectId);
+  json += ',"storeRef":';
+  json += serializeString(input.storeRef);
+  json += ',"dbName":';
+  json += serializeString(input.dbName);
+  json += ',"serviceUrl":';
+  json += serializeString(input.serviceUrl);
+  json += ',"customDomain":';
+  json += serializeString(input.customDomain);
+  json += ',"status":';
+  json += serializeString(input.status);
+  json += ',"createdAt":';
+  json += serializeString(input.createdAt);
+  json += "}";
+  return json;
+}
+export function StoresListByCustomerResponseStoresElementToUrlSearchParams(
+  input: StoresListByCustomerResponseStoresElement,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("id", input.id);
+  params.set("storeSlug", input.storeSlug);
+  params.set("storeName", input.storeName);
+  params.set("projectId", input.projectId);
+  params.set("storeRef", input.storeRef);
+  params.set("dbName", input.dbName);
+  params.set("serviceUrl", input.serviceUrl);
+  params.set("customDomain", input.customDomain);
+  params.set("status", input.status);
+  params.set("createdAt", input.createdAt);
+  return params;
+}
+export function StoresListByCustomerResponseStoresElementToUrlSearchParamsString(
+  input: StoresListByCustomerResponseStoresElement,
+): string {
+  return StoresListByCustomerResponseStoresElementToUrlSearchParams(
+    input,
+  ).toString();
+}
+export const $$StoresListByCustomerResponseStoresElement: ArriPlatformClientValidator<StoresListByCustomerResponseStoresElement> =
+  {
+    new: StoresListByCustomerResponseStoresElementNew,
+
+    fromJson: StoresListByCustomerResponseStoresElementFromJson,
+    fromJsonString: StoresListByCustomerResponseStoresElementFromJsonString,
+    toJsonString: StoresListByCustomerResponseStoresElementToJsonString,
+    toUrlSearchParams:
+      StoresListByCustomerResponseStoresElementToUrlSearchParams,
+    toUrlSearchParamsString:
+      StoresListByCustomerResponseStoresElementToUrlSearchParamsString,
+  };
+
 export interface StoresProvisionParams {
   storeSlug: string;
   storeName?: string;
   customerId?: string;
   customerEmail?: string;
   customDomain?: string;
+  token?: string;
 }
 export function StoresProvisionParamsNew(): StoresProvisionParams {
   return {
@@ -9229,12 +10302,17 @@ export function StoresProvisionParamsFromJson(
   if (typeof input.customDomain !== "undefined") {
     _customDomain = parseString(input.customDomain);
   }
+  let _token: string | undefined;
+  if (typeof input.token !== "undefined") {
+    _token = parseString(input.token);
+  }
   return {
     storeSlug: _storeSlug,
     storeName: _storeName,
     customerId: _customerId,
     customerEmail: _customerEmail,
     customDomain: _customDomain,
+    token: _token,
   };
 }
 export function StoresProvisionParamsFromJsonString(
@@ -9264,6 +10342,10 @@ export function StoresProvisionParamsToJsonString(
     json += `,"customDomain":`;
     json += serializeString(input.customDomain);
   }
+  if (typeof input.token !== "undefined") {
+    json += `,"token":`;
+    json += serializeString(input.token);
+  }
   json += "}";
   return json;
 }
@@ -9283,6 +10365,9 @@ export function StoresProvisionParamsToUrlSearchParams(
   }
   if (typeof input.customDomain !== "undefined") {
     params.set("customDomain", input.customDomain);
+  }
+  if (typeof input.token !== "undefined") {
+    params.set("token", input.token);
   }
   return params;
 }
@@ -9306,7 +10391,10 @@ export interface StoresProvisionResponse {
   ok: boolean;
   storeSlug: string;
   customerId: string;
-  projectRef: string;
+  projectId: string;
+  storeRef: string;
+  dbName: string;
+  serviceUrl: string;
   message: string;
 }
 export function StoresProvisionResponseNew(): StoresProvisionResponse {
@@ -9314,7 +10402,10 @@ export function StoresProvisionResponseNew(): StoresProvisionResponse {
     ok: false,
     storeSlug: "",
     customerId: "",
-    projectRef: "",
+    projectId: "",
+    storeRef: "",
+    dbName: "",
+    serviceUrl: "",
     message: "",
   };
 }
@@ -9327,15 +10418,24 @@ export function StoresProvisionResponseFromJson(
   _storeSlug = parseString(input.storeSlug);
   let _customerId: string;
   _customerId = parseString(input.customerId);
-  let _projectRef: string;
-  _projectRef = parseString(input.projectRef);
+  let _projectId: string;
+  _projectId = parseString(input.projectId);
+  let _storeRef: string;
+  _storeRef = parseString(input.storeRef);
+  let _dbName: string;
+  _dbName = parseString(input.dbName);
+  let _serviceUrl: string;
+  _serviceUrl = parseString(input.serviceUrl);
   let _message: string;
   _message = parseString(input.message);
   return {
     ok: _ok,
     storeSlug: _storeSlug,
     customerId: _customerId,
-    projectRef: _projectRef,
+    projectId: _projectId,
+    storeRef: _storeRef,
+    dbName: _dbName,
+    serviceUrl: _serviceUrl,
     message: _message,
   };
 }
@@ -9354,8 +10454,14 @@ export function StoresProvisionResponseToJsonString(
   json += serializeString(input.storeSlug);
   json += ',"customerId":';
   json += serializeString(input.customerId);
-  json += ',"projectRef":';
-  json += serializeString(input.projectRef);
+  json += ',"projectId":';
+  json += serializeString(input.projectId);
+  json += ',"storeRef":';
+  json += serializeString(input.storeRef);
+  json += ',"dbName":';
+  json += serializeString(input.dbName);
+  json += ',"serviceUrl":';
+  json += serializeString(input.serviceUrl);
   json += ',"message":';
   json += serializeString(input.message);
   json += "}";
@@ -9368,7 +10474,10 @@ export function StoresProvisionResponseToUrlSearchParams(
   params.set("ok", `${input.ok}`);
   params.set("storeSlug", input.storeSlug);
   params.set("customerId", input.customerId);
-  params.set("projectRef", input.projectRef);
+  params.set("projectId", input.projectId);
+  params.set("storeRef", input.storeRef);
+  params.set("dbName", input.dbName);
+  params.set("serviceUrl", input.serviceUrl);
   params.set("message", input.message);
   return params;
 }
@@ -9445,13 +10554,13 @@ export const $$StoresResolveDomainParams: ArriPlatformClientValidator<StoresReso
 export interface StoresResolveDomainResponse {
   found: boolean;
   storeSlug: string;
-  projectRef: string;
+  storeRef: string;
 }
 export function StoresResolveDomainResponseNew(): StoresResolveDomainResponse {
   return {
     found: false,
     storeSlug: "",
-    projectRef: "",
+    storeRef: "",
   };
 }
 export function StoresResolveDomainResponseFromJson(
@@ -9461,12 +10570,12 @@ export function StoresResolveDomainResponseFromJson(
   _found = parseBoolean(input.found);
   let _storeSlug: string;
   _storeSlug = parseString(input.storeSlug);
-  let _projectRef: string;
-  _projectRef = parseString(input.projectRef);
+  let _storeRef: string;
+  _storeRef = parseString(input.storeRef);
   return {
     found: _found,
     storeSlug: _storeSlug,
-    projectRef: _projectRef,
+    storeRef: _storeRef,
   };
 }
 export function StoresResolveDomainResponseFromJsonString(
@@ -9482,8 +10591,8 @@ export function StoresResolveDomainResponseToJsonString(
   json += `${input.found}`;
   json += ',"storeSlug":';
   json += serializeString(input.storeSlug);
-  json += ',"projectRef":';
-  json += serializeString(input.projectRef);
+  json += ',"storeRef":';
+  json += serializeString(input.storeRef);
   json += "}";
   return json;
 }
@@ -9493,7 +10602,7 @@ export function StoresResolveDomainResponseToUrlSearchParams(
   const params = new URLSearchParams();
   params.set("found", `${input.found}`);
   params.set("storeSlug", input.storeSlug);
-  params.set("projectRef", input.projectRef);
+  params.set("storeRef", input.storeRef);
   return params;
 }
 export function StoresResolveDomainResponseToUrlSearchParamsString(

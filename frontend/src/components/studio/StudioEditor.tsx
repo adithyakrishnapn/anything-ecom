@@ -73,6 +73,33 @@ import type {
   StoreCatalog,
 } from '@/lib/catalogPersistence';
 import { ImportStyleModal } from './ImportStyleModal';
+import { ImagePropEditor, type ImageDataSourceOption } from './ImagePropEditor';
+
+function hasAncestorOfType(
+  node: BuilderNode,
+  targetId: string,
+  ancestorType: string,
+  insideMatch = false
+): boolean {
+  const nextInside = insideMatch || node.type === ancestorType;
+  if (node.id === targetId) return nextInside;
+  for (const child of node.children || []) {
+    if (hasAncestorOfType(child, targetId, ancestorType, nextInside)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function getImageDataSourceOptions(
+  root: BuilderNode,
+  nodeId: string
+): ImageDataSourceOption[] {
+  if (hasAncestorOfType(root, nodeId, 'ProductGrid')) {
+    return [{ label: 'Product Image', value: '{{product.image}}' }];
+  }
+  return [];
+}
 import { MarketingWorkspace } from './marketing/MarketingWorkspace';
 
 type Viewport = 'desktop' | 'tablet' | 'mobile';
@@ -896,7 +923,6 @@ async function handleImportTemplateOrStyle(parsed: ParsedTemplateImport) {
     }
     setSelectedId(parsed.root.id);
     triggerDropAnimation(parsed.root.id);
-    await persistPageChanges(parsed.root, nextTitle, 'Imported & saved Page JSON');
     const result = await persistPageChanges(
       parsed.root,
       nextTitle,
@@ -911,8 +937,7 @@ async function handleImportTemplateOrStyle(parsed: ParsedTemplateImport) {
   const styledRoot = applyTemplateStyleJson(doc.root, parsed.style);
   commitRoot(styledRoot);
   triggerDropAnimation(styledRoot.id);
-  await persistPageChanges(
-    const result = await persistPageChanges(
+  const result = await persistPageChanges(
     styledRoot,
     doc.title,
     `Applied & saved style: ${parsed.style.name || 'Custom JSON'}`
@@ -1010,16 +1035,7 @@ return (
           <Download className="h-3.5 w-3.5 text-neutral-400" />
           JSON
         </button>
-        <Link
-          href={
-            doc.pageSlug === 'home'
-              ? `/store/${doc.storeSlug}`
-              : `/store/${doc.storeSlug}/${doc.pageSlug}`
-          }
-          target="_blank"
-          title="Preview Live Storefront"
-          className="flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-800 bg-[#141414] text-neutral-400 transition hover:border-neutral-700 hover:text-white"
-          <button
+        <button
           type="button"
           onClick={() => void handlePreviewLive()}
           disabled={saveStatus === 'saving'}
@@ -1027,8 +1043,7 @@ return (
           className="flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-800 bg-[#141414] text-neutral-400 transition hover:border-neutral-700 hover:text-white disabled:opacity-50"
         >
           <Eye className="h-4 w-4" />
-        </Link>
-      </button>
+        </button>
       <button
         type="button"
         onClick={handleSave}
@@ -2221,10 +2236,47 @@ return (
             <div className="space-y-3 border-t border-neutral-800/80 pt-4">
               <div className="text-[11px] font-semibold text-neutral-300">Component Props</div>
               {Object.entries(selectedMeta.props)
-                .filter(([propKey]) => propKey !== 'href' && propKey !== 'openInNewTab')
+                .filter(([propKey]) => {
+                  if (propKey === 'href' || propKey === 'openInNewTab') return false;
+                  if (
+                    selectedNode.type === 'Image' &&
+                    (propKey === 'alt' ||
+                      propKey === 'height' ||
+                      propKey === 'objectFit' ||
+                      propKey === 'objectPosition' ||
+                      propKey === 'borderRadius')
+                  ) {
+                    return false;
+                  }
+                  return true;
+                })
                 .map(([propKey, spec]) => {
                   const val = selectedNode.props[propKey];
                   const label = spec.displayName || propKey;
+                  if (spec.type === 'imageUrl') {
+                    return (
+                      <ImagePropEditor
+                        key={propKey}
+                        storeSlug={doc.storeSlug}
+                        value={String(val ?? spec.defaultValue ?? '')}
+                        alt={String(selectedNode.props.alt ?? '')}
+                        height={Number(selectedNode.props.height ?? 360)}
+                        objectFit={
+                          selectedNode.props.objectFit === 'contain' ? 'contain' : 'cover'
+                        }
+                        objectPosition={
+                          (['center', 'top', 'bottom', 'left', 'right'].includes(
+                            String(selectedNode.props.objectPosition ?? '')
+                          )
+                            ? String(selectedNode.props.objectPosition)
+                            : 'center') as 'center' | 'top' | 'bottom' | 'left' | 'right'
+                        }
+                        borderRadius={Number(selectedNode.props.borderRadius ?? 12)}
+                        dataSourceOptions={getImageDataSourceOptions(doc.root, selectedNode.id)}
+                        onUpdateProp={handleUpdateProp}
+                      />
+                    );
+                  }
                   if (spec.type === 'boolean') {
                     return (
                       <label key={propKey} className="flex items-center justify-between gap-2 py-0.5">
@@ -2387,7 +2439,6 @@ return (
     open={showImportModal}
     initialStyle={extractTemplateStyleJson(doc.root)}
     onClose={() => setShowImportModal(false)}
-    onImport={(parsed) => void handleImportTemplateOrStyle(parsed)}
     onImport={handleImportTemplateOrStyle}
   />
     </div >

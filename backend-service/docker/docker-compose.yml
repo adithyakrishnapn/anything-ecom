@@ -215,7 +215,7 @@ services:
       - ./postgres/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
       - ./postgres/init-platform.sql:/docker-entrypoint-initdb.d/01-init-platform.sql:ro
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:5433:5432"
     networks:
       - baas-public
       - baas-internal

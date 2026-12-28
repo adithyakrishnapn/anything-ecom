@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS stores (
     store_slug TEXT NOT NULL UNIQUE,
     customer_id UUID NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
     project_id UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
-    project_ref TEXT NOT NULL UNIQUE,
+    store_ref TEXT NOT NULL UNIQUE,
     custom_domain TEXT UNIQUE,
     status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'paused', 'deleted')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
